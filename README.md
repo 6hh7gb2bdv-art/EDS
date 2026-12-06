@@ -1,0 +1,43 @@
+# EDS Clip Factory
+
+Application privée mobile-first de préparation, génération et validation de vidéos courtes.
+
+## Phase actuelle
+
+Phase 0 — dépôt, sécurité et socle projet. Aucun moteur de rendu, import R2 complet ou module métier n'est encore implémenté.
+
+## Prérequis
+
+- Node.js 22+
+- npm
+- Compte Cloudflare avec Workers Paid pour les phases Containers ultérieures
+- Accès au dépôt GitHub
+
+## Développement local
+
+```bash
+npm ci
+npm run dev
+```
+
+## Vérifications
+
+```bash
+npm run format:check
+npm run lint
+npm test
+npm run build
+```
+
+## Cloudflare
+
+La configuration Worker/Static Assets se trouve dans `wrangler.jsonc`. Les environnements `preview` et `production` sont séparés. Les ressources D1/R2 et les identifiants Access doivent être créés/configurés dans le compte Cloudflare avant déploiement ; aucun identifiant fictif n'est utilisé dans le dépôt.
+
+Voir :
+- `docs/SECURITY.md`
+- `docs/ROLLBACK.md`
+- `docs/GITHUB_RESEARCH.md`
+
+## Documents de référence
+
+Le pack fonctionnel et la roadmap définissent le périmètre et les critères de sortie. Ne pas démarrer les phases suivantes avant validation explicite.
