@@ -1,6 +1,7 @@
 :root {
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -8,7 +9,9 @@
   color: #f3f4f6;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -17,7 +20,10 @@ body {
   min-height: 100dvh;
 }
 
-button, input { font: inherit; }
+button,
+input {
+  font: inherit;
+}
 
 .shell {
   min-height: 100vh;
@@ -41,13 +47,13 @@ button, input { font: inherit; }
   color: #a4a8b5;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 
 h1 {
   margin: 0;
   font-size: clamp(30px, 8vw, 42px);
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
 }
 
 .intro {
@@ -76,8 +82,12 @@ h1 {
   background: #a4a8b5;
 }
 
-.status-available { background: #55c68b; }
-.status-unavailable { background: #e0a45b; }
+.status-available {
+  background: #55c68b;
+}
+.status-unavailable {
+  background: #e0a45b;
+}
 
 .footnote {
   margin: 24px 0 0;
@@ -86,9 +96,17 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .panel { animation: appear .35s ease-out both; }
+  .panel {
+    animation: appear 0.35s ease-out both;
+  }
   @keyframes appear {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }

@@ -7,23 +7,23 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   "vars": {
-    "APP_ENV": "development"
+    "APP_ENV": "development",
   },
   "env": {
     "preview": {
       "name": "eds-clip-factory-preview",
       "vars": {
-        "APP_ENV": "preview"
-      }
+        "APP_ENV": "preview",
+      },
     },
     "production": {
       "name": "eds-clip-factory",
       "vars": {
-        "APP_ENV": "production"
-      }
-    }
-  }
+        "APP_ENV": "production",
+      },
+    },
+  },
 }

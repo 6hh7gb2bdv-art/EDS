@@ -33,11 +33,14 @@ export default function App() {
         <p className="eyebrow">ESPACE PRIVÉ · SOCLE TECHNIQUE</p>
         <h1 id="page-title">EDS Clip Factory</h1>
         <p className="intro">
-          Fondation technique en cours de mise en place. Les modules de création vidéo ne sont pas encore activés.
+          Fondation technique en cours de mise en place. Les modules de création vidéo ne sont pas
+          encore activés.
         </p>
         <div className="status-row">
           <span className={`status-dot status-${apiStatus}`} aria-hidden="true" />
-          <span role="status" aria-live="polite">{labels[apiStatus]}</span>
+          <span role="status" aria-live="polite">
+            {labels[apiStatus]}
+          </span>
         </div>
         <p className="footnote">Phase 0 — dépôt, sécurité et socle projet.</p>
       </section>

@@ -5,6 +5,7 @@
 V1 est une application privée à administrateur unique. Le choix de fondation est **Cloudflare Access** plutôt qu'une authentification applicative développée sur mesure.
 
 Cloudflare Access doit protéger le domaine de preview et l'application de production avec une politique restrictive limitée à l'identité de l'owner. Les routes API sont protégées à deux niveaux :
+
 1. politique Cloudflare Access au niveau de l'application ;
 2. vérification côté Worker du JWT signé présent dans `Cf-Access-Jwt-Assertion`, avec contrôle de l'émetteur, de l'audience et de l'expiration.
 
@@ -13,6 +14,7 @@ La vérification côté Worker ne remplace pas la configuration de la politique 
 ## Configuration requise
 
 Worker variables/secrets :
+
 - `ACCESS_TEAM_DOMAIN` : domaine d'équipe Cloudflare Access, sans protocole ;
 - `ACCESS_AUD` : audience de l'application Access.
 

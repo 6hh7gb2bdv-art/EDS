@@ -34,6 +34,7 @@ npm run build
 La configuration Worker/Static Assets se trouve dans `wrangler.jsonc`. Les environnements `preview` et `production` sont séparés. Les ressources D1/R2 et les identifiants Access doivent être créés/configurés dans le compte Cloudflare avant déploiement ; aucun identifiant fictif n'est utilisé dans le dépôt.
 
 Voir :
+
 - `docs/SECURITY.md`
 - `docs/ROLLBACK.md`
 - `docs/GITHUB_RESEARCH.md`
