@@ -52,12 +52,14 @@ Le dépôt EDS ciblé est `6hh7gb2bdv-art/EDS`, branche par défaut `main`. Ce d
 Le projet documente la création de vidéos avec des composants et technologies web, des compositions réutilisables, des éléments, transitions, légendes, effets et des rendus programmatiques.
 
 Pistes d'étude pour EDS :
+
 - représenter chaque sortie vidéo comme une composition et un jeu de paramètres ;
 - séparer le modèle visuel du contenu variable ;
 - générer plusieurs variantes à partir d'une même composition ;
 - formaliser un contrat de données stable pour les paramètres d'une vidéo.
 
 Limites :
+
 - Remotion est un framework de rendu/composition, pas à lui seul un système complet de campagne, stockage, authentification ou validation humaine ;
 - son intégration doit être évaluée face au moteur FFmpeg et à l'architecture Cloudflare retenus dans le pack.
 
@@ -74,6 +76,7 @@ La licence Remotion consultée le 6 décembre 2026 est une licence spécifique �
 - Pertinence : très élevée pour la conception du moteur de tâches média.
 
 Le README décrit notamment :
+
 - API REST de soumission et de gestion de tâches FFmpeg ;
 - interface de supervision ;
 - file d'attente intégrée, priorités et limitation de concurrence ;
@@ -84,6 +87,7 @@ Le README décrit notamment :
 - possibilité de faire fonctionner plusieurs instances.
 
 Pistes d'étude pour EDS :
+
 - machine à états des tâches ;
 - transitions, erreurs et reprise ;
 - limitation du nombre de rendus concurrents ;
@@ -92,6 +96,7 @@ Pistes d'étude pour EDS :
 - presets de rendu.
 
 Limites :
+
 - stack et architecture différentes de celles d'EDS : application Go, API, interface séparée, base SQLite/PostgreSQL et moteur FFmpeg externe ;
 - ne pas introduire automatiquement PostgreSQL, Go, une infrastructure cluster ou des composants supplémentaires dans EDS.
 
@@ -112,6 +117,7 @@ Le README décrit une infrastructure de transformation de média permettant nota
 L'exemple d'API illustre un enchaînement source → position de départ → durée → fichier de sortie → exécution → statut du job.
 
 Pistes d'étude pour EDS :
+
 - contrat d'entrée/sortie d'un job de rendu ;
 - représentation d'une opération média ;
 - séparation de la soumission et de l'exécution ;
@@ -119,6 +125,7 @@ Pistes d'étude pour EDS :
 - URL de résultat et gestion de la sortie.
 
 Limites :
+
 - le projet est indiqué comme étant à un stade précoce dans son README ;
 - il s'agit d'une référence d'API et de transformation, pas d'un système complet de campagnes de 50 vidéos.
 
@@ -134,6 +141,7 @@ MIT. La licence permet la réutilisation, la modification et la distribution sou
 - Pertinence : élevée pour l'expérience utilisateur d'un outil de création de vidéos courtes.
 
 Le README décrit notamment :
+
 - frontend Nuxt et backend Python/Flask ;
 - génération et régénération vidéo ;
 - sélection de formats ;
@@ -145,6 +153,7 @@ Le README décrit notamment :
 - historique/gestion de vidéos et planification sociale selon les intégrations configurées.
 
 Pistes d'étude pour EDS :
+
 - organisation des écrans de création ;
 - séparation des opérations de génération et régénération ;
 - états d'interface pendant les traitements ;
@@ -152,6 +161,7 @@ Pistes d'étude pour EDS :
 - présentation des rendus et des actions disponibles.
 
 Limites :
+
 - périmètre beaucoup plus large que le montage simple retenu pour EDS ;
 - présence d'intégrations, de dépendances IA, TTS, médias de stock et de planification qui ne doivent pas être importées sans besoin explicite ;
 - stack différente de celle d'EDS.
@@ -170,12 +180,14 @@ MIT selon le fichier LICENSE consulté. Conserver copyright et texte de licence 
 Le README présente une interface graphique multiplateforme reposant sur FFmpeg et des opérations rapides de découpage audio/vidéo, dont le trimming sans réencodage dans les cas pris en charge.
 
 Pistes d'étude pour EDS :
+
 - ergonomie de choix des points de coupe ;
 - visualisation de la durée et des segments ;
 - contrôles de lecture/prévisualisation ;
 - séparation entre sélection d'un extrait et encodage de sortie.
 
 Limites :
+
 - application de bureau et non application web mobile-first ;
 - objectif d'édition plus général que celui d'EDS ;
 - certaines opérations sans réencodage ne seront pas adaptées aux transformations de format ou de composition d'EDS.
@@ -194,11 +206,13 @@ GPL-2.0 selon le fichier LICENSE consulté. Ne pas copier de code dans EDS sans 
 Le README décrit un exemple d'infrastructure de téléchargement/transcodage vidéo avec React, API REST en Go, PostgreSQL, Redis, producteurs/consommateurs de tâches et transcodeur.
 
 Pistes d'étude :
+
 - séparation UI/API/queue/worker ;
 - traitement asynchrone découplé ;
 - circulation des tâches de l'API vers les consommateurs.
 
 Limites :
+
 - architecture orientée Kubernetes/Helm/Minikube ;
 - dépendances d'infrastructure non nécessaires au périmètre EDS ;
 - ancienneté et compatibilité actuelles à réévaluer.
@@ -207,16 +221,16 @@ Limites :
 
 ## 4. Synthèse — correspondance des besoins
 
-| Besoin EDS | Référence principale | Usage prévu |
-|---|---|---|
-| Modèle de composition vidéo | Remotion | Étudier |
-| Variantes d'un template | Remotion | Adapter le concept |
-| Découpage et transformation FFmpeg | StreamPot | Examiner contrat et opérations |
-| États des tâches et gestion de file | FFmate | Étudier l'architecture |
-| Concurrence et reprises | FFmate | Adapter au modèle Workflows |
-| Interface de création de Shorts | ShortsGenerator | Inspiration UX |
-| Choix visuel d'un extrait | LosslessCut | Inspiration UX |
-| Séparation API/queue/worker | Video-transcode-queue | Référence conceptuelle |
+| Besoin EDS                          | Référence principale  | Usage prévu                    |
+| ----------------------------------- | --------------------- | ------------------------------ |
+| Modèle de composition vidéo         | Remotion              | Étudier                        |
+| Variantes d'un template             | Remotion              | Adapter le concept             |
+| Découpage et transformation FFmpeg  | StreamPot             | Examiner contrat et opérations |
+| États des tâches et gestion de file | FFmate                | Étudier l'architecture         |
+| Concurrence et reprises             | FFmate                | Adapter au modèle Workflows    |
+| Interface de création de Shorts     | ShortsGenerator       | Inspiration UX                 |
+| Choix visuel d'un extrait           | LosslessCut           | Inspiration UX                 |
+| Séparation API/queue/worker         | Video-transcode-queue | Référence conceptuelle         |
 
 ## 5. Orientation technique recommandée
 
@@ -250,14 +264,14 @@ Avant toute incorporation d'un fichier, d'un module ou d'un extrait de code :
 
 Classification initiale de cette recherche :
 
-| Projet | Licence observée | Position |
-|---|---|---|
-| StreamPot | MIT | Réutilisation envisageable après audit technique et conservation des notices |
-| ShortsGenerator | MIT | Réutilisation envisageable après audit technique et conservation des notices |
-| Remotion | Licence spécifique à deux niveaux | Vérifier l'éligibilité et les conditions ; pas d'incorporation automatique |
-| FFmate | AGPL-3.0 | Inspiration conceptuelle ; pas de copie directe sans analyse approfondie |
-| LosslessCut | GPL-2.0 | Inspiration UX ; pas de copie directe sans analyse approfondie |
-| Video-transcode-queue | Non confirmée | Aucune réutilisation de code tant que la licence n'est pas établie |
+| Projet                | Licence observée                  | Position                                                                     |
+| --------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| StreamPot             | MIT                               | Réutilisation envisageable après audit technique et conservation des notices |
+| ShortsGenerator       | MIT                               | Réutilisation envisageable après audit technique et conservation des notices |
+| Remotion              | Licence spécifique à deux niveaux | Vérifier l'éligibilité et les conditions ; pas d'incorporation automatique   |
+| FFmate                | AGPL-3.0                          | Inspiration conceptuelle ; pas de copie directe sans analyse approfondie     |
+| LosslessCut           | GPL-2.0                           | Inspiration UX ; pas de copie directe sans analyse approfondie               |
+| Video-transcode-queue | Non confirmée                     | Aucune réutilisation de code tant que la licence n'est pas établie           |
 
 Le caractère personnel ou non commercial du projet ne neutralise pas les obligations des licences.
 
