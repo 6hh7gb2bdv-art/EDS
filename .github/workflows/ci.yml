@@ -6,7 +6,7 @@ on:
     branches: [main, "phase-0/**"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   quality:
@@ -18,18 +18,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: npm install --legacy-peer-deps --no-audit --no-fund
-      - name: Apply formatting and commit lockfile
-        run: |
-          npx prettier --write .
-          if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "chore: format sources and lock dependencies"
-            git push
-          fi
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Format check
         run: npm run format:check
       - name: Lint
