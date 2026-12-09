@@ -156,4 +156,3 @@ Les dry-runs de déploiement ne prouvent ni le routage Dashboard, ni le CORS ré
 - [Advanced setups with Wrangler environments](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/)
 - [Preview configuration and resources](https://developers.cloudflare.com/workers/previews/configuration/)
 - [Worker variables and secrets](https://developers.cloudflare.com/workers/configuration/environment-variables/)
-
