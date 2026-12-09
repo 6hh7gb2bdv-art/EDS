@@ -147,19 +147,21 @@ describe("Cloudflare Access JWT verification", () => {
   });
 
   it("rejects a token with the wrong issuer", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected JWKS request"));
     const token = await createToken(validClaims({ iss: "https://other.example.com" }));
     const response = await callPrivateApi(token);
 
     expect(response.status).toBe(401);
-    expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("rejects a token with the wrong audience", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected JWKS request"));
     const token = await createToken(validClaims({ aud: ["different-audience"] }));
     const response = await callPrivateApi(token);
 
     expect(response.status).toBe(401);
-    expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("rejects an expired token", async () => {
@@ -193,11 +195,12 @@ describe("Cloudflare Access JWT verification", () => {
   });
 
   it("rejects a token that declares an unsupported algorithm", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected JWKS request"));
     const token = await createToken(validClaims(), { algorithm: "HS256" });
     const response = await callPrivateApi(token);
 
     expect(response.status).toBe(401);
-    expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("rejects a malformed token", async () => {
