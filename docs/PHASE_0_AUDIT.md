@@ -115,7 +115,6 @@ Ne pas changer le workflow ni le code Worker tant que le journal Cloudflare comp
 
 Un espace neutre est préparé sous `docs/reference/`. Il ne contient pas les documents d’origine et n’en remplace aucun; leurs titres canoniques et leur contenu restent à fournir.
 
-
 ## Contrôle complémentaire — 2026-12-10
 
 Ce complément conserve le rapport initial comme photographie historique et consigne les vérifications postérieures. Il ne remplace pas les preuves manuelles requises et ne clôture pas la Phase 0.
@@ -126,12 +125,10 @@ Branche `main` contrôlée le 10 décembre 2026 : commit `714a10076ae644142afa15
 
 État GitHub observé :
 
-| PR | Branche source | Base | État |
-|---|---|---|---|
-| [#5 — documents de référence](https://github.com/6hh7gb2bdv-art/EDS/pull/5) | `docs/reference-pack-2026-12-06` | `main` | Ouverte, non fusionnée |
-| [#7 — proposition environnements](https://github.com/6hh7gb2bdv-art/EDS/pull/7) | `cloudflare/environment-isolation-proposal` | PR #5 | Ouverte, non fusionnée |
-| [#8 — Wrangler / Worker Previews](https://github.com/6hh7gb2bdv-art/EDS/pull/8) | `fix/wrangler-preview-config-2026-12-09` | PR #7 | Ouverte, non fusionnée |
-| [#9 — tests JWT Access](https://github.com/6hh7gb2bdv-art/EDS/pull/9) | `phase-0/access-jwt-tests-2026-12-09` | PR #8 | Ouverte, non fusionnée |
+- [PR #5 — documents de référence](https://github.com/6hh7gb2bdv-art/EDS/pull/5) : `docs/reference-pack-2026-12-06` vers `main` ; ouverte, non fusionnée.
+- [PR #7 — proposition environnements](https://github.com/6hh7gb2bdv-art/EDS/pull/7) : `cloudflare/environment-isolation-proposal` vers la PR #5 ; ouverte, non fusionnée.
+- [PR #8 — Wrangler / Worker Previews](https://github.com/6hh7gb2bdv-art/EDS/pull/8) : `fix/wrangler-preview-config-2026-12-09` vers la PR #7 ; ouverte, non fusionnée.
+- [PR #9 — tests JWT Access](https://github.com/6hh7gb2bdv-art/EDS/pull/9) : `phase-0/access-jwt-tests-2026-12-09` vers la PR #8 ; ouverte, non fusionnée.
 
 Les SHA concordent entre les dépendances successives : PR #5 tête `7bfd125fbea1bc46a8f7eb707a95978c94afe092` = PR #7 base ; PR #7 tête `ea038df2cd93b1d646d13ccb6fcfe8ca0545d82e` = PR #8 base ; PR #8 tête `f4abc4afae68a85d796faf3a74d7286c8aa91052` = PR #9 base. L'empilement #5 → #7 → #8 → #9 est cohérent au contrôle.
 
