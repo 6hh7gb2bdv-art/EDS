@@ -1,8 +1,8 @@
 # Audit de clôture — Phase 0
 
-Date de l’audit : 2026-12-09  
-Branche auditée : `main`  
-Commit audité : `716999c04a619305c729adf605d16a587d08694e`
+- Audit effectué : 2026-12-09
+- Branche auditée : `main`
+- Commit audité : `716999c04a619305c729adf605d16a587d08694e`
 
 ## Décision
 
