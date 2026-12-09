@@ -114,3 +114,76 @@ Ne pas changer le workflow ni le code Worker tant que le journal Cloudflare comp
 ## Références fonctionnelles absentes
 
 Un espace neutre est préparé sous `docs/reference/`. Il ne contient pas les documents d’origine et n’en remplace aucun; leurs titres canoniques et leur contenu restent à fournir.
+
+
+## Contrôle complémentaire — 2026-12-10
+
+Ce complément conserve le rapport initial comme photographie historique et consigne les vérifications postérieures. Il ne remplace pas les preuves manuelles requises et ne clôture pas la Phase 0.
+
+### Dépôt et dépendances des pull requests
+
+Branche `main` contrôlée le 10 décembre 2026 : commit `714a10076ae644142afa15b8440626af44c756f5`.
+
+État GitHub observé :
+
+| PR | Branche source | Base | État |
+|---|---|---|---|
+| [#5 — documents de référence](https://github.com/6hh7gb2bdv-art/EDS/pull/5) | `docs/reference-pack-2026-12-06` | `main` | Ouverte, non fusionnée |
+| [#7 — proposition environnements](https://github.com/6hh7gb2bdv-art/EDS/pull/7) | `cloudflare/environment-isolation-proposal` | PR #5 | Ouverte, non fusionnée |
+| [#8 — Wrangler / Worker Previews](https://github.com/6hh7gb2bdv-art/EDS/pull/8) | `fix/wrangler-preview-config-2026-12-09` | PR #7 | Ouverte, non fusionnée |
+| [#9 — tests JWT Access](https://github.com/6hh7gb2bdv-art/EDS/pull/9) | `phase-0/access-jwt-tests-2026-12-09` | PR #8 | Ouverte, non fusionnée |
+
+Les SHA concordent entre les dépendances successives : PR #5 tête `7bfd125fbea1bc46a8f7eb707a95978c94afe092` = PR #7 base ; PR #7 tête `ea038df2cd93b1d646d13ccb6fcfe8ca0545d82e` = PR #8 base ; PR #8 tête `f4abc4afae68a85d796faf3a74d7286c8aa91052` = PR #9 base. L'empilement #5 → #7 → #8 → #9 est cohérent au contrôle.
+
+La PR #5 contient bien les documents canoniques `PROJECT_STATE.md`, `SPECIFICATIONS.md` et `docs/ROADMAP.md`, mais ils ne sont pas encore présents sur `main` tant que cette PR n'est pas fusionnée. Les fichiers ont été relus sur sa branche. Les documents de cadrage décrivent les décisions et la cible V1 ; l'état opérationnel actuel reste celui du rapport d'audit et des preuves de dépôt, pas les anciens tableaux de statut initiaux.
+
+La [PR #3](https://github.com/6hh7gb2bdv-art/EDS/pull/3) est toujours ouverte, avec `main` comme base. Elle modifie `wrangler.jsonc`, `src/worker.test.ts` et ce rapport d'audit. Son changement Wrangler se limite à renommer le Worker top-level en `eds`, tandis que la PR #8 remplace également le modèle d'environnements nommé par le modèle racine Worker Previews et verrouille Wrangler. Les ajouts de tests Access de #3 recouvrent en grande partie les tests plus granulaires apportés par #9. Ne pas fusionner #3 en parallèle ; effectuer une revue de redondance avant de la fermer ou de la remplacer.
+
+### CI GitHub et Workers Builds
+
+Sur la tête actuelle de la PR #9 (`c36d2d0fd879c0e47ea2135804fa740cc0418d41`) :
+
+- GitHub Actions, run [#83](https://github.com/6hh7gb2bdv-art/EDS/actions/runs/48354601285) : terminé avec succès.
+- Les étapes observées sont toutes vertes : installation, format, lint, tests unitaires et build.
+- Le check externe Cloudflare `Workers Builds: eds` est terminé avec succès sur le Preview de la branche #9.
+- Le check Workers Builds de la PR #8 est également réussi en mode Preview.
+- Les checks Workers Builds des PR #5 et #7 ont, eux, échoué sur des cibles indiquées `production`. Ne pas confondre ces anciens résultats avec les builds Preview réussis des PR #8 et #9.
+
+Ces résultats prouvent la réussite de la CI applicative et du check de build Preview. Ils ne prouvent pas à eux seuls le comportement HTTP de l'URL Preview, la politique Access du compte, ni l'isolation effective des ressources.
+
+### Configuration et sécurité
+
+La configuration `wrangler.jsonc` portée par la PR #8 a été relue :
+
+- nom Worker racine : `eds` ;
+- `preview_urls: true` ;
+- `previews.vars.APP_ENV = "preview"` ;
+- aucun binding D1/R2 dans cette configuration ;
+- aucun environnement Wrangler persistant `preview` ou `production`.
+
+Le code Worker attend toujours `ACCESS_TEAM_DOMAIN` et `ACCESS_AUD` pour valider un JWT Access et échoue en mode fermé lorsque ces valeurs sont absentes. Le bloc `previews.vars` de la PR #8 ne déclare que `APP_ENV`. Les valeurs Access pourraient être configurées séparément dans Workers Builds / le Dashboard, mais leur présence et leur portée sur les Previews ne sont pas démontrées par le dépôt. À vérifier explicitement dans le compte avant de considérer l'authentification Preview fonctionnelle.
+
+L'API GitHub indique également que la branche `main` n'est pas protégée (`protected=false`, protection désactivée). Cela contredit le principe de la roadmap demandant une branche principale protégée. Aucune règle GitHub n'a été modifiée pendant cet audit.
+
+### Vérifications qui restent non prouvées
+
+- Aucun résultat HTTP indépendant n'a été obtenu pour le Preview pendant ce contrôle ; ne pas déclarer `/api/health = 200` ni `/api/private = 401` pour ce Preview sur cette seule base.
+- Aucun test réel de JWT Cloudflare Access autorisé / refusé n'a été effectué sur le compte.
+- Aucune politique Cloudflare Access, application, variable ou secret n'a été inspecté dans le Dashboard.
+- Aucun essai tactile complet dans Safari iOS ni test desktop réel n'est consigné par ce contrôle.
+- Les alertes, limites de dépenses, plan actif et plafond budgétaire du compte ne sont pas vérifiés.
+- L'existence éventuelle de ressources D1/R2 dans le compte n'est pas déductible de l'absence de bindings dans le dépôt ; l'inventaire Cloudflare reste nécessaire.
+
+La roadmap canonique demande par ailleurs des bindings D1/R2 en Preview en Phase 0, tandis que le découpage opérationnel retenu pour cette reprise place la création du bucket R2 dans la Phase 1, après contrôle des coûts. Cette frontière doit être clarifiée avant toute création de ressource ; aucune ressource ne doit être créée sur la seule base de cette mention documentaire.
+
+### Décision de phase et prochain contrôle
+
+La Phase 0 reste **ouverte**. La CI et le build Preview ont progressé, mais les critères suivants restent bloquants :
+
+1. Activer et vérifier la protection de `main` avec les contrôles requis.
+2. Vérifier dans Cloudflare les variables/secrets Access propres au Preview et la politique protégeant les hostnames Preview, sans modifier Production.
+3. Effectuer les essais HTTP de Preview et les essais réels iPhone Safari / navigateur desktop ; consigner appareil, version, URL, date, code HTTP et résultat.
+4. Vérifier le plan, les alertes et les limites de dépenses ; faire approuver un plafond avant tout service ou rendu facturable.
+5. Clarifier dans la documentation la frontière entre bindings Preview de Phase 0 et création du bucket R2 en Phase 1.
+
+Aucun merge, déploiement Production, changement de configuration Cloudflare, création de bucket/base/Container/Workflow ou activation de service payant n'a été effectué dans le cadre de ce complément. La Phase 1 reste bloquée jusqu'à validation explicite de la clôture Phase 0.
