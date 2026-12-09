@@ -147,7 +147,9 @@ describe("Cloudflare Access JWT verification", () => {
   });
 
   it("rejects a token with the wrong issuer", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected JWKS request"));
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected JWKS request"));
     const token = await createToken(validClaims({ iss: "https://other.example.com" }));
     const response = await callPrivateApi(token);
 
@@ -156,7 +158,9 @@ describe("Cloudflare Access JWT verification", () => {
   });
 
   it("rejects a token with the wrong audience", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected JWKS request"));
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected JWKS request"));
     const token = await createToken(validClaims({ aud: ["different-audience"] }));
     const response = await callPrivateApi(token);
 
@@ -195,7 +199,9 @@ describe("Cloudflare Access JWT verification", () => {
   });
 
   it("rejects a token that declares an unsupported algorithm", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected JWKS request"));
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected JWKS request"));
     const token = await createToken(validClaims(), { algorithm: "HS256" });
     const response = await callPrivateApi(token);
 
