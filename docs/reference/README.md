@@ -1,7 +1,9 @@
-# Références du projet
+# Références officielles
 
-Cet emplacement est réservé aux trois documents de référence initiaux du projet.
+Les trois documents originaux transmis pour EDS Clip Factory sont conservés sans réécriture aux emplacements canoniques suivants :
 
-Les documents sources, leurs titres canoniques et leur contenu sont à fournir par le propriétaire du projet. Aucun substitut ni contenu de roadmap ou de spécification n’est créé ici.
+- [`PROJECT_STATE.md`](../../PROJECT_STATE.md) — cadrage et décisions verrouillées.
+- [`SPECIFICATIONS.md`](../../SPECIFICATIONS.md) — spécifications fonctionnelles V1.
+- [`ROADMAP.md`](../ROADMAP.md) — feuille de route technique, phases 0 à 8.
 
-À réception, déposer les trois documents originaux dans ce répertoire et mettre à jour cet index avec leurs titres et liens.
+Versions originales du 6 décembre 2026. Le contrôle Prettier ignore ces fichiers afin de préserver leur mise en forme source.
