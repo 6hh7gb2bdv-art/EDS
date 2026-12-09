@@ -3,23 +3,19 @@
   "name": "eds",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-06",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/api/*"
-    ]
+    "run_worker_first": ["/api/*"],
   },
   "vars": {
-    "APP_ENV": "production"
+    "APP_ENV": "production",
   },
   "preview_urls": true,
   "previews": {
     "vars": {
-      "APP_ENV": "preview"
-    }
-  }
+      "APP_ENV": "preview",
+    },
+  },
 }
