@@ -73,6 +73,7 @@ Aucun champ D1 ne contient un `Blob`, une séquence d'octets ou un contenu médi
 - Limiter chaque URL à un seul bucket, une seule clé, une méthode et une durée courte configurable. Signer le `Content-Type` lorsque le protocole l'exige et envoyer exactement les mêmes en-têtes.
 - Ne jamais accepter du navigateur une clé objet, un `uploadId` arbitraire ou un propriétaire arbitraire. Retrouver ces valeurs depuis la session D1 autorisée.
 - Ne pas journaliser les query strings des URLs signées; les traiter comme des bearer tokens.
+- Une URL présignée peut être réutilisée jusqu'à son expiration; ne pas la présenter comme un jeton à usage unique. Utiliser une clé unique par réservation et rendre les reprises/complétions idempotentes. Tester une éventuelle condition d'écriture avant de s'y fier.
 - La taille maximale applicative et la durée d'expiration ne sont pas définies par les documents. Elles restent des paramètres à fixer avant le déploiement Preview.
 
 ## Validation des fichiers
@@ -90,7 +91,7 @@ Aucun champ D1 ne contient un `Blob`, une séquence d'octets ou un contenu médi
 3. Le Worker signe des URLs `UploadPart` pour un ensemble borné de numéros. Le navigateur envoie chaque partie directement à R2.
 4. CORS doit laisser le navigateur lire `ETag`. Après chaque partie réussie, il persiste numéro, ETag et taille dans IndexedDB et envoie un accusé JSON au Worker.
 5. Au retour dans Safari, vérifier l'asset, la taille et l'identité du fichier sélectionné. Si le handle de fichier n'est plus disponible, demander une nouvelle sélection avant de réenvoyer seulement les parties manquantes.
-6. Avant de compléter, le Worker appelle `ListParts`, confronte les ETags, l'ordre et les tailles, puis exécute `CompleteMultipartUpload`. Une complétion répétée retourne l'état final sans créer de doublon.
+6. Avant de compléter, le Worker appelle `ListParts`, confronte les ETags, l'ordre et les tailles, puis exécute `CompleteMultipartUpload`. Une complétion répétée retourne l'état final sans créer de doublon. Une nouvelle écriture du même numéro de partie remplace la précédente; en cas d'accusé perdu, relire l'état distant avant de décider quelles parties renvoyer.
 7. En cas d'abandon explicite ou d'échec définitif, appeler `AbortMultipartUpload` et marquer la session. Une politique de nettoyage des sessions incomplètes sera définie avec la rétention.
 
 Cloudflare documente des parties de 5 MiB minimum sauf la dernière, jusqu'à 10 000 parties; ces limites de service ne fixent pas la limite produit. Le seuil entre `PutObject` et multipart, la taille des parties et la concurrence restent configurables et seront choisis après essai sur fichiers et appareils réels.
