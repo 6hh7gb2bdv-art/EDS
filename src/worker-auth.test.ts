@@ -125,10 +125,10 @@ describe("Cloudflare Access JWT verification", () => {
   });
 
   it("rejects a missing Access token", async () => {
-    const response = await worker.fetch(
-      new Request("https://example.test/api/private"),
-      { ACCESS_TEAM_DOMAIN: teamDomain, ACCESS_AUD: audience },
-    );
+    const response = await worker.fetch(new Request("https://example.test/api/private"), {
+      ACCESS_TEAM_DOMAIN: teamDomain,
+      ACCESS_AUD: audience,
+    });
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "unauthorized" });
