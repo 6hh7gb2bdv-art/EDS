@@ -38,6 +38,7 @@ Voir :
 - `docs/SECURITY.md`
 - `docs/ROLLBACK.md`
 - `docs/GITHUB_RESEARCH.md`
+- `docs/PHASE_0_AUDIT.md` — état de l'audit et gate de clôture Phase 0
 
 ## Documents de référence
 
