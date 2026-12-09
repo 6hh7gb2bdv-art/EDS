@@ -37,33 +37,33 @@ Extrait illustratif, non déployable tant que les ressources et valeurs ne sont 
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   "vars": {
     "APP_ENV": "production",
     "ACCESS_TEAM_DOMAIN": "<domaine de l'équipe Access>",
-    "ACCESS_AUD": "<audience Access Production>"
+    "ACCESS_AUD": "<audience Access Production>",
   },
   "previews": {
     "vars": {
       "APP_ENV": "preview",
       "ACCESS_TEAM_DOMAIN": "<domaine de l'équipe Access>",
-      "ACCESS_AUD": "<audience Access Preview>"
+      "ACCESS_AUD": "<audience Access Preview>",
     },
     "d1_databases": [
       {
         "binding": "DB",
         "database_name": "<base D1 Preview>",
-        "database_id": "<ID D1 Preview>"
-      }
+        "database_id": "<ID D1 Preview>",
+      },
     ],
     "r2_buckets": [
       {
         "binding": "MEDIA_BUCKET",
-        "bucket_name": "<bucket R2 Preview>"
-      }
-    ]
-  }
+        "bucket_name": "<bucket R2 Preview>",
+      },
+    ],
+  },
 }
 ```
 
@@ -75,14 +75,14 @@ Un environnement persistant de staging, s'il est approuvé plus tard, aurait sa 
 
 Pour l'unique projet Workers Builds relié à `eds` :
 
-| Réglage | Valeur proposée |
-| --- | --- |
-| Branche Production | `main` |
-| Build command | `npm run build` |
-| Deploy command pour `main` | `npx wrangler deploy` |
-| Preview builds | Activés pour les branches différentes de `main` |
-| Preview command | `npx wrangler preview` |
-| Root directory | `/` |
+| Réglage                    | Valeur proposée                                 |
+| -------------------------- | ----------------------------------------------- |
+| Branche Production         | `main`                                          |
+| Build command              | `npm run build`                                 |
+| Deploy command pour `main` | `npx wrangler deploy`                           |
+| Preview builds             | Activés pour les branches différentes de `main` |
+| Preview command            | `npx wrangler preview`                          |
+| Root directory             | `/`                                             |
 
 Il ne faut pas ajouter `--env production` ou `--env preview` au modèle standard : Production est la configuration top-level et les branches utilisent le bloc racine `previews`. Un environnement `--env staging` ne serait utilisé que si un Worker persistant de staging était explicitement adopté et raccordé séparément.
 
