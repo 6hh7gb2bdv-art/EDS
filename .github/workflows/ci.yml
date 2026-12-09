@@ -21,8 +21,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - name: Print formatted Access test (temporary diagnostic)
-        run: npx prettier src/worker-auth.test.ts
       - name: Format check
         run: npm run format:check
       - name: Lint
