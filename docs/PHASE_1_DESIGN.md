@@ -26,14 +26,14 @@ Ce document prépare le prototype de la Phase 1 de [`ROADMAP.md`](ROADMAP.md), e
 
 Les noms sont des propositions de conception, pas des décisions verrouillées.
 
-| Route | Contrat proposé |
-| --- | --- |
-| `POST /api/uploads` | Réserve un asset. Corps JSON : `clientUploadId`, type média, nom, MIME déclaré, taille, checksum optionnel. Retourne `assetId`, mode, paramètres de reprise et URL signée pour le `PUT` simple, ou état multipart. |
-| `GET /api/uploads/{assetId}` | Retourne l'état de la réservation et les parties reconnues, après vérification de propriété. Sert à reprendre sans exposer de clé R2. |
-| `POST /api/uploads/{assetId}/part-urls` | Signe uniquement les numéros de parties attendus et autorisés pour cette session multipart. Retourne des URLs `UploadPart` à durée courte et les en-têtes exacts à envoyer. |
-| `POST /api/uploads/{assetId}/parts/ack` | Reçoit les numéros, tailles et `ETag` obtenus par le navigateur. Sert à persister le progrès; l'état R2 reste la source de vérité lors d'une reprise. |
-| `POST /api/uploads/{assetId}/complete` | Vérifie les parties via `ListParts`, la séquence, les tailles et les ETags, puis appelle `CompleteMultipartUpload` côté serveur. Pour un `PUT` simple, vérifie l'objet avec `HeadObject`. Opération idempotente. |
-| `POST /api/uploads/{assetId}/abort` | Appelle `AbortMultipartUpload` côté serveur, marque la session annulée et permet le nettoyage. Opération idempotente. |
+| Route                                   | Contrat proposé                                                                                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/uploads`                     | Réserve un asset. Corps JSON : `clientUploadId`, type média, nom, MIME déclaré, taille, checksum optionnel. Retourne `assetId`, mode, paramètres de reprise et URL signée pour le `PUT` simple, ou état multipart. |
+| `GET /api/uploads/{assetId}`            | Retourne l'état de la réservation et les parties reconnues, après vérification de propriété. Sert à reprendre sans exposer de clé R2.                                                                              |
+| `POST /api/uploads/{assetId}/part-urls` | Signe uniquement les numéros de parties attendus et autorisés pour cette session multipart. Retourne des URLs `UploadPart` à durée courte et les en-têtes exacts à envoyer.                                        |
+| `POST /api/uploads/{assetId}/parts/ack` | Reçoit les numéros, tailles et `ETag` obtenus par le navigateur. Sert à persister le progrès; l'état R2 reste la source de vérité lors d'une reprise.                                                              |
+| `POST /api/uploads/{assetId}/complete`  | Vérifie les parties via `ListParts`, la séquence, les tailles et les ETags, puis appelle `CompleteMultipartUpload` côté serveur. Pour un `PUT` simple, vérifie l'objet avec `HeadObject`. Opération idempotente.   |
+| `POST /api/uploads/{assetId}/abort`     | Appelle `AbortMultipartUpload` côté serveur, marque la session annulée et permet le nettoyage. Opération idempotente.                                                                                              |
 
 Les réponses d'erreur sont JSON, sans URL signée, secret, chemin interne ou détail de credential dans les logs. Les corps de toutes les routes restent petits et bornés.
 
