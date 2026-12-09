@@ -41,10 +41,10 @@ Wrangler ne doit pas contenir d'identifiants inventés. Le fragment ci-dessous i
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   "vars": {
-    "APP_ENV": "development"
+    "APP_ENV": "development",
   },
   "env": {
     "production": {
@@ -52,43 +52,43 @@ Wrangler ne doit pas contenir d'identifiants inventés. Le fragment ci-dessous i
       "vars": {
         "APP_ENV": "production",
         "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
-        "ACCESS_AUD": "<audience de l'application Access>"
+        "ACCESS_AUD": "<audience de l'application Access>",
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "<nom base Production>",
-          "database_id": "<ID D1 Production>"
-        }
+          "database_id": "<ID D1 Production>",
+        },
       ],
       "r2_buckets": [
         {
           "binding": "MEDIA_BUCKET",
-          "bucket_name": "<bucket R2 Production>"
-        }
+          "bucket_name": "<bucket R2 Production>",
+        },
       ],
       "previews": {
         "vars": {
           "APP_ENV": "preview",
           "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
-          "ACCESS_AUD": "<audience de l'application Access Preview>"
+          "ACCESS_AUD": "<audience de l'application Access Preview>",
         },
         "d1_databases": [
           {
             "binding": "DB",
             "database_name": "<nom base Preview>",
-            "database_id": "<ID D1 Preview>"
-          }
+            "database_id": "<ID D1 Preview>",
+          },
         ],
         "r2_buckets": [
           {
             "binding": "MEDIA_BUCKET",
-            "bucket_name": "<bucket R2 Preview>"
-          }
-        ]
-      }
-    }
-  }
+            "bucket_name": "<bucket R2 Preview>",
+          },
+        ],
+      },
+    },
+  },
 }
 ```
 
@@ -98,14 +98,14 @@ Wrangler ne doit pas contenir d'identifiants inventés. Le fragment ci-dessous i
 
 Pour l'unique connexion Workers Builds associée à `eds` :
 
-| Réglage | Valeur proposée |
-| --- | --- |
-| Branche Production | `main` |
-| Build command | `npm run build` |
-| Root directory | `/` |
-| Deploy command | `npx wrangler deploy --env production` |
-| Preview builds | Activés pour les branches autres que `main` |
-| Preview command | `npx wrangler preview --env production` |
+| Réglage            | Valeur proposée                             |
+| ------------------ | ------------------------------------------- |
+| Branche Production | `main`                                      |
+| Build command      | `npm run build`                             |
+| Root directory     | `/`                                         |
+| Deploy command     | `npx wrangler deploy --env production`      |
+| Preview builds     | Activés pour les branches autres que `main` |
+| Preview command    | `npx wrangler preview --env production`     |
 
 La commande Preview sélectionne l'environnement Wrangler `production`, mais Wrangler applique les réglages de branche isolés déclarés dans `env.production.previews`. Elle ne promeut pas le déploiement Production. Les commandes Deploy et Preview doivent toutes deux préciser l'environnement Wrangler; `npx wrangler deploy` seul sélectionne la configuration top-level. Les variables de build Cloudflare sont distinctes des variables runtime déclarées dans Wrangler.
 
@@ -156,3 +156,4 @@ Les dry-runs de déploiement ne prouvent ni le routage Dashboard, ni le CORS ré
 - [Advanced setups with Wrangler environments](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/)
 - [Preview configuration and resources](https://developers.cloudflare.com/workers/previews/configuration/)
 - [Worker variables and secrets](https://developers.cloudflare.com/workers/configuration/environment-variables/)
+
