@@ -50,4 +50,4 @@ Les originaux du 6 décembre 2026 sont intégrés sans réécriture :
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — feuille de route technique officielle, phases 0 à 8.
 - [`docs/reference/README.md`](docs/reference/README.md) — index documentaire.
 
-Suivre les critères de sortie et l'ordre définis par la roadmap. Ne pas déclarer une phase terminée sans ses vérifications et son déploiement validés.
+Suivre les critères de sortie et l'ordre définis par la roadmap. Ne pas déclarer une phase terminée sans ses vérifications et son déploiement validés. Ne pas démarrer une phase suivante avant validation explicite de la phase courante.
