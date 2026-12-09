@@ -53,11 +53,10 @@ Wrangler ne doit pas contenir d'identifiants inventés. Les champs suivants sont
       "name": "eds-clip-factory-preview",
       "vars": {
         "APP_ENV": "preview",
-        "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>"
+        "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
+        "ACCESS_AUD": "<audience de l'application Access>"
       },
-      "secrets": {
-        "required": ["ACCESS_AUD"]
-      },
+      
       "d1_databases": [
         {
           "binding": "DB",
@@ -74,7 +73,8 @@ Wrangler ne doit pas contenir d'identifiants inventés. Les champs suivants sont
       "previews": {
         "vars": {
           "APP_ENV": "preview",
-          "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>"
+          "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
+        "ACCESS_AUD": "<audience de l'application Access>"
         },
         "d1_databases": [
           {
@@ -95,11 +95,10 @@ Wrangler ne doit pas contenir d'identifiants inventés. Les champs suivants sont
       "name": "eds",
       "vars": {
         "APP_ENV": "production",
-        "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>"
+        "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
+        "ACCESS_AUD": "<audience de l'application Access>"
       },
-      "secrets": {
-        "required": ["ACCESS_AUD"]
-      },
+      
       "d1_databases": [
         {
           "binding": "DB",
@@ -143,6 +142,7 @@ Dans Workers & Pages > Worker > Settings > Variables and Secrets, pour **chaque 
 
 - `ACCESS_TEAM_DOMAIN` : domaine d'équipe Cloudflare Access attendu par le code; valeur confirmée par le propriétaire Cloudflare.
 - `ACCESS_AUD` : audience de l'application Access correspondante; valeur obtenue depuis cette application Access.
+- Les deux variables Access sont des valeurs de configuration runtime, pas des credentials. Déclarer chacune comme variable non secrète sauf exigence de politique contraire.
 - `APP_ENV` est une variable runtime non secrète proposée dans Wrangler (`preview` ou `production`), pas une valeur à saisir comme secret de build.
 
 Le Worker reçoit le JWT dans `Cf-Access-Jwt-Assertion`; le secret de signature n'est ni requis ni à copier. Les variables de build et secrets de build Workers Builds ne sont pas nécessaires pour ces contrôles runtime. Aucun token/API key Cloudflare ne doit être ajouté au dépôt ou au bundle navigateur.
@@ -172,7 +172,7 @@ Les dry-runs de déploiement ne prouvent ni le routage Dashboard, ni le CORS ré
 
 - Confirmer que le nom de Production doit rester `eds` pour l'environnement Wrangler `production`.
 - Choisir le nom du Worker persistant de base Preview et confirmer comment il sera relié à Workers Builds.
-- Confirmer si `ACCESS_AUD` doit être une variable runtime ou un secret Cloudflare; aucune valeur n'est incluse ici.
+- Confirmer les valeurs d'`ACCESS_TEAM_DOMAIN` et `ACCESS_AUD` dans chaque environnement; ces identifiants de configuration ne sont pas des clés d'accès. Aucune valeur n'est incluse ici.
 - Confirmer l'application Access et les domaines autorisés pour Preview et Production.
 - Confirmer les noms et IDs des futures ressources D1/R2, leur rétention et le budget.
 
