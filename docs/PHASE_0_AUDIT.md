@@ -98,4 +98,3 @@ Références : [Workers](https://developers.cloudflare.com/workers/platform/pric
 5. Mettre à jour ce rapport avec les preuves datées et faire passer la CI sur la branche de clôture.
 
 La Phase 1 ne démarre qu’après ces éléments et validation explicite de la clôture Phase 0.
-
