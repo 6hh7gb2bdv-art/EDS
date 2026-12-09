@@ -78,9 +78,11 @@ Références : [Workers](https://developers.cloudflare.com/workers/platform/pric
 ## Checklist Safari iOS
 
 ### Déjà rapporté
+
 - Depuis Safari sur iPhone, les réponses des endpoints de santé et privés ont été observées. Les captures initiales ne confirmaient pas les codes HTTP; l’audit présent a vérifié 200 et 401 depuis une requête HTTP, mais pas depuis Safari.
 
 ### Restant à effectuer
+
 - Ouvrir la page dans Safari iOS et confirmer le parcours Access.
 - Vérifier affichage, viewport, navigation, chargement des assets et erreurs réseau sur iPhone.
 - Vérifier les retours après expiration de session et reconnexion.
@@ -96,3 +98,4 @@ Références : [Workers](https://developers.cloudflare.com/workers/platform/pric
 5. Mettre à jour ce rapport avec les preuves datées et faire passer la CI sur la branche de clôture.
 
 La Phase 1 ne démarre qu’après ces éléments et validation explicite de la clôture Phase 0.
+
