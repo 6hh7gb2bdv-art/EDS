@@ -135,4 +135,3 @@ Dans Workers & Pages > `eds` > Settings > Builds, vérifier que `main` est la br
 Les docs Cloudflare indiquent que le nom de Worker du Dashboard et le `name` Wrangler doivent correspondre et que le déploiement d’un environnement se sélectionne avec `--env`; les branches non-production peuvent utiliser Worker Previews ([nom Wrangler et builds](https://developers.cloudflare.com/workers/ci-cd/builds/troubleshoot/), [build branches et previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/), [environnements Wrangler](https://developers.cloudflare.com/workers/wrangler/environments/)).
 
 Le build transmis n’explique donc pas la cause du check PR #2 marqué `Not deployed`; les logs du Build ID en échec restent nécessaires pour confirmer cette cause.
-
