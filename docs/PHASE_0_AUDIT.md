@@ -98,3 +98,20 @@ Références : [Workers](https://developers.cloudflare.com/workers/platform/pric
 5. Mettre à jour ce rapport avec les preuves datées et faire passer la CI sur la branche de clôture.
 
 La Phase 1 ne démarre qu’après ces éléments et validation explicite de la clôture Phase 0.
+
+## Échec du déploiement Cloudflare — PR #2
+
+Sur le commit `9137bafd7cd423581f23e1c031e00c36734d80ad`, le check GitHub `Workers Builds: eds` de l’application Cloudflare Workers and Pages est terminé avec le résultat `failure`. Le check indique la cible `production`, le Build ID `8f60f8a2-ba3b-49a8-a271-48e195336332` et le statut rapporté `Not deployed`. Le check CI GitHub `quality` du même commit est réussi.
+
+La sortie visible du check Cloudflare ne contient que les liens vers le build et le Worker; elle n’inclut aucun message d’erreur et indique zéro annotation. Le lien du build mène au Dashboard Cloudflare. Les journaux détaillés ne sont pas disponibles via l’API GitHub de logs Actions (ce check est externe à Actions), et la connexion Cloudflare n’est pas authentifiée dans l’environnement de travail.
+
+**Cause racine exacte non déterminée.** Les preuves situent l’échec dans le check de build/déploiement Cloudflare, séparément de la CI applicative. Le workflow `.github/workflows/ci.yml` n’a aucune étape de déploiement Cloudflare. Les informations disponibles ne permettent pas de départager une configuration Cloudflare (build/deployment ou intégration Git), le contexte de déclenchement Production, ou un échec de build causé par la configuration/code. Aucun secret, binding ou paramètre de production n’a été modifié.
+
+### Correction proposée et preuve requise
+
+Ne pas changer le workflow ni le code Worker tant que le journal Cloudflare complet n’a pas identifié la première erreur. Récupérer le détail du Build ID ci-dessus dans Cloudflare Dashboard, puis corriger uniquement la cause démontrée. Si les logs montrent une erreur source/build, corriger sur cette branche et relancer CI et build preview; si les logs montrent une intégration ou un contexte d’environnement, faire valider les réglages manuels Cloudflare avant toute modification. Ne pas redéployer en Production pour tester.
+
+## Références fonctionnelles absentes
+
+Un espace neutre est préparé sous `docs/reference/`. Il ne contient pas les documents d’origine et n’en remplace aucun; leurs titres canoniques et leur contenu restent à fournir.
+
