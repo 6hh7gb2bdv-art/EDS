@@ -43,4 +43,11 @@ Voir :
 
 ## Documents de référence
 
-Le pack fonctionnel et la roadmap définissent le périmètre et les critères de sortie. Ne pas démarrer les phases suivantes avant validation explicite.
+Les originaux du 6 décembre 2026 sont intégrés sans réécriture :
+
+- [`PROJECT_STATE.md`](PROJECT_STATE.md) — cadrage et décisions verrouillées.
+- [`SPECIFICATIONS.md`](SPECIFICATIONS.md) — spécifications fonctionnelles V1.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — feuille de route technique officielle, phases 0 à 8.
+- [`docs/reference/README.md`](docs/reference/README.md) — index documentaire.
+
+Suivre les critères de sortie et l'ordre définis par la roadmap. Ne pas déclarer une phase terminée sans ses vérifications et son déploiement validés.
