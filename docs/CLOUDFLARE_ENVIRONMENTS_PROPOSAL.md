@@ -115,7 +115,7 @@ Les renseignements fournis (Worker Builds existant et Previews de branches visib
 
 Les URLs Worker Preview sont publiques par défaut. Avant d'en partager une, protéger les URLs Preview `workers.dev` et/ou un domaine Preview dédié avec une application Cloudflare Access, autorisant uniquement les identités prévues et refusant les autres par défaut. Confirmer que la politique couvre aussi les URLs de déploiement uniques, et tester une session autorisée et une session anonyme. Les valeurs `ACCESS_TEAM_DOMAIN` et `ACCESS_AUD` runtime doivent correspondre à l'issuer et l'application Access prévus pour la surface Preview.
 
-Aucune modification de politique Access ou de domaine n'est effectuée ici. [Protection des URLs Preview](https://developers.cloudflare.com/workers/previews/custom-domains/) · [Démarrer avec Worker Previews](https://developers.cloudflare.com/workers/previews/get-started/)
+L'activation de l'hôte est distincte du bloc `previews` : pour des URLs `workers.dev`, `preview_urls: true` doit être configuré au niveau racine puis appliqué au Worker avec `npx wrangler deploy`. Un domaine Preview dédié se configure séparément (Wrangler ou Dashboard) et doit être limité aux Previews. Ce réglage/déploiement reste en attente d'autorisation. Aucune modification de politique Access ou de domaine n'est effectuée ici. [Protection des URLs Preview](https://developers.cloudflare.com/workers/previews/custom-domains/) · [Démarrer avec Worker Previews](https://developers.cloudflare.com/workers/previews/get-started/)
 
 ## Isolation D1/R2 et absence de fallback
 
