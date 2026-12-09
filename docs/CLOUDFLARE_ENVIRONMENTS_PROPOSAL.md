@@ -18,7 +18,7 @@ Cette proposition s'appuie sur les références officielles du dépôt et sur le
 
 ## Modèle cible proposé
 
-Conserver une seule connexion Workers Builds au Worker `eds`. Pour ses builds de branche, utiliser la configuration `previews` rattachée à l'environnement Wrangler `production), avec des variables et bindings Preview dédiés. Cela permet au Preview de branche d'utiliser les Preview settings sans créer une connexion persistante supplémentaire `eds-clip-factory-preview`.
+Conserver une seule connexion Workers Builds au Worker `eds`. Pour ses builds de branche, utiliser la configuration `previews` rattachée à l'environnement Wrangler `production`, avec des variables et bindings Preview dédiés. Cela permet au Preview de branche d'utiliser les Preview settings sans créer une connexion persistante supplémentaire `eds-clip-factory-preview`.
 
 - top-level `name: eds`, utilisé pour le Worker existant;
 - `env.production.name: eds`, pour que le déploiement de `production` cible le Worker confirmé;
@@ -93,6 +93,21 @@ Wrangler ne doit pas contenir d'identifiants inventés. Le fragment ci-dessous i
 ```
 
 **Important :** ce fragment illustre la forme proposée, pas un fichier déployable. Les placeholders doivent rester absents du fichier réel. Les IDs et noms de ressources seront ajoutés seulement après création et vérification. La structure exacte doit être validée par la version Wrangler verrouillée dans le dépôt et par un dry-run avant de modifier les Build settings.
+
+## Commandes Workers Builds proposées
+
+Pour l'unique connexion Workers Builds associée à `eds` :
+
+| Réglage | Valeur proposée |
+| --- | --- |
+| Branche Production | `main` |
+| Build command | `npm run build` |
+| Root directory | `/` |
+| Deploy command | `npx wrangler deploy --env production` |
+| Preview builds | Activés pour les branches autres que `main` |
+| Preview command | `npx wrangler preview --env production` |
+
+La commande Preview sélectionne l'environnement Wrangler `production`, mais Wrangler applique les réglages de branche isolés déclarés dans `env.production.previews`. Elle ne promeut pas le déploiement Production. Les commandes Deploy et Preview doivent toutes deux préciser l'environnement Wrangler; `npx wrangler deploy` seul sélectionne la configuration top-level. Les variables de build Cloudflare sont distinctes des variables runtime déclarées dans Wrangler.
 
 ## Valeurs à configurer manuellement
 
