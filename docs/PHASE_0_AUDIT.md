@@ -114,4 +114,3 @@ Ne pas changer le workflow ni le code Worker tant que le journal Cloudflare comp
 ## Références fonctionnelles absentes
 
 Un espace neutre est préparé sous `docs/reference/`. Il ne contient pas les documents d’origine et n’en remplace aucun; leurs titres canoniques et leur contenu restent à fournir.
-
