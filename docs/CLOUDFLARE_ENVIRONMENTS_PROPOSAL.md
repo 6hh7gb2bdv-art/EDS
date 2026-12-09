@@ -44,6 +44,19 @@ Extrait illustratif, non déployable tant que les ressources et valeurs ne sont 
     "ACCESS_TEAM_DOMAIN": "<domaine de l'équipe Access>",
     "ACCESS_AUD": "<audience Access Production>",
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "<base D1 Production>",
+      "database_id": "<ID D1 Production>",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "<bucket R2 Production>",
+    },
+  ],
   "previews": {
     "vars": {
       "APP_ENV": "preview",
