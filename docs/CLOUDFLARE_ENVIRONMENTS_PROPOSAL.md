@@ -18,20 +18,18 @@ Cette proposition s'appuie sur les références officielles du dépôt et sur le
 
 ## Modèle cible proposé
 
-Conserver le Worker de production `eds` et faire sélectionner explicitement `production` par Workers Builds pour les commits de `main`. Les branches utilisent la commande Preview Wrangler et une configuration Preview propre.
-
-Le modèle Wrangler à valider est :
+Conserver une seule connexion Workers Builds au Worker `eds`. Pour ses builds de branche, utiliser la configuration `previews` rattachée à l'environnement Wrangler `production), avec des variables et bindings Preview dédiés. Cela permet au Preview de branche d'utiliser les Preview settings sans créer une connexion persistante supplémentaire `eds-clip-factory-preview`.
 
 - top-level `name: eds`, utilisé pour le Worker existant;
-- `env.production.name: eds`, de façon à rattacher explicitement le déploiement de l'environnement `production` au Worker confirmé;
+- `env.production.name: eds`, pour que le déploiement de `production` cible le Worker confirmé;
 - `env.production.vars.APP_ENV: production`;
-- `env.preview.name: eds-clip-factory-preview` comme Worker persistant de base, sous réserve de confirmer le nom souhaité et sa création ultérieure;
-- `env.preview.vars.APP_ENV: preview`;
-- un bloc `previews` sous `env.preview`, avec `APP_ENV: preview` et les bindings Preview. Les builds de branches doivent employer `npx wrangler preview --env preview` afin que le Preview parte de cet environnement.
+- `env.production.previews.vars.APP_ENV: preview`;
+- bindings D1/R2 explicitement distincts dans `env.production` et dans `env.production.previews`;
+- commandes Build distinctes pour le déploiement de `main` et les Previews de branches.
 
-Ce modèle nécessite que la Preview soit configurée dans Workers Builds pour le Worker de base correspondant à `env.preview.name), ou qu'une connexion Workers Builds distincte soit établie pour ce Worker. Le Dashboard fourni n'établit actuellement que la connexion `eds`; la compatibilité effective de cette connexion avec le Preview Wrangler ciblé reste à confirmer avant mise en place. Ne pas faire pointer un Preview sur les ressources de production pour éviter de créer un second Worker.
+La section `env.preview` actuelle cible un Worker persistant `eds-clip-factory-preview` qui n'existe pas dans le compte et n'est pas nécessaire au modèle ci-dessus. La retirer serait une modification de code proposée, à réaliser seulement après validation de cette PR. Si l'équipe veut un Worker de staging persistant en plus des branch Previews, il faudra le traiter comme un environnement distinct, vérifier/créer son Worker plus tard, et configurer son intégration Workers Builds séparément.
 
-Wrangler ne doit pas contenir d'identifiants inventés. Les champs suivants sont des emplacements à remplir seulement après création et vérification des ressources dans l'environnement correspondant :
+Wrangler ne doit pas contenir d'identifiants inventés. Le fragment ci-dessous illustre la forme proposée et n'est pas un fichier déployable :
 
 ```jsonc
 {
@@ -49,32 +47,31 @@ Wrangler ne doit pas contenir d'identifiants inventés. Les champs suivants sont
     "APP_ENV": "development"
   },
   "env": {
-    "preview": {
-      "name": "eds-clip-factory-preview",
+    "production": {
+      "name": "eds",
       "vars": {
-        "APP_ENV": "preview",
+        "APP_ENV": "production",
         "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
         "ACCESS_AUD": "<audience de l'application Access>"
       },
-      
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "<nom base Preview>",
-          "database_id": "<ID D1 Preview>"
+          "database_name": "<nom base Production>",
+          "database_id": "<ID D1 Production>"
         }
       ],
       "r2_buckets": [
         {
           "binding": "MEDIA_BUCKET",
-          "bucket_name": "<bucket R2 Preview>"
+          "bucket_name": "<bucket R2 Production>"
         }
       ],
       "previews": {
         "vars": {
           "APP_ENV": "preview",
           "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
-        "ACCESS_AUD": "<audience de l'application Access>"
+          "ACCESS_AUD": "<audience de l'application Access Preview>"
         },
         "d1_databases": [
           {
@@ -90,60 +87,21 @@ Wrangler ne doit pas contenir d'identifiants inventés. Les champs suivants sont
           }
         ]
       }
-    },
-    "production": {
-      "name": "eds",
-      "vars": {
-        "APP_ENV": "production",
-        "ACCESS_TEAM_DOMAIN": "<valeur du domaine Access>",
-        "ACCESS_AUD": "<audience de l'application Access>"
-      },
-      
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "<nom base Production>",
-          "database_id": "<ID D1 Production>"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "MEDIA_BUCKET",
-          "bucket_name": "<bucket R2 Production>"
-        }
-      ]
     }
   }
 }
 ```
 
-**Important :** ce fragment illustre la forme proposée, pas un fichier déployable. Les placeholders doivent rester absents du fichier réel. La structure des bindings peut nécessiter un ajustement à la version Wrangler verrouillée dans le dépôt. Les valeurs d'Access doivent être fournies séparément pour Preview et Production. `ACCESS_AUD` est actuellement indiqué comme secret requis par le modèle, à confirmer selon la politique du projet; il ne faut jamais y mettre le JWT d'un utilisateur.
-
-Le nom de binding logique `DB`/`MEDIA_BUCKET` peut rester le même dans chaque environnement; les identifiants physiques doivent être différents. Les sections bindings et vars sont non héritables : les recopier explicitement sous les environnements, et sous `previews` pour les Preview de branches.
-
-## Commandes Workers Builds proposées
-
-Pour la configuration Workers Builds associée à `eds` :
-
-| Réglage | Valeur proposée |
-| --- | --- |
-| Branche Production | `main` |
-| Build command | `npm run build` |
-| Root directory | `/` |
-| Deploy command | `npx wrangler deploy --env production` |
-| Preview builds | Activés pour les branches non-`main` |
-| Preview command | `npx wrangler preview --env preview` |
-
-La commande Preview n'est applicable que si le Worker de base `env.preview.name` et son association Workers Builds sont opérationnels. Les docs Cloudflare demandent d'inclure `--env` dans les commandes Deploy et Preview quand on utilise des environnements Wrangler persistants. Elles distinguent les variables d'exécution configurées dans Wrangler des variables de build Cloudflare. Ne pas ajouter `APP_ENV` aux variables de build en croyant que cela configure le Worker runtime.
+**Important :** ce fragment illustre la forme proposée, pas un fichier déployable. Les placeholders doivent rester absents du fichier réel. Les IDs et noms de ressources seront ajoutés seulement après création et vérification. La structure exacte doit être validée par la version Wrangler verrouillée dans le dépôt et par un dry-run avant de modifier les Build settings.
 
 ## Valeurs à configurer manuellement
 
 Dans Workers & Pages > Worker > Settings > Variables and Secrets, pour **chaque environnement** :
 
-- `ACCESS_TEAM_DOMAIN` : domaine d'équipe Cloudflare Access attendu par le code; valeur confirmée par le propriétaire Cloudflare.
-- `ACCESS_AUD` : audience de l'application Access correspondante; valeur obtenue depuis cette application Access.
-- Les deux variables Access sont des valeurs de configuration runtime, pas des credentials. Déclarer chacune comme variable non secrète sauf exigence de politique contraire.
-- `APP_ENV` est une variable runtime non secrète proposée dans Wrangler (`preview` ou `production`), pas une valeur à saisir comme secret de build.
+- `ACCESS_TEAM_DOMAIN` : domaine Cloudflare Access utilisé pour retrouver les clés JWKS; valeur confirmée depuis la configuration du compte.
+- `ACCESS_AUD` : audience de l'application Access utilisée par le Worker; valeur récupérée depuis cette application.
+- Déclarer ces deux valeurs de configuration comme variables runtime non secrètes dans Production et dans la section Preview. Elles ne sont ni un token utilisateur ni un secret de signature.
+- `APP_ENV` est géré par Wrangler : `production` dans `env.production.vars`, `preview` dans `env.production.previews.vars`. Ne pas saisir cette valeur comme variable de build.
 
 Le Worker reçoit le JWT dans `Cf-Access-Jwt-Assertion`; le secret de signature n'est ni requis ni à copier. Les variables de build et secrets de build Workers Builds ne sont pas nécessaires pour ces contrôles runtime. Aucun token/API key Cloudflare ne doit être ajouté au dépôt ou au bundle navigateur.
 
