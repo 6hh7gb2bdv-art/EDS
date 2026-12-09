@@ -114,3 +114,25 @@ Ne pas changer le workflow ni le code Worker tant que le journal Cloudflare comp
 ## Références fonctionnelles absentes
 
 Un espace neutre est préparé sous `docs/reference/`. Il ne contient pas les documents d’origine et n’en remplace aucun; leurs titres canoniques et leur contenu restent à fournir.
+
+## Vérification du journal Workers Builds — 2026-12-09
+
+Le journal transmis à 14:17 UTC correspond à un **build réussi**, Build ID/version associé à la version `6787b6f6-7c4f-4a54-bcce-3f3418d073dd`. Il ne s’agit pas du journal de l’échec PR #2 (Build ID `8f60f8a2-ba3b-49a8-a271-48e195336332`).
+
+Le journal réussi confirme deux anomalies de configuration :
+
+- La commande `npx wrangler deploy` ne sélectionne aucun environnement malgré les environnements Wrangler définis. Le Worker a reçu `APP_ENV="development"`.
+- Le `name` top-level Wrangler était `eds-clip-factory`, alors que le projet Cloudflare connecté attend `eds`. Workers Builds a remplacé le nom pendant ce déploiement, qui a malgré tout abouti.
+
+La première anomalie prouve que le dernier déploiement réussi n’a pas sélectionné l’environnement Wrangler `production`. Même si la variable `APP_ENV` n’est pas actuellement lue par le Worker, le déploiement n’est pas correctement étiqueté/configuré.
+
+La branche `phase-0/align-cloudflare-worker-name` aligne le nom top-level dans `wrangler.jsonc` avec le Worker existant. Ce changement ne crée aucune ressource. Il ne modifie pas les commandes ou paramètres du Dashboard.
+
+### Opérations Dashboard restant requises
+
+Dans Workers & Pages > `eds` > Settings > Builds, vérifier que `main` est la branche Production et que les branches non-production utilisent Worker Previews. Configurer la commande Production pour sélectionner explicitement l’environnement Wrangler `production`; configurer les previews selon la commande Worker Previews. Ne pas appliquer ces réglages avant d’avoir confirmé que l’environnement `production` cible bien le Worker `eds` et que ses variables/secrets sont corrects. Les paramètres du compte n’ont pas été modifiés.
+
+Les docs Cloudflare indiquent que le nom de Worker du Dashboard et le `name` Wrangler doivent correspondre et que le déploiement d’un environnement se sélectionne avec `--env`; les branches non-production peuvent utiliser Worker Previews ([nom Wrangler et builds](https://developers.cloudflare.com/workers/ci-cd/builds/troubleshoot/), [build branches et previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/), [environnements Wrangler](https://developers.cloudflare.com/workers/wrangler/environments/)).
+
+Le build transmis n’explique donc pas la cause du check PR #2 marqué `Not deployed`; les logs du Build ID en échec restent nécessaires pour confirmer cette cause.
+
