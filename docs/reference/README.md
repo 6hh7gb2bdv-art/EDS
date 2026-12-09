@@ -1,7 +1,7 @@
 # Références du projet
 
-Cet emplacement est réservé aux trois documents de référence initiaux du projet.
+La feuille de route technique originale est intégrée à [`../ROADMAP.md`](../ROADMAP.md), conformément à son emplacement canonique.
 
-Les documents sources, leurs titres canoniques et leur contenu sont à fournir par le propriétaire du projet. Aucun substitut ni contenu de roadmap ou de spécification n’est créé ici.
+Les spécifications fonctionnelles et `PROJECT_STATE.md` ne sont pas présentes dans le dépôt. Leur contenu et leurs titres canoniques complémentaires restent à fournir par le propriétaire du projet. Aucun substitut ni contenu supposé n'est créé ici.
 
-À réception, déposer les trois documents originaux dans ce répertoire et mettre à jour cet index avec leurs titres et liens.
+À réception, ajouter les documents originaux à cet index avec leurs titres et liens, sans modifier leur contenu.
