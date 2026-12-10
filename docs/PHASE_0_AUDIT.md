@@ -184,3 +184,39 @@ La Phase 0 reste **ouverte**. La CI et le build Preview ont progressé, mais les
 5. Clarifier dans la documentation la frontière entre bindings Preview de Phase 0 et création du bucket R2 en Phase 1.
 
 Aucun merge, déploiement Production, changement de configuration Cloudflare, création de bucket/base/Container/Workflow ou activation de service payant n'a été effectué dans le cadre de ce complément. La Phase 1 reste bloquée jusqu'à validation explicite de la clôture Phase 0.
+
+
+### Mise à jour après le complément documentaire — 2026-12-10
+
+La roadmap a été corrigée dans cette branche pour lever la contradiction de ressources :
+
+- Phase 0 : aucune création de bucket/base D1, binding de stockage, Container ou Workflow métier. Elle valide le socle, les politiques Access, l'isolation et les tests sans activer de ressource facturable.
+- Phase 1 : création des ressources Preview nécessaires au prototype d'upload (bucket R2 privé et métadonnées D1), uniquement après clôture formelle de Phase 0 et approbation explicite du budget.
+- Aucun fallback Preview vers Production ; les ressources Preview et Production restent séparées.
+
+La documentation Cloudflare consultée confirme qu'un Worker peut être protégé par Access en ciblant ses previews uniquement (`preview_worker`) ou tous les previews du compte (`all_preview_workers`). Les Preview URLs `workers.dev` sont publiques par défaut lorsqu'aucune politique Access ne les protège. Il faut donc inspecter et valider cette politique dans le Dashboard, et non déduire la protection de la seule validation JWT dans le code Worker. Références : [Cloudflare Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) et [Workers.dev access](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+
+Le check Cloudflare de la PR #10 a confirmé un build Preview réussi pour le commit `dc0068777fb40d877547ff851d229df67b75c3bf`. Le commentaire Cloudflare associé a fourni l'URL de déploiement exacte : [https://7cbcff51-eds.6hh7gb2bdv.workers.dev](https://7cbcff51-eds.6hh7gb2bdv.workers.dev). Une tentative de requête HTTP depuis l'environnement de travail n'a pas abouti à cause d'un échec de résolution DNS ; aucun code HTTP n'est donc attesté. Le build réussi ne doit pas être présenté comme un test HTTP.
+
+Le compte Cloudflare n'est pas connecté à un outil de gestion accessible dans cette conversation. Aucun secret, variable, application Access, règle, plan, spending limit ou alerte n'a été lu ou modifié. Aucun plugin Cloudflare disponible n'a été trouvé lors de la recherche d'intégration.
+
+### Proposition budgétaire à approuver — non activée
+
+Pour limiter le risque financier, proposition de plafond de dépenses incrémentales EDS à **10 USD par mois**, avec alerte interne à 5 USD et arrêt des essais dès que le seuil est atteint. Cette enveloppe vise uniquement le prototype d'upload Phase 1 et les tests limités ; elle exclut Containers/FFmpeg, Workflows métier et rendus vidéo, qui feront l'objet d'une décision séparée après benchmark.
+
+Ce plafond est une limite de pilotage proposée, pas une garantie de blocage automatique des factures. Le plan actif, les dépenses existantes, les alertes disponibles et la possibilité d'un véritable hard limit doivent être vérifiés dans le compte avant approbation. Le plafond n'est pas approuvé par le présent audit et aucune ressource payante n'est activée.
+
+Références tarifaires officielles consultées : [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) et [Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/).
+
+### Essais manuels encore attendus
+
+Les essais nécessitent une session Cloudflare Access autorisée et les appareils réels. Ils ne peuvent pas être remplacés par la CI :
+
+1. Safari iPhone : ouvrir l'URL Preview, vérifier la page d'authentification, se connecter, puis vérifier l'accès autorisé. Ouvrir un onglet privé ou utiliser une session déconnectée pour vérifier le refus anonyme.
+2. Ordinateur : répéter les mêmes scénarios dans un navigateur desktop.
+3. HTTP/API : `GET /api/health` doit répondre comme prévu ; `GET /api/private` sans JWT valide doit retourner 401 ; avec session Access valide, la requête doit franchir la validation JWT et aboutir au statut applicatif attendu (actuellement 404 tant que la route privée métier n'est pas implémentée).
+4. Vérifier également qu'un token expiré ou d'une mauvaise audience est refusé.
+
+Consigner pour chaque essai : appareil/navigateur/version, URL, date/heure, statut HTTP, redirection observée et résultat. Ne pas transmettre de cookie, JWT, secret ou capture contenant un identifiant sensible.
+
+**État : Phase 0 toujours ouverte.** La clôture attend les vérifications du Dashboard Cloudflare, les tests HTTP/Access réels, les essais appareils et l'approbation explicite du plafond financier.
