@@ -432,8 +432,9 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
       !Number.isInteger(partNumber) ||
       partNumber < 1 ||
       partNumber > expectedPartCount ||
+      !input ||
       !etag ||
-      !Number.isSafeInteger(input?.size) ||
+      !Number.isSafeInteger(input.size) ||
       input.size !== expectedSize
     ) {
       return json({ error: "invalid_part_confirmation" }, 400);
