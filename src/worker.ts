@@ -516,10 +516,13 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
     }
 
     try {
-      await media
-        .resumeMultipartUpload(session.object_key, session.provider_upload_id)
-        .complete(parts.map(({ part_number, etag }) => ({ partNumber: part_number, etag })));
-      const head = await media.head(session.object_key);
+      let head = await media.head(session.object_key);
+      if (!head || head.size !== session.expected_bytes) {
+        await media
+          .resumeMultipartUpload(session.object_key, session.provider_upload_id)
+          .complete(parts.map(({ part_number, etag }) => ({ partNumber: part_number, etag })));
+        head = await media.head(session.object_key);
+      }
       if (!head || head.size !== session.expected_bytes) {
         return json({ error: "uploaded_object_verification_failed" }, 502);
       }
@@ -537,7 +540,8 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
            VALUES (?, 'owner', 'media.upload.completed', 'media_asset', ?, ?, ?)`,
         )
         .bind(crypto.randomUUID(), assetId, JSON.stringify({ bytes: head.size }), now)
-        .run();
+        .run()
+        .catch(() => undefined);
       return json({ assetId, status: "uploaded", bytes: head.size });
     } catch {
       await db
