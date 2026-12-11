@@ -38,7 +38,7 @@ jobs:
         if: steps.credentials.outputs.configured != 'true'
         run: echo 'Migration skipped; configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.'
       - name: Apply migrations to isolated Preview D1
-        if: steps.credentials.outputs.configured == 'true'
+        if: ${{ steps.credentials.outputs.configured == 'true' }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
