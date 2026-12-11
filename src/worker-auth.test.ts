@@ -127,6 +127,43 @@ describe("Cloudflare Access JWT verification", () => {
     expect(await response.json()).toEqual({ status: "authenticated" });
   });
 
+  it("reports D1 migration and R2 binding health for an authenticated request", async () => {
+    mockJwks();
+    const token = await createToken(validClaims());
+    const request = new Request("https://example.test/api/media/health", {
+      headers: { "Cf-Access-Jwt-Assertion": token },
+    });
+    const env = {
+      ACCESS_TEAM_DOMAIN: teamDomain,
+      ACCESS_AUD: audience,
+      R2_ACCOUNT_ID: "account",
+      R2_ACCESS_KEY_ID: "key",
+      R2_SECRET_ACCESS_KEY: "secret",
+      R2_BUCKET_NAME: "preview-bucket",
+      DB: {
+        prepare: () => ({
+          all: async () => ({
+            results: [
+              { name: "media_assets" },
+              { name: "upload_sessions" },
+              { name: "upload_parts" },
+            ],
+          }),
+        }),
+      },
+      MEDIA: { list: async () => ({ objects: [] }) },
+    } as never;
+
+    const response = await worker.fetch(request, env);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      status: "ok",
+      migration: "applied",
+      r2: "reachable",
+      signer: "configured",
+    });
+  });
+
   it("requires configured D1, R2 bindings, and signing credentials for media uploads", async () => {
     mockJwks();
     const token = await createToken(validClaims());
