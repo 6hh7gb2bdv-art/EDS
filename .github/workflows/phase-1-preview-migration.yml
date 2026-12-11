@@ -2,12 +2,17 @@ name: Phase 1 — migrate Preview D1
 
 on:
   workflow_dispatch:
+  push:
+    branches: [phase-1/r2-private-upload-2026-12-11]
 
 permissions:
   contents: read
 
 jobs:
   migrate-preview:
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,6 +26,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Check Cloudflare credentials
+        id: credentials
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Skip when Cloudflare credentials are not configured
+        if: steps.credentials.outputs.configured != 'true'
+        run: echo 'Migration skipped; configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.'
       - name: Apply migrations to isolated Preview D1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
