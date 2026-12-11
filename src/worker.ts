@@ -23,6 +23,7 @@ interface R2Bucket {
   resumeMultipartUpload(key: string, uploadId: string): R2MultipartUpload;
   head(key: string): Promise<{ size: number; etag: string } | null>;
   delete(key: string): Promise<void>;
+  list(options?: { limit?: number; prefix?: string }): Promise<{ objects: unknown[] }>;
 }
 
 interface Env {
@@ -301,11 +302,56 @@ function isExpired(session: UploadSession): boolean {
 }
 
 async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Response> {
+  const path = url.pathname;
+
+  if (path === "/api/media/health" && request.method === "GET") {
+    if (!env.DB || !env.MEDIA) {
+      return json({ status: "unavailable", d1: Boolean(env.DB), r2: Boolean(env.MEDIA) }, 503);
+    }
+
+    let d1 = false;
+    let r2 = false;
+    try {
+      const tables = await env.DB
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('media_assets', 'upload_sessions', 'upload_parts')",
+        )
+        .all<{ name: string }>();
+      const names = new Set(tables.results.map((table) => table.name));
+      d1 = names.has("media_assets") && names.has("upload_sessions") && names.has("upload_parts");
+    } catch {
+      d1 = false;
+    }
+    try {
+      await env.MEDIA.list({ limit: 1, prefix: "private/" });
+      r2 = true;
+    } catch {
+      r2 = false;
+    }
+
+    const signer = Boolean(
+      env.R2_ACCOUNT_ID &&
+        env.R2_ACCESS_KEY_ID &&
+        env.R2_SECRET_ACCESS_KEY &&
+        env.R2_BUCKET_NAME,
+    );
+    const ready = d1 && r2 && signer;
+    return json(
+      {
+        status: ready ? "ok" : "incomplete",
+        d1: env.DB ? "bound" : "missing",
+        migration: d1 ? "applied" : "missing_or_unreadable",
+        r2: r2 ? "reachable" : "unavailable",
+        signer: signer ? "configured" : "missing",
+      },
+      ready ? 200 : 503,
+    );
+  }
+
   if (!requiredStorage(env)) return json({ error: "storage_not_configured" }, 503);
 
   const db = env.DB;
   const media = env.MEDIA;
-  const path = url.pathname;
   const now = new Date().toISOString();
 
   if (path === "/api/media/uploads" && request.method === "POST") {
