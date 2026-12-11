@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "eds-clip-factory-db-preview",
+      "database_id": "7f15b46e-e9c1-4ad7-8c8d-9f30eee92953",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
