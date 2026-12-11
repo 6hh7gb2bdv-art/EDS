@@ -2,8 +2,6 @@ name: Phase 1 — migrate Preview D1
 
 on:
   workflow_dispatch:
-  push:
-    branches: [phase-1/r2-private-upload-2026-12-11]
 
 permissions:
   contents: read
