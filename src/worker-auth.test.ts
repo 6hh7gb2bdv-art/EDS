@@ -119,9 +119,8 @@ describe("Cloudflare Access JWT verification", () => {
     const token = await createToken(validClaims());
     const response = await callPrivateApi(token);
 
-    // The private route is intentionally not implemented yet; 404 proves authentication passed.
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: "not_implemented" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "authenticated" });
   });
 
   it("rejects a missing Access token", async () => {
