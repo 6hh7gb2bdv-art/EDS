@@ -16,23 +16,43 @@
 
 ## Phase 0 — Dépôt, sécurité et socle projet
 
+### Objectif
+
+Valider le socle applicatif, l'isolation Preview/Production, l'authentification réelle et les limites opérationnelles **sans créer de ressource Cloudflare payante**. La Phase 0 ne crée ni bucket R2, ni base D1, ni Container, ni Workflow métier.
+
 ### Travaux
-- [ ] Créer le dépôt `eds-clip-factory`.
-- [ ] Initialiser React + TypeScript + Vite avec Cloudflare Workers Static Assets.
-- [ ] Mettre en place conventions TypeScript, lint, format, tests et CI GitHub Actions.
-- [ ] Ajouter `.env.example`, politique de secrets et documentation de démarrage.
-- [ ] Créer le Worker API et les environnements preview/production.
-- [ ] Créer les bindings D1 et R2 en preview uniquement.
-- [ ] Définir le modèle d'authentification privée (Cloudflare Access ou auth applicative) ; documenter le choix avant implémentation.
-- [ ] Configurer les limites de dépenses Cloudflare et les alertes disponibles.
-- [ ] Documenter le coût potentiel des étapes et du stockage Workflows, pas seulement celui des Containers et de R2.
-- [ ] Créer une page d'état technique minimale.
+
+- [x] Initialiser React + TypeScript + Vite avec Cloudflare Workers Static Assets.
+- [x] Mettre en place conventions TypeScript, lint, format, tests et CI GitHub Actions.
+- [x] Créer le Worker API et la configuration Worker Previews dans le dépôt.
+- [x] Ajouter les tests unitaires de validation JWT Cloudflare Access.
+- [ ] Protéger la branche `main` et exiger les contrôles CI requis.
+- [ ] Vérifier dans Cloudflare les variables/secrets Access propres au Preview et leur portée.
+- [ ] Vérifier qu'une politique Cloudflare Access protège effectivement les URL Preview ; vérifier explicitement les hostnames `workers.dev` et ne pas supposer que la protection du domaine de production s'y applique.
+- [ ] Vérifier les réponses HTTP Preview : `/api/health`, `/api/private` sans identité, puis `/api/private` avec une session Access autorisée.
+- [ ] Vérifier qu'aucune donnée ou ressource Production n'est liée à Preview et qu'aucun fallback Preview → Production n'existe.
+- [ ] Effectuer les essais manuels Safari iOS et navigateur desktop sur l'URL Preview.
+- [ ] Vérifier plan, facturation, alertes et limites de dépenses ; faire approuver un plafond mensuel avant tout service payant ou rendu.
+- [ ] Documenter une procédure de rollback et l'état technique vérifié.
+
+### Ressources et coûts
+
+- Aucun bucket R2, binding R2, base D1, binding D1, Container ou Workflow métier n'est créé pendant cette phase.
+- Les bindings de stockage Preview sont créés en Phase 1, uniquement après validation de la clôture Phase 0 et approbation explicite du budget.
+- Les essais Phase 0 utilisent uniquement les routes et ressources déjà existantes, sans médias sensibles.
+- Aucun déploiement Production n'est autorisé par la clôture Phase 0.
 
 ### Critères de sortie
-- Le frontend déployé est accessible à l'URL preview.
-- Les routes API privées refusent les requêtes anonymes.
+
+- CI GitHub verte et build Worker Preview réussi.
+- Branche `main` protégée avec contrôles requis.
+- Authentification réelle Access vérifiée : accès anonyme refusé, accès autorisé accepté, session invalide refusée.
+- URL Preview testée indépendamment en HTTP.
 - Aucun secret dans Git ou bundle client.
-- CI verte et procédure de rollback documentée.
+- Isolation Preview/Production documentée et vérifiée.
+- Essais iPhone Safari et desktop consignés.
+- Plafond de dépenses approuvé et alertes configurées ou indisponibilités documentées.
+- Rapport d'audit mis à jour avec preuves datées ; aucune validation manuelle déclarée sans essai réel.
 
 ## Phase 1 — Prototype de stockage cloud et import iPhone
 
