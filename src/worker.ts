@@ -204,7 +204,7 @@ async function presignUploadPart(
   now = new Date(),
 ): Promise<string> {
   const host = `${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
-  const date = now.toISOString().replace(/[:-]|\\.\\d{3}/g, "");
+  const date = `${now.toISOString().slice(0, 19).replaceAll("-", "").replaceAll(":", "")}Z`;
   const dateStamp = date.slice(0, 8);
   const scope = `${dateStamp}/auto/s3/aws4_request`;
   const canonicalUri = `/${encodeRfc3986(env.R2_BUCKET_NAME)}/${objectKey
@@ -263,7 +263,13 @@ async function readJson<T>(request: Request): Promise<T | null> {
 function sanitizeFilename(value: string): string {
   const cleaned = value
     .normalize("NFKC")
-    .replace(/[\\/\\\\\\u0000-\\u001f\\u007f]/g, "_")
+    .split("/")
+    .join("_")
+    .split(String.fromCharCode(92))
+    .join("_")
+    .split("")
+    .map((char) => (char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127 ? "_" : char))
+    .join("")
     .trim()
     .slice(0, 180);
   return cleaned || "media";
