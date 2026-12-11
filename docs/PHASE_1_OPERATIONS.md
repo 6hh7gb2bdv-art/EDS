@@ -85,4 +85,4 @@ Safari iOS peut suspendre un onglet en arrière-plan : l'application ne promet p
 
 ## 6. Limites de validation
 
-La CI valide le typage, le lint, le format, les tests unitaires et le build. Elle ne prouve pas l'application de la migration distante, les permissions réelles R2/D1, la configuration CORS, ni le comportement Safari sur un appareil physique. Ces preuves doivent être consignées après les tests manuels.
+La CI valide le typage, le lint, le format, les tests unitaires et le build. Le endpoint authentifié GET /api/media/health contrôle l'accès Worker → D1, la présence des tables de migration et l'accès Worker → R2. Elle ne prouve pas l'application de la migration distante, les permissions réelles R2/D1, la configuration CORS, ni le comportement Safari sur un appareil physique. Ces preuves doivent être consignées après les tests manuels.
