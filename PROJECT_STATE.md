@@ -226,7 +226,7 @@ Cette section complète les décisions initiales sans déclarer terminée une ph
 - L'interface permet la sélection d'un média, l'envoi direct navigateur → R2, la progression et la reprise au retour dans Safari en resélectionnant le même fichier.
 - D1 conserve les métadonnées, les sessions et les ETags ; le binaire ne transite pas par l'API Worker.
 - Une route privée `GET /api/media/health` vérifie la présence des tables de migration et la connectivité des bindings D1/R2 ainsi que la configuration du signataire.
-- La CI GitHub sur le commit `e310f1c80a6db03ee25d55cd7a10cb26520795ff` a réussi : format, lint, 17 tests unitaires et build TypeScript/Vite.
+- La CI GitHub sur le commit `060876f3cc0aaa052f4cbfd0c77ff1ea85408a71` (run #147) a réussi : format, lint, 17 tests unitaires et build TypeScript/Vite. La route `GET /api/media/health` est également couverte par un test Worker simulant les bindings ; cela ne remplace pas un test réel dans Cloudflare.
 
 ### Éléments non validés
 
