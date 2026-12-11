@@ -14,6 +14,13 @@
   },
   "preview_urls": true,
   "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "eds-clip-factory-db-preview",
+        "database_id": "7f15b46e-e9c1-4ad7-8c8d-9f30eee92953"
+      }
+    ],
     "vars": {
       "APP_ENV": "preview",
       "ACCESS_TEAM_DOMAIN": "holy-mouse-ca8d.cloudflareaccess.com",
