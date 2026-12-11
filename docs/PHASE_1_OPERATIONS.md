@@ -64,6 +64,7 @@ Après migration, configuration des secrets et déploiement Preview :
 
 - GET /api/health : HTTP 200.
 - GET /api/private sans session Access : HTTP 401.
+- GET /api/media/health avec session Access : HTTP 200 uniquement si D1, migration, R2 et signature sont prêts ; sinon HTTP 503 avec l'état de chaque dépendance.
 - GET /api/private avec session Access autorisée : HTTP 200, {"status":"authenticated"}.
 - POST /api/media/uploads avec session Access, mais sans bindings/secrets : HTTP 503 storage_not_configured.
 - Après configuration : création de session HTTP 201 ; URL de partie HTTP 200 ; confirmation de partie HTTP 200 ; finalisation HTTP 200.
