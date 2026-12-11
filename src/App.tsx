@@ -177,7 +177,9 @@ export default function App() {
         localStorage.removeItem(RESUME_KEY);
         setSavedUpload(null);
         setUploadState("error");
-        setMessage("La session a expiré. Sélectionnez à nouveau le fichier pour démarrer un nouvel import.");
+        setMessage(
+          "La session a expiré. Sélectionnez à nouveau le fichier pour démarrer un nouvel import.",
+        );
       } else {
         setUploadState("interrupted");
         setMessage(
@@ -204,7 +206,9 @@ export default function App() {
         </p>
         <div className="status-row">
           <span className={`status-dot status-${apiStatus}`} aria-hidden="true" />
-          <span role="status" aria-live="polite">{labels[apiStatus]}</span>
+          <span role="status" aria-live="polite">
+            {labels[apiStatus]}
+          </span>
         </div>
         <div className="upload-panel">
           <h2>Importer un média</h2>
@@ -226,13 +230,19 @@ export default function App() {
             </div>
             <span>{progress}%</span>
           </div>
-          <p className="upload-message" role="status" aria-live="polite">{message}</p>
+          <p className="upload-message" role="status" aria-live="polite">
+            {message}
+          </p>
           {selectedName && <p className="upload-filename">{selectedName}</p>}
           {savedUpload && uploadState === "interrupted" && (
-            <p className="footnote">Reprise disponible pour le même fichier, avec le même nom et la même taille.</p>
+            <p className="footnote">
+              Reprise disponible pour le même fichier, avec le même nom et la même taille.
+            </p>
           )}
           {uploadState === "completed" && (
-            <button type="button" onClick={() => inputRef.current?.click()}>Importer un autre fichier</button>
+            <button type="button" onClick={() => inputRef.current?.click()}>
+              Importer un autre fichier
+            </button>
           )}
         </div>
         <p className="footnote">

@@ -13,6 +13,7 @@
 ## 1. Appliquer la migration D1 Preview
 
 Vérifier que wrangler.jsonc (previews.d1_databases) et wrangler.preview-migrations.jsonc pointent tous deux vers :
+
 - Base : eds-clip-factory-db-preview
 - ID : 7f15b46e-e9c1-4ad7-8c8d-9f30eee92953
 
@@ -30,12 +31,12 @@ Un workflow manuel « Phase 1 — migrate Preview D1 » est également fourni. I
 
 Dans les variables/secrets de l'environnement Preview du Worker :
 
-| Nom | Type | Valeur |
-|---|---|---|
-| R2_ACCOUNT_ID | variable | ID du compte Cloudflare |
-| R2_BUCKET_NAME | variable | eds-clip-factory-media-preview |
-| R2_ACCESS_KEY_ID | secret | Identifiant d'une clé API R2 S3 |
-| R2_SECRET_ACCESS_KEY | secret | Secret associé à cette clé |
+| Nom                  | Type     | Valeur                          |
+| -------------------- | -------- | ------------------------------- |
+| R2_ACCOUNT_ID        | variable | ID du compte Cloudflare         |
+| R2_BUCKET_NAME       | variable | eds-clip-factory-media-preview  |
+| R2_ACCESS_KEY_ID     | secret   | Identifiant d'une clé API R2 S3 |
+| R2_SECRET_ACCESS_KEY | secret   | Secret associé à cette clé      |
 
 Créer une clé API R2 limitée au bucket Preview avec les droits de lecture/écriture d'objets nécessaires au multipart. Ne pas envoyer les clés dans le chat, ne pas les commiter et ne pas les placer dans le frontend. Aucune valeur Production ne doit être ajoutée à cette branche.
 
@@ -60,6 +61,7 @@ Le navigateur doit pouvoir lire l'en-tête ETag de la réponse R2. Ne pas active
 ## 4. Contrôles HTTP Preview
 
 Après migration, configuration des secrets et déploiement Preview :
+
 - GET /api/health : HTTP 200.
 - GET /api/private sans session Access : HTTP 401.
 - GET /api/private avec session Access autorisée : HTTP 200, {"status":"authenticated"}.

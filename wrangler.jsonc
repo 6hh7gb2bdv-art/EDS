@@ -18,14 +18,14 @@
       {
         "binding": "DB",
         "database_name": "eds-clip-factory-db-preview",
-        "database_id": "7f15b46e-e9c1-4ad7-8c8d-9f30eee92953"
-      }
+        "database_id": "7f15b46e-e9c1-4ad7-8c8d-9f30eee92953",
+      },
     ],
     "r2_buckets": [
       {
         "binding": "MEDIA",
-        "bucket_name": "eds-clip-factory-media-preview"
-      }
+        "bucket_name": "eds-clip-factory-media-preview",
+      },
     ],
     "vars": {
       "APP_ENV": "preview",

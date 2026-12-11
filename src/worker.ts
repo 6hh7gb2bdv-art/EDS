@@ -158,17 +158,18 @@ function requiredStorage(env: Env): env is Env & {
 } {
   return Boolean(
     env.DB &&
-      env.MEDIA &&
-      env.R2_ACCOUNT_ID &&
-      env.R2_ACCESS_KEY_ID &&
-      env.R2_SECRET_ACCESS_KEY &&
-      env.R2_BUCKET_NAME,
+    env.MEDIA &&
+    env.R2_ACCOUNT_ID &&
+    env.R2_ACCESS_KEY_ID &&
+    env.R2_SECRET_ACCESS_KEY &&
+    env.R2_BUCKET_NAME,
   );
 }
 
 function encodeRfc3986(value: string): string {
-  return encodeURIComponent(value).replace(/[!'()*]/g, (char) =>
-    `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
   );
 }
 
@@ -236,14 +237,12 @@ async function presignUploadPart(
     "host",
     "UNSIGNED-PAYLOAD",
   ].join("\n");
-  const stringToSign = [
-    "AWS4-HMAC-SHA256",
-    date,
-    scope,
-    await sha256(canonicalRequest),
-  ].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256", date, scope, await sha256(canonicalRequest)].join("\n");
 
-  const dateKey = await hmac(new TextEncoder().encode(`AWS4${env.R2_SECRET_ACCESS_KEY}`), dateStamp);
+  const dateKey = await hmac(
+    new TextEncoder().encode(`AWS4${env.R2_SECRET_ACCESS_KEY}`),
+    dateStamp,
+  );
   const regionKey = await hmac(dateKey, "auto");
   const serviceKey = await hmac(regionKey, "s3");
   const signingKey = await hmac(serviceKey, "aws4_request");
@@ -348,7 +347,17 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
            (id, owner_id, asset_type, original_filename, object_key, mime_type, byte_size, status, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, 'uploading', ?, ?)`,
         )
-        .bind(assetId, "owner", assetType, filename, objectKey, input.mimeType, input.size, now, now)
+        .bind(
+          assetId,
+          "owner",
+          assetType,
+          filename,
+          objectKey,
+          input.mimeType,
+          input.size,
+          now,
+          now,
+        )
         .run();
       await db
         .prepare(
@@ -356,25 +365,44 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
            (id, asset_id, owner_id, upload_mode, provider_upload_id, expected_bytes, expected_mime_type, status, expires_at, created_at, updated_at)
            VALUES (?, ?, ?, 'multipart', ?, ?, ?, 'uploading', ?, ?, ?)`,
         )
-        .bind(sessionId, assetId, "owner", multipart.uploadId, input.size, input.mimeType, expiresAt, now, now)
+        .bind(
+          sessionId,
+          assetId,
+          "owner",
+          multipart.uploadId,
+          input.size,
+          input.mimeType,
+          expiresAt,
+          now,
+          now,
+        )
         .run();
     } catch {
       await multipart.abort().catch(() => undefined);
-      await db.prepare("DELETE FROM media_assets WHERE id = ?").bind(assetId).run().catch(() => undefined);
+      await db
+        .prepare("DELETE FROM media_assets WHERE id = ?")
+        .bind(assetId)
+        .run()
+        .catch(() => undefined);
       return json({ error: "upload_session_persist_failed" }, 500);
     }
 
-    return json({
-      assetId,
-      uploadId: sessionId,
-      partSize: PART_SIZE,
-      partCount: Math.ceil(input.size / PART_SIZE),
-      expiresAt,
-      status: "uploading",
-    }, 201);
+    return json(
+      {
+        assetId,
+        uploadId: sessionId,
+        partSize: PART_SIZE,
+        partCount: Math.ceil(input.size / PART_SIZE),
+        expiresAt,
+        status: "uploading",
+      },
+      201,
+    );
   }
 
-  const match = path.match(/^\/api\/media\/uploads\/([0-9a-f-]{36})(?:\/parts\/(\d+)\/(url|confirm)|\/(status|complete))?$/i);
+  const match = path.match(
+    /^\/api\/media\/uploads\/([0-9a-f-]{36})(?:\/parts\/(\d+)\/(url|confirm)|\/(status|complete))?$/i,
+  );
   if (!match) return json({ error: "not_found" }, 404);
 
   const assetId = match[1]!;
@@ -418,7 +446,12 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
       return json({ error: "invalid_part_number" }, 400);
     }
 
-    const uploadUrl = await presignUploadPart(env, session.object_key, session.provider_upload_id, partNumber);
+    const uploadUrl = await presignUploadPart(
+      env,
+      session.object_key,
+      session.provider_upload_id,
+      partNumber,
+    );
     return json({ url: uploadUrl, method: "PUT", expiresIn: PRESIGN_TTL_SECONDS });
   }
 
@@ -463,16 +496,20 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
     const parts = result.results;
     const expectedPartCount = Math.ceil(session.expected_bytes / PART_SIZE);
     const totalBytes = parts.reduce((sum, part) => sum + part.byte_size, 0);
-    const contiguous = parts.length === expectedPartCount &&
+    const contiguous =
+      parts.length === expectedPartCount &&
       parts.every((part, index) => part.part_number === index + 1);
     if (!contiguous || totalBytes !== session.expected_bytes) {
-      return json({
-        error: "upload_incomplete",
-        expectedParts: expectedPartCount,
-        receivedParts: parts.length,
-        expectedBytes: session.expected_bytes,
-        receivedBytes: totalBytes,
-      }, 409);
+      return json(
+        {
+          error: "upload_incomplete",
+          expectedParts: expectedPartCount,
+          receivedParts: parts.length,
+          expectedBytes: session.expected_bytes,
+          receivedBytes: totalBytes,
+        },
+        409,
+      );
     }
 
     try {
