@@ -4,7 +4,7 @@ Application privée mobile-first de préparation, génération et validation de 
 
 ## Phase actuelle
 
-Phase 0 — dépôt, sécurité et socle projet. Aucun moteur de rendu, import R2 complet ou module métier n'est encore implémenté.
+Phase 1 — prototype d'import privé R2/D1 en cours. Le code d'upload multipart et la reprise Safari sont implémentés ; migration distante, secrets R2, CORS, déploiement Preview et essais sur appareil restent à valider.
 
 ## Prérequis
 
