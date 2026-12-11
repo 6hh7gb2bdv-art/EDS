@@ -84,6 +84,13 @@ export default function App() {
       session.lastModified === file.lastModified;
 
     try {
+      if (savedUpload && !matchesPrevious) {
+        await api(`/api/media/uploads/${savedUpload.assetId}`, { method: "DELETE" }).catch(() => undefined);
+        localStorage.removeItem(RESUME_KEY);
+        setSavedUpload(null);
+        session = null;
+      }
+
       if (!matchesPrevious) {
         const created = await api<{
           assetId: string;
@@ -237,6 +244,11 @@ export default function App() {
           {savedUpload && uploadState === "interrupted" && (
             <p className="footnote">
               Reprise disponible pour le même fichier, avec le même nom et la même taille.
+            </p>
+          )}
+          {savedUpload && uploadState === "idle" && (
+            <p className="footnote">
+              Un import précédent peut être repris : sélectionnez à nouveau exactement le même fichier.
             </p>
           )}
           {uploadState === "completed" && (
