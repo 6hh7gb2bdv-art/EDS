@@ -85,7 +85,9 @@ export default function App() {
 
     try {
       if (savedUpload && !matchesPrevious) {
-        await api(`/api/media/uploads/${savedUpload.assetId}`, { method: "DELETE" }).catch(() => undefined);
+        await api(`/api/media/uploads/${savedUpload.assetId}`, { method: "DELETE" }).catch(
+          () => undefined,
+        );
         localStorage.removeItem(RESUME_KEY);
         setSavedUpload(null);
         session = null;
@@ -248,7 +250,8 @@ export default function App() {
           )}
           {savedUpload && uploadState === "idle" && (
             <p className="footnote">
-              Un import précédent peut être repris : sélectionnez à nouveau exactement le même fichier.
+              Un import précédent peut être repris : sélectionnez à nouveau exactement le même
+              fichier.
             </p>
           )}
           {uploadState === "completed" && (
