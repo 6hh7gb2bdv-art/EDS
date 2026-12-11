@@ -339,7 +339,7 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
     return json(
       {
         status: ready ? "ok" : "incomplete",
-        d1: env.DB ? "bound" : "missing",
+        d1: d1 ? "ready" : "unavailable",
         migration: d1 ? "applied" : "missing_or_unreadable",
         r2: r2 ? "reachable" : "unavailable",
         signer: signer ? "configured" : "missing",
