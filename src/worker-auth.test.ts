@@ -69,8 +69,12 @@ function mockJwks(status = 200) {
   );
 }
 
-async function callPrivateApi(token: string, envOverrides: Record<string, string> = {}) {
-  const request = new Request("https://example.test/api/private", {
+async function callPrivateApi(
+  token: string,
+  envOverrides: Record<string, string> = {},
+  path = "/api/private",
+) {
+  const request = new Request(`https://example.test${path}`, {
     headers: { "Cf-Access-Jwt-Assertion": token },
   });
 
@@ -123,6 +127,14 @@ describe("Cloudflare Access JWT verification", () => {
     expect(await response.json()).toEqual({ status: "authenticated" });
   });
 
+  it("requires configured D1, R2 bindings, and signing credentials for media uploads", async () => {
+    mockJwks();
+    const token = await createToken(validClaims());
+    const response = await callPrivateApi(token, {}, "/api/media/uploads");
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "storage_not_configured" });
+  });
   it("rejects a missing Access token", async () => {
     const response = await worker.fetch(new Request("https://example.test/api/private"), {
       ACCESS_TEAM_DOMAIN: teamDomain,
