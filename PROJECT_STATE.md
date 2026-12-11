@@ -210,3 +210,31 @@ Inclus :
 - Cloudflare D1 limits : https://developers.cloudflare.com/d1/platform/limits/
 - Workers Static Assets : https://developers.cloudflare.com/workers/static-assets/
 - Workers Workflows / background work guidance : https://developers.cloudflare.com/workers/best-practices/
+
+
+## 13. État opérationnel — 2026-12-11
+
+Cette section complète les décisions initiales sans déclarer terminée une phase dont les preuves manuelles et Cloudflare ne sont pas encore disponibles.
+
+### Phase 1 — prototype privé D1/R2
+
+- Branche de travail : `phase-1/r2-private-upload-2026-12-11`.
+- Base Preview déclarée : `eds-clip-factory-db-preview`, ID `7f15b46e-e9c1-4ad7-8c8d-9f30eee92953`.
+- Bucket Preview déclaré : `eds-clip-factory-media-preview`.
+- Les bindings D1 (`DB`) et R2 (`MEDIA`) sont déclarés dans `wrangler.jsonc` sous `previews`. La configuration de migration D1 dédiée pointe vers la même base.
+- Le Worker implémente la réservation d'upload, la génération d'URL S3 présignées de 15 minutes, le multipart en parties de 8 MiB, la confirmation ETag, la complétion idempotente et l'annulation.
+- L'interface permet la sélection d'un média, l'envoi direct navigateur → R2, la progression et la reprise au retour dans Safari en resélectionnant le même fichier.
+- D1 conserve les métadonnées, les sessions et les ETags ; le binaire ne transite pas par l'API Worker.
+- Une route privée `GET /api/media/health` vérifie la présence des tables de migration et la connectivité des bindings D1/R2 ainsi que la configuration du signataire.
+- La CI GitHub sur le commit `e310f1c80a6db03ee25d55cd7a10cb26520795ff` a réussi : format, lint, 17 tests unitaires et build TypeScript/Vite.
+
+### Éléments non validés
+
+- La migration `0001_media_storage.sql` n'a pas été appliquée sur la base distante : les secrets GitHub Actions `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` étaient absents lors de l'exécution du workflow.
+- Les variables/secrets Worker Preview `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` et `R2_SECRET_ACCESS_KEY` ne sont pas confirmés.
+- La règle CORS R2 n'est pas configurée/contrôlée dans le compte.
+- Le déploiement Preview de la dernière version n'est pas attesté par une preuve Cloudflare exploitable dans ce contrôle.
+- Aucun test réel de transfert ou de reprise n'a été exécuté depuis Safari iPhone ; aucun fichier réel n'a été importé.
+- Le bucket doit rester privé. Aucune configuration Production n'a été modifiée.
+
+La Phase 0 reste ouverte selon le rapport d'audit. La Phase 1 est en cours et ne peut pas être déclarée terminée avant migration distante, vérification Worker → D1/R2, configuration CORS/secrets, déploiement Preview et essais Safari/desktop consignés.
