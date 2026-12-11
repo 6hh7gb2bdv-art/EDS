@@ -209,6 +209,17 @@ describe("Cloudflare Access JWT verification", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("rejects a token with extra segments", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected JWKS request"));
+    const token = await createToken(validClaims());
+    const response = await callPrivateApi(`${token}.unexpected`);
+
+    expect(response.status).toBe(401);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("rejects a malformed token", async () => {
     const response = await callPrivateApi("not-a-jwt");
 
