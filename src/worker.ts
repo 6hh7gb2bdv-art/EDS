@@ -36,7 +36,10 @@ async function verifyAccessToken(request: Request, env: Env): Promise<boolean> {
   if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return false;
 
   try {
-    const [encodedHeader, encodedPayload, encodedSignature] = token.split(".");
+    const segments = token.split(".");
+    if (segments.length !== 3) return false;
+
+    const [encodedHeader, encodedPayload, encodedSignature] = segments;
     if (!encodedHeader || !encodedPayload || !encodedSignature) return false;
 
     const header = decodeJson<{ alg?: string; kid?: string }>(encodedHeader);
