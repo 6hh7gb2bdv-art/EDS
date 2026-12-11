@@ -312,11 +312,9 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
     let d1 = false;
     let r2 = false;
     try {
-      const tables = await env.DB
-        .prepare(
-          "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('media_assets', 'upload_sessions', 'upload_parts')",
-        )
-        .all<{ name: string }>();
+      const tables = await env.DB.prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('media_assets', 'upload_sessions', 'upload_parts')",
+      ).all<{ name: string }>();
       const names = new Set(tables.results.map((table) => table.name));
       d1 = names.has("media_assets") && names.has("upload_sessions") && names.has("upload_parts");
     } catch {
@@ -330,10 +328,7 @@ async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Res
     }
 
     const signer = Boolean(
-      env.R2_ACCOUNT_ID &&
-        env.R2_ACCESS_KEY_ID &&
-        env.R2_SECRET_ACCESS_KEY &&
-        env.R2_BUCKET_NAME,
+      env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET_NAME,
     );
     const ready = d1 && r2 && signer;
     return json(
