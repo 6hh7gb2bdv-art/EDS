@@ -54,3 +54,15 @@ CREATE TABLE IF NOT EXISTS audit_events (
 
 CREATE INDEX IF NOT EXISTS idx_audit_events_entity
   ON audit_events(entity_type, entity_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS upload_parts (
+  upload_session_id TEXT NOT NULL REFERENCES upload_sessions(id) ON DELETE CASCADE,
+  part_number INTEGER NOT NULL CHECK (part_number BETWEEN 1 AND 10000),
+  etag TEXT NOT NULL,
+  byte_size INTEGER NOT NULL CHECK (byte_size > 0),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (upload_session_id, part_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_upload_parts_session
+  ON upload_parts(upload_session_id, part_number);
