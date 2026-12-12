@@ -26,7 +26,8 @@ export type PlannerError =
   | "invalid_count"
   | "out_of_bounds";
 
-export type PlannerResult = { ok: true; clips: ClipRange[] } | { ok: false; error: PlannerError; message: string };
+export type PlannerResult =
+  { ok: true; clips: ClipRange[] } | { ok: false; error: PlannerError; message: string };
 
 export const MIN_CLIP_DURATION_MS = 10_000;
 export const MAX_CLIP_DURATION_MS = 60_000;
