@@ -213,7 +213,7 @@ renderButton.addEventListener("click", async () => {
         coreVersion: "0.12.10",
         inputName: video.name,
         inputBytes: video.size,
-        externalAudio: Boolean(audio),
+        externalAudio: Boolean(audio && audioMode !== "preserve"),
         audioMode,
         sourceVolume,
         externalVolume,
