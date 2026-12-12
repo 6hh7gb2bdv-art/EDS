@@ -72,7 +72,10 @@ try {
       (element) =>
         new Promise((resolvePreview, rejectPreview) => {
           const video = element;
-          const timer = setTimeout(() => rejectPreview(new Error("MP4 preview metadata timeout")), 30_000);
+          const timer = setTimeout(
+            () => rejectPreview(new Error("MP4 preview metadata timeout")),
+            30_000,
+          );
           video.onloadedmetadata = () => {
             clearTimeout(timer);
             resolvePreview(video.duration);
@@ -93,7 +96,9 @@ try {
       ...metrics,
     };
     if (Math.abs(result.previewDurationSeconds - duration) > 0.1) {
-      throw new Error(`Duration mismatch: requested ${duration}s, got ${result.previewDurationSeconds}s`);
+      throw new Error(
+        `Duration mismatch: requested ${duration}s, got ${result.previewDurationSeconds}s`,
+      );
     }
     results.push(result);
     console.log(JSON.stringify(result));
