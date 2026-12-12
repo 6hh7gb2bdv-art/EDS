@@ -3,7 +3,7 @@
 **Version :** 2.0 — refonte simplifiée  
 **Objectif :** produire rapidement des lots de clips courts à partir de vidéos et, si besoin, de pistes audio séparées.  
 **Branche de travail :** `refonte/eds-studio-v1-2026-12-12`  
-**État :** Phases 0, 1 et 2 validées ; Phase 3 — templates de phrases et habillage — prête à lancer.
+**État :** Phases 0 à 3 validées ; Phase 4 — moteur de montage et choix FFmpeg — lancée.
 
 ## Principes de développement
 
@@ -184,6 +184,8 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 - Déployer en Preview et tester sur iPhone et desktop.
 
 ## Phase 4 — Moteur de montage et choix FFmpeg
+
+**État :** lancée le 2026-12-12. Audit initial : FFmpeg.wasm et Cloudflare Containers sont les deux candidats à mesurer. Aucun choix d'architecture ni service payant supplémentaire n'est validé à ce stade.
 
 ### Lancement
 - Construire un prototype minimal de rendu FFmpeg.
