@@ -52,9 +52,11 @@ try {
     else if (message.text().includes("[FFmpeg.wasm]")) console.log(message.text());
   });
   page.on("requestfailed", (request) => {
-    browserErrors.push(
-      `requestfailed: ${request.url()} — ${request.failure()?.errorText ?? "unknown"}`,
-    );
+    const failure = request.failure()?.errorText ?? "unknown";
+    const isExpectedBlobAbort = request.url().startsWith("blob:") && failure === "net::ERR_ABORTED";
+    if (!isExpectedBlobAbort) {
+      browserErrors.push(`requestfailed: ${request.url()} — ${failure}`);
+    }
   });
   page.on("worker", (worker) => {
     console.log(`worker started: ${worker.url()}`);
