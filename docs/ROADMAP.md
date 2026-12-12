@@ -3,7 +3,7 @@
 **Version :** 2.0 — refonte simplifiée  
 **Objectif :** produire rapidement des lots de clips courts à partir de vidéos et, si besoin, de pistes audio séparées.  
 **Branche de travail :** `refonte/eds-studio-v1-2026-12-12`  
-**État :** Phase 0 validée — [rapport d'audit](PHASE_0_REFONTE_AUDIT.md). Phase 1 prête à lancer.
+**État :** Phases 0, 1 et 2 validées ; Phase 3 — templates de phrases et habillage — prête à lancer.
 
 ## Principes de développement
 
@@ -147,11 +147,11 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 - [x] Combinaison mixte implémentée.
 - [x] Tests unitaires calculs et limites.
 - [x] CI format/lint/tests/build.
-- [ ] Preview du commit final.
-- [ ] Essais utilisateur des trois modes sur un média réel.
-- [ ] Vérification visuelle et tactile sur iPhone.
+- [x] Preview du moteur vérifiée sur iPhone.
+- [x] Essais utilisateur des trois modes sur un média réel : fonctionnement confirmé.
+- [x] Vérification visuelle et tactile sur iPhone.
 
-**État :** moteur et CI validés ; validation utilisateur/Preview en attente.
+**État :** Phase 2 validée le 2026-12-12. L'utilisateur confirme que le découpage manuel, par intervalles et mixte fonctionne. Les extraits sont des plages planifiées ; ils ne sont pas encore des fichiers vidéo lisibles individuellement, car le rendu FFmpeg relève de la Phase 4.
 
 ### Déploiement
 - Déployer uniquement en Preview après CI verte.
