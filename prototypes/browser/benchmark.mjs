@@ -148,7 +148,9 @@ try {
         null,
         { timeout: 900_000 },
       );
-      audioResults.push(JSON.parse(await page.locator("#metrics").innerText()));
+      const audioMetrics = JSON.parse(await page.locator("#metrics").innerText());
+      audioResults.push(audioMetrics);
+      console.log(JSON.stringify({ audioMode: mode, ...audioMetrics }));
     }
   }
 
