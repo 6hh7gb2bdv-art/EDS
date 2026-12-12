@@ -6,8 +6,9 @@ import { spawn } from "node:child_process";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const inputPath = resolve(process.argv[2] ?? "");
+const externalAudioPath = process.argv[3] ? resolve(process.argv[3]) : null;
 if (!process.argv[2]) {
-  throw new Error("Usage: npm run benchmark -- /path/to/benchmark-source.mp4");
+  throw new Error("Usage: npm run benchmark -- /path/to/benchmark-source.mp4 [external-audio.m4a]");
 }
 
 const outputDirectory = resolve(process.env.BENCHMARK_OUT ?? "./benchmark-results");
@@ -104,6 +105,22 @@ try {
     console.log(JSON.stringify(result));
   }
 
+  const audioResults = [];
+  if (externalAudioPath) {
+    await page.locator("#audio").setInputFiles(externalAudioPath);
+    for (const mode of ["replace", "mix"]) {
+      await page.locator("#audio-mode").selectOption(mode);
+      await page.locator("#duration").fill("10");
+      await page.locator("#render").click();
+      await page.waitForFunction(
+        () => document.querySelector("#status")?.textContent?.includes("Rendu terminé"),
+        null,
+        { timeout: 900_000 },
+      );
+      audioResults.push(JSON.parse(await page.locator("#metrics").innerText()));
+    }
+  }
+
   if (browserErrors.length > 0) throw new Error(`Browser errors: ${browserErrors.join(" | ")}`);
   await writeFile(
     resolve(outputDirectory, "browser-wasm-results.json"),
@@ -115,6 +132,7 @@ try {
         architecture: process.arch,
         source: inputPath,
         results,
+        audioResults,
       },
       null,
       2,
