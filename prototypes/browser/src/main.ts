@@ -191,7 +191,7 @@ renderButton.addEventListener("click", async () => {
     ];
     if (audio && audioMode !== "preserve") args.push("-i", "external-audio");
     const filters = [
-      "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[base]",
+      ` [0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX.toFixed(2)}:y=0,setsar=1[base]`.trim(),
       "[base][1:v]overlay=0:0:shortest=1[outv]",
     ];
     if (audioMode === "replace") {
