@@ -271,7 +271,9 @@ export default function App() {
                 event.currentTarget.value = "";
               }}
             />
-            <span className="picker-icon" aria-hidden="true">＋</span>
+            <span className="picker-icon" aria-hidden="true">
+              ＋
+            </span>
             <span className="picker-title">
               {audio ? "Remplacer la piste audio" : "Importer un audio"}
             </span>
