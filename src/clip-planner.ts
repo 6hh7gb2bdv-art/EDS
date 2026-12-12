@@ -48,9 +48,17 @@ function validateSourceDuration(sourceDurationMs: number): PlannerResult | null 
   return null;
 }
 
-function validateRange(startMs: number, endMs: number, sourceDurationMs: number): PlannerResult | null {
+function validateRange(
+  startMs: number,
+  endMs: number,
+  sourceDurationMs: number,
+): PlannerResult | null {
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs < 0 || endMs <= startMs) {
-    return { ok: false, error: "invalid_time", message: "Les temps de début et de fin sont invalides." };
+    return {
+      ok: false,
+      error: "invalid_time",
+      message: "Les temps de début et de fin sont invalides.",
+    };
   }
   const durationMs = endMs - startMs;
   if (durationMs < MIN_CLIP_DURATION_MS || durationMs > MAX_CLIP_DURATION_MS) {
@@ -121,10 +129,18 @@ export function createIntervalClips(
     return { ok: false, error: "invalid_interval", message: "Le pas doit être supérieur à zéro." };
   }
   if (!Number.isFinite(input.count) || count < 1 || count > 100) {
-    return { ok: false, error: "invalid_count", message: "Le nombre d'extraits doit être compris entre 1 et 100." };
+    return {
+      ok: false,
+      error: "invalid_count",
+      message: "Le nombre d'extraits doit être compris entre 1 et 100.",
+    };
   }
   if (!Number.isFinite(endLimitMs) || endLimitMs <= 0 || endLimitMs > sourceDurationMs) {
-    return { ok: false, error: "out_of_bounds", message: "La limite de fin est hors de la vidéo source." };
+    return {
+      ok: false,
+      error: "out_of_bounds",
+      message: "La limite de fin est hors de la vidéo source.",
+    };
   }
 
   const clips: ClipRange[] = [];
@@ -160,5 +176,7 @@ export function formatTimecode(milliseconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   const millis = milliseconds % 1000;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(millis).padStart(3, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(
+    millis,
+  ).padStart(3, "0")}`;
 }
