@@ -1,5 +1,5 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile } from "@ffmpeg/util";
+import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
 import "./style.css";
@@ -35,6 +35,7 @@ function getEngine() {
   if (!ffmpeg) {
     ffmpeg = new FFmpeg();
     ffmpeg.on("log", ({ message }) => {
+      console.debug("[FFmpeg.wasm]", message);
       if (/error|invalid|failed/i.test(message)) setStatus(message.slice(0, 240));
     });
     ffmpeg.on("progress", ({ progress: value }) => {
@@ -89,7 +90,13 @@ loadButton.addEventListener("click", async () => {
   loadButton.disabled = true;
   setStatus("Téléchargement et initialisation du moteur…");
   try {
-    await getEngine().load({ coreURL, wasmURL });
+    setStatus("Chargement des fichiers FFmpeg locaux…");
+    const [coreBlobURL, wasmBlobURL] = await Promise.all([
+      toBlobURL(coreURL, "text/javascript"),
+      toBlobURL(wasmURL, "application/wasm"),
+    ]);
+    setStatus("Initialisation du moteur WebAssembly…");
+    await getEngine().load({ coreURL: coreBlobURL, wasmURL: wasmBlobURL });
     loaded = true;
     renderButton.disabled = false;
     cancelButton.disabled = false;
