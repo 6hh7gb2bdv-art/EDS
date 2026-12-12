@@ -126,7 +126,9 @@ renderButton.addEventListener("click", async () => {
     await engine.writeFile(inputName, await fetchFile(video));
     if (audio) await engine.writeFile("external-audio", await fetchFile(audio));
     await engine.writeFile("overlay.png", await createOverlay(safeText(captionInput.value)));
+    const ingestElapsedMs = Math.round(performance.now() - started);
     setStatus("Rendu en cours… ne ferme pas cet onglet.");
+    const encodeStarted = performance.now();
 
     const args = [
       "-hide_banner",
@@ -172,6 +174,7 @@ renderButton.addEventListener("click", async () => {
     );
 
     const exitCode = await engine.exec(args, 300_000);
+    const encodeElapsedMs = Math.round(performance.now() - encodeStarted);
     if (exitCode !== 0) throw new Error(`FFmpeg a terminé avec le code ${exitCode}.`);
     const output = await engine.readFile("result.mp4");
     if (typeof output === "string")
@@ -192,8 +195,10 @@ renderButton.addEventListener("click", async () => {
         inputBytes: video.size,
         externalAudio: Boolean(audio),
         outputBytes: blob.size,
+        ingestElapsedMs,
+        encodeElapsedMs,
         renderElapsedMs: elapsedMs,
-        renderSpeedRatio: Number(((duration * 1000) / elapsedMs).toFixed(2)),
+        renderSpeedRatio: Number(((duration * 1000) / encodeElapsedMs).toFixed(2)),
         outputResolution: "1080x1920",
         caption: safeText(captionInput.value),
       },
