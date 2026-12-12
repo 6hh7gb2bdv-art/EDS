@@ -35,6 +35,8 @@ La configuration Worker/Static Assets se trouve dans `wrangler.jsonc`. Les envir
 
 Voir :
 
+- `docs/PHASE_4_BENCHMARK.md` — critères et protocole de comparaison des moteurs.
+- `docs/PHASE_4_PROTOTYPES.md` — lancement des prototypes et résultats intermédiaires.
 - `docs/SECURITY.md`
 - `docs/ROLLBACK.md`
 - `docs/GITHUB_RESEARCH.md`
