@@ -1,0 +1,150 @@
+name: Phase 4 prototype checks
+
+on:
+  pull_request:
+    paths:
+      - "prototypes/**"
+      - "docs/PHASE_4_PROTOTYPES.md"
+      - ".github/workflows/phase4-prototypes.yml"
+  push:
+    branches:
+      - "refonte/eds-studio-v1-2026-12-12"
+    paths:
+      - "prototypes/**"
+      - "docs/PHASE_4_PROTOTYPES.md"
+      - ".github/workflows/phase4-prototypes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  browser-wasm-build:
+    name: Browser FFmpeg.wasm build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototypes/browser/package.json
+      - name: Install pinned prototype dependencies
+        working-directory: prototypes/browser
+        run: npm install --no-audit --no-fund
+      - name: Install FFmpeg test generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install Chromium for browser runtime benchmark
+        working-directory: prototypes/browser
+        run: npx playwright install --with-deps chromium
+      - name: Type-check and build Vite prototype
+        working-directory: prototypes/browser
+        run: npm run build
+      - name: Upload browser bundle for local media validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-browser-dist
+          path: prototypes/browser/dist/
+          if-no-files-found: error
+      - name: Generate synthetic browser benchmark source
+        run: |
+          mkdir -p benchmark-results
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i testsrc2=size=1280x720:rate=30 \
+            -f lavfi -i sine=frequency=440:sample_rate=48000 \
+            -t 61 -c:v libx264 -preset ultrafast -pix_fmt yuv420p \
+            -c:a aac -shortest benchmark-results/source.mp4
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i sine=frequency=660:sample_rate=48000 \
+            -t 61 -c:a aac benchmark-results/external-audio.m4a
+      - name: Execute FFmpeg.wasm in headless Chromium
+        working-directory: prototypes/browser
+        run: npm run benchmark -- ../../benchmark-results/source.mp4 ../../benchmark-results/external-audio.m4a
+      - name: Upload browser benchmark
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-browser-benchmark
+          path: prototypes/browser/benchmark-results/
+          if-no-files-found: ignore
+
+  native-container-render:
+    name: Native FFmpeg container smoke and benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg test generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Build native FFmpeg container
+        run: docker build -t eds-native-ffmpeg-test prototypes/native
+      - name: Start native FFmpeg container
+        run: |
+          docker run -d --rm --name eds-native-ffmpeg-test -p 8787:8787 eds-native-ffmpeg-test
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8787/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs eds-native-ffmpeg-test
+          exit 1
+      - name: Generate synthetic media fixture
+        run: |
+          mkdir -p benchmark-results
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i testsrc2=size=1280x720:rate=30 \
+            -f lavfi -i sine=frequency=440:sample_rate=48000 \
+            -t 61 -c:v libx264 -preset ultrafast -pix_fmt yuv420p \
+            -c:a aac -shortest benchmark-results/source.mp4
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i sine=frequency=660:sample_rate=48000 \
+            -t 61 -c:a aac benchmark-results/external-audio.m4a
+      - name: Render 10, 15, 30 and 60 second clips
+        run: |
+          BASE_URL=http://127.0.0.1:8787 OUT_DIR=benchmark-results bash prototypes/native/benchmark.sh benchmark-results/source.mp4
+      - name: Verify external audio replacement and mixing
+        run: |
+          JOB=phase4-audio-check-001
+          curl --fail --silent --show-error -X POST -H "Content-Type: video/mp4" --data-binary @benchmark-results/source.mp4 http://127.0.0.1:8787/jobs/$JOB/video
+          curl --fail --silent --show-error -X POST -H "Content-Type: audio/mp4" --data-binary @benchmark-results/external-audio.m4a http://127.0.0.1:8787/jobs/$JOB/audio
+          for mode in replace mix; do
+            curl --fail --silent --show-error -o benchmark-results/audio-$mode.mp4 \
+              -X POST "http://127.0.0.1:8787/jobs/$JOB/render?startMs=0&durationMs=10000&audioMode=$mode&text=EDS%20AUDIO%20TEST"
+            ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,codec_type,width,height -of json benchmark-results/audio-$mode.mp4 > benchmark-results/audio-$mode.probe.json
+          done
+          curl --silent --show-error -X DELETE http://127.0.0.1:8787/jobs/$JOB
+      - name: Verify output durations and portrait resolution
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const rows = fs.readFileSync('benchmark-results/results.csv', 'utf8').trim().split('\n').slice(1);
+          if (rows.length !== 4) throw new Error('Expected four duration measurements');
+          for (const row of rows) {
+            const [duration, renderMs, , , sourceCodec, outputCodec, outputDuration] = row.split(',');
+            if (!Number(renderMs) || sourceCodec !== 'h264' || outputCodec !== 'h264' || Number(outputDuration) !== Number(duration) * 1000) {
+              throw new Error(`Invalid benchmark row: ${row}`);
+            }
+            const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,codec_type,width,height', '-of', 'json', `benchmark-results/${duration}s.mp4`], { encoding: 'utf8' }));
+            const video = probe.streams.find((stream) => stream.codec_type === 'video');
+            if (video.width !== 1080 || video.height !== 1920) throw new Error(`Unexpected resolution: ${duration}s`);
+          }
+          for (const mode of ['replace', 'mix']) {
+            const probe = JSON.parse(fs.readFileSync(`benchmark-results/audio-${mode}.probe.json`, 'utf8'));
+            if (!probe.streams.some((stream) => stream.codec_type === 'audio')) throw new Error(`Missing audio stream for ${mode}`);
+          }
+          console.log(fs.readFileSync('benchmark-results/results.csv', 'utf8'));
+          NODE
+      - name: Stop native container
+        if: always()
+        run: docker stop eds-native-ffmpeg-test || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-native-benchmark
+          path: benchmark-results/
+          if-no-files-found: ignore

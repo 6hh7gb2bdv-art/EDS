@@ -1,229 +1,334 @@
-# EDS Clip Factory — Feuille de route technique
+# EDS Studio — Feuille de route V1
 
-**Ordre obligatoire :** sécuriser l'architecture et prouver le rendu cloud avant de développer toute l'interface.  
-**Règle de livraison :** une phase n'est terminée que si ses tests passent, sa documentation est mise à jour et le déploiement est vérifié.
+**Version :** 2.0 — refonte simplifiée  
+**Objectif :** produire rapidement des lots de clips courts à partir de vidéos et, si besoin, de pistes audio séparées.  
+**Branche de travail :** `refonte/eds-studio-v1-2026-12-12`  
+**État :** Phases 0 à 3 validées ; Phase 4 — moteur de montage et choix FFmpeg — lancée.
 
 ## Principes de développement
 
-- Dépôt GitHub neuf et indépendant.
-- Branche `main` protégée ; travail sur branches courtes et pull requests.
-- Codex doit lire `PROJECT_STATE.md`, `SPECIFICATIONS.md` et `ROADMAP.md` avant toute modification.
-- Pas de refonte opportuniste ni de fonctionnalité hors périmètre.
-- Migrations D1 versionnées ; ne jamais modifier manuellement la base de production.
-- Secrets uniquement dans Cloudflare secrets / variables sécurisées.
-- Environnements `local`, `preview` et `production` séparés.
-- Après chaque phase : tests, revue du diff, CI, déploiement preview et validation humaine.
+- Application personnelle, privée, à usage ponctuel.
+- Une seule personne utilise le studio ; aucune architecture multi-utilisateurs.
+- Découpage déterministe : manuel, par intervalles ou mixte.
+- Aucune IA de détection ou de sélection des meilleurs moments.
+- FFmpeg est le moteur de montage ; son lieu d'exécution sera choisi à partir d'un prototype comparatif.
+- Priorité à un parcours complet qui produit réellement des fichiers, pas à l'infrastructure.
+- Conserver le code fonctionnel ; supprimer uniquement après identification et tests.
+- Les médias restent privés et temporaires.
+- Publication manuelle, hors EDS Studio.
+- Chaque phase suit obligatoirement : **Lancement → Vérification → Correction si besoin → Validation → Déploiement Preview**.
+- La production ne sera mise en ligne qu'après audit final et validation explicite.
 
-## Phase 0 — Dépôt, sécurité et socle projet
+## Périmètre V1
 
-### Objectif
+EDS Studio doit permettre de :
+1. importer une vidéo et éventuellement un fichier audio séparé ;
+2. choisir les extraits manuellement, par intervalles, ou en combinant les deux ;
+3. fixer une durée de 10 à 60 secondes ;
+4. appliquer des phrases et templates visuels enregistrés ;
+5. régler le cadrage, quelques filtres et le comportement audio ;
+6. réutiliser certains passages pour créer des variantes ;
+7. générer jusqu'à 50 clips par session lorsque les benchmarks le permettent ;
+8. prévisualiser et corriger chaque clip ;
+9. exporter individuellement ou en ZIP.
 
-Valider le socle applicatif, l'isolation Preview/Production, l'authentification réelle et les limites opérationnelles **sans créer de ressource Cloudflare payante**. La Phase 0 ne crée ni bucket R2, ni base D1, ni Container, ni Workflow métier.
+Hors périmètre : détection IA, comptes/campagnes, calendrier, analytics, synchronisation multi-utilisateurs, connexion ou publication automatique sur TikTok.
 
-### Travaux
+---
 
-- [x] Initialiser React + TypeScript + Vite avec Cloudflare Workers Static Assets.
-- [x] Mettre en place conventions TypeScript, lint, format, tests et CI GitHub Actions.
-- [x] Créer le Worker API et la configuration Worker Previews dans le dépôt.
-- [x] Ajouter les tests unitaires de validation JWT Cloudflare Access.
-- [ ] Protéger la branche `main` et exiger les contrôles CI requis.
-- [ ] Vérifier dans Cloudflare les variables/secrets Access propres au Preview et leur portée.
-- [ ] Vérifier qu'une politique Cloudflare Access protège effectivement les URL Preview ; vérifier explicitement les hostnames `workers.dev` et ne pas supposer que la protection du domaine de production s'y applique.
-- [ ] Vérifier les réponses HTTP Preview : `/api/health`, `/api/private` sans identité, puis `/api/private` avec une session Access autorisée.
-- [ ] Vérifier qu'aucune donnée ou ressource Production n'est liée à Preview et qu'aucun fallback Preview → Production n'existe.
-- [ ] Effectuer les essais manuels Safari iOS et navigateur desktop sur l'URL Preview.
-- [ ] Vérifier plan, facturation, alertes et limites de dépenses ; faire approuver un plafond mensuel avant tout service payant ou rendu.
-- [ ] Documenter une procédure de rollback et l'état technique vérifié.
+## Cycle obligatoire de chaque phase
 
-### Ressources et coûts
+Pour chacune des Phases 0 à 7 :
 
-- Aucun bucket R2, binding R2, base D1, binding D1, Container ou Workflow métier n'est créé pendant cette phase.
-- Les bindings de stockage Preview sont créés en Phase 1, uniquement après validation de la clôture Phase 0 et approbation explicite du budget.
-- Les essais Phase 0 utilisent uniquement les routes et ressources déjà existantes, sans médias sensibles.
-- Aucun déploiement Production n'est autorisé par la clôture Phase 0.
+1. **Lancement** — lire les documents et le code concernés, confirmer le périmètre et établir le point de départ.
+2. **Vérification** — contrôler le code, les tests, les critères d'acceptation et les cas limites.
+3. **Corrige si besoin** — corriger les défauts constatés, puis rejouer les contrôles affectés.
+4. **Validation** — consigner les preuves, le résultat de chaque critère et les limites non vérifiées.
+5. **Déploiement** — publier la version validée en Preview, vérifier le build et le parcours de Preview. Ne pas déployer en Production à cette étape.
 
-### Critères de sortie
+La phase suivante ne commence que lorsque la précédente est validée. Un contrôle CI vert ne remplace jamais un test manuel exigé.
 
-- CI GitHub verte et build Worker Preview réussi.
-- Branche `main` protégée avec contrôles requis.
-- Authentification réelle Access vérifiée : accès anonyme refusé, accès autorisé accepté, session invalide refusée.
-- URL Preview testée indépendamment en HTTP.
-- Aucun secret dans Git ou bundle client.
-- Isolation Preview/Production documentée et vérifiée.
-- Essais iPhone Safari et desktop consignés.
-- Plafond de dépenses approuvé et alertes configurées ou indisponibilités documentées.
-- Rapport d'audit mis à jour avec preuves datées ; aucune validation manuelle déclarée sans essai réel.
+## Phase 0 — Audit et simplification du socle
 
-## Phase 1 — Prototype de stockage cloud et import iPhone
+### Lancement
+- Créer une branche de refonte à partir de la branche contenant le prototype d'upload.
+- Relire `PROJECT_STATE.md`, `SPECIFICATIONS.md`, l'ancienne roadmap, le rapport d'audit, le frontend, le Worker et les tests.
+- Établir l'inventaire exact du code réellement présent.
 
-### Travaux
-- [ ] Créer un bucket R2 privé.
-- [ ] Configurer CORS uniquement pour le domaine de preview et localhost de développement.
-- [ ] Créer endpoint authentifié pour réserver un upload et produire des URLs temporaires.
-- [ ] Implémenter upload direct navigateur → R2 ; ne pas faire transiter les fichiers lourds dans le Worker.
-- [ ] Ajouter multipart/resume pour fichiers volumineux si validé par le prototype R2 S3-compatible.
-- [ ] Enregistrer les métadonnées des médias dans D1.
-- [ ] Implémenter contrôle MIME/taille, checksum quand disponible, clé non devinable et statut d'upload.
-- [ ] Tester sur Safari iPhone avec un fichier vidéo issu de Photos et de Fichiers.
-- [ ] Tester interruption réseau et reprise, y compris retour au premier plan sur Safari iOS.
-- [ ] Vérifier multipart R2 : création et complétion signées côté serveur, parties UploadPart envoyées directement par le navigateur.
+### Vérification
+- Identifier les composants React, routes Worker, migrations, bindings, dépendances et tests.
+- Vérifier les mécanismes de sécurité existants.
+- Identifier les dépendances Cloudflare et les coûts potentiels.
+- Séparer ce qui est déjà implémenté de ce qui n'existe que dans les anciennes spécifications.
+- Confirmer que le périmètre supprimé n'est pas requis pour le workflow personnel.
 
-### Critères de sortie
-- Upload réussi sur iPhone et desktop.
-- Aucun bucket public.
-- L'API ne reçoit pas le binaire vidéo complet.
-- Les échecs d'upload peuvent être repris sans créer d'assets fantômes.
+### Corrige si besoin
+- Réécrire les trois documents canoniques pour refléter le produit V1 simplifié.
+- Retirer les objectifs de campagnes, comptes éditoriaux gérés dans l'app, calendrier, analytics, publication et IA de détection.
+- Conserver temporairement les composants d'upload jusqu'à décision d'architecture.
+- Ne supprimer aucune ressource distante ou migration existante pendant le cadrage.
 
-## Phase 2 — Spike FFmpeg dans Cloudflare Containers
+### Validation
+- Périmètre V1 cohérent entre les trois documents.
+- Inventaire de l'existant et des manques vérifiable.
+- Architecture légère et décisions encore ouvertes clairement identifiées.
+- Aucun secret dans les fichiers ni modification Production.
+- CI documentaire/applicative verte.
 
-### Travaux
-- [ ] Créer une image Linux de rendu avec version FFmpeg épinglée.
-- [ ] Déployer le Container via Workers Paid.
-- [ ] Tester une vidéo 1080 × 1920, une source paysage, une source verticale et un clip iPhone HEVC si les médias fournis l'utilisent.
-- [ ] Tester découpe, recadrage, texte, encodage H.264/AAC et export MP4.
-- [ ] Lire les sources depuis R2 et déposer les rendus dans R2 sans exposer de secrets.
-- [ ] Mesurer temps CPU, durée murale, mémoire, disque et coût pour 1, 5 puis 10 vidéos.
-- [ ] Extrapoler prudemment le coût d'un lot de 50 ; ne pas extrapoler à partir d'un seul test sans marge.
-- [ ] Tester annulation, timeout, erreur FFmpeg, arrêt/redémarrage du Container et nettoyage des fichiers temporaires.
-- [ ] Vérifier qu'aucune donnée indispensable ne repose sur le disque éphémère du Container.
-- [ ] Décider du type de Container (point de départ `standard-1`) et de la taille des sous-lots.
+### Déploiement
+- Déploiement Preview de la branche si Workers Builds l'effectue pour cette branche.
+- Vérifier le résultat du build Preview.
+- Aucun déploiement Production.
 
-### Critères de sortie
-- Le rendu cloud réel fonctionne de bout en bout.
-- Un benchmark est archivé dans `docs/benchmarks/`.
-- Le coût des Workflows (étapes + stockage persistant) est inclus dans l'estimation mensuelle.
-- Une estimation de coût par 50 exports est documentée.
-- La limite de dépenses et un mécanisme d'arrêt/limitation sont opérationnels.
-- Si les coûts ou les limites sont inacceptables, réévaluer l'architecture avant de poursuivre.
+## Phase 1 — Import vidéo/audio et session de production
 
-## Phase 3 — Modèle de données et bibliothèque
+### Lancement
+- Examiner l'upload R2/D1 existant : R2 joignable mais D1/migration/signataire non configurés en Preview.
+- Comparer ce mécanisme à une session locale, cohérente avec l'usage personnel ponctuel.
+- Définir les sources vidéo/audio et leur cycle de vie dans le navigateur.
 
-### Travaux
-- [ ] Écrire les migrations D1.
-- [ ] Implémenter artistes et morceaux.
-- [ ] Implémenter métadonnées des assets.
-- [ ] Implémenter comptes (5 comptes éditoriaux configurables).
-- [ ] Implémenter bibliothèque d'accroches, catégories, favoris, variables et statut actif.
-- [ ] Implémenter projets/campagnes, capacité de 50 vidéos et compteurs.
-- [ ] Ajouter audit events et suppression sécurisée.
-- [ ] Ajouter validations de droits/statut de sortie des morceaux.
+### Vérification
+- Le dépôt contenait un upload cloud multipart, mais il dépend de bindings/migration/secrets qui n'étaient pas validés.
+- Pour le parcours V1, les fichiers n'ont pas besoin d'être stockés de façon permanente entre les sessions.
+- L'import local évite une configuration cloud, des frais de transfert/stockage et la persistance métier prématurée.
+- La compatibilité iPhone Safari, la sélection depuis Photos/Fichiers et la mémoire des gros médias nécessitent un essai réel sur appareil.
 
-### Critères de sortie
-- Les données persistent après reconnexion.
-- Les contraintes de campagne et de droits sont testées.
-- Les fichiers restent dans R2 ; D1 ne contient que métadonnées et object keys.
+### Corrige si besoin
+- Remplacer l'écran d'upload cloud par une session locale.
+- Ajouter import multiple vidéo : MP4, MOV, M4V.
+- Ajouter une piste audio séparée facultative : MP3, WAV, M4A, AAC.
+- Afficher prévisualisation, nom, taille, durée et dimensions vidéo.
+- Permettre le retrait d'une vidéo, et le remplacement/retrait de la piste audio.
+- Valider format déclaré/extension et taille maximale de 2 Gio par fichier.
+- Libérer les Object URLs lors du retrait et à la fermeture du composant.
+- Indiquer explicitement que les fichiers restent dans l'onglet et doivent être sélectionnés à nouveau après fermeture ou rechargement.
+- Ne pas configurer D1/R2 ou ajouter un service payant sans preuve qu'une session locale ne suffit pas.
 
-## Phase 4 — Générateur Mode A : clip seul
+### Validation
+- Tests automatiques de validation média : présents.
+- CI run #159 : format, lint, tests et build réussis.
+- Interface locale implémentée dans `src/App.tsx`.
+- Import depuis Photos/Fichiers sur iPhone Safari : en attente d'essai physique.
+- Import sur navigateur desktop avec vrais médias : en attente d'essai.
+- Gros fichiers et comportement mémoire : à mesurer sur les appareils cibles.
 
-### Travaux
-- [ ] Écran d'import et sélection d'un clip existant.
-- [ ] Lecture/aperçu et timeline de sélection de segments.
-- [ ] Saisie manuelle des timestamps.
-- [ ] Proposition déterministe de cinq plages réparties dans le clip.
-- [ ] Sélection d'un texte ou tirage sans doublon dans un pool actif.
-- [ ] Paramètres de rendu/template sauvegardés.
-- [ ] Création d'un batch et de render jobs idempotents.
-- [ ] Rendu cloud FFmpeg.
-- [ ] Écran de progression et erreurs récupérables.
-- [ ] Grille d'aperçus de revue.
+**État :** validée. L'utilisateur a confirmé les essais réels : import vidéo depuis Photos/Fichiers, lecture et métadonnées, import/lecture audio séparé, retrait puis ajout d'une source.
 
-### Critères de sortie
-- Un clip de trois minutes génère cinq exports corrects.
-- Chaque vidéo conserve la relation avec son source clip, passage, texte et template.
-- Aucun rendu ne modifie l'original.
+### Déploiement
+- [x] Build Preview Cloudflare confirmé pour le commit `9116ecfbde040f86f0b73c09d28f96ea8e915e16` (build `b41a5ac9-5e54-49d0-ad8d-9482b8294671`).
+- [x] Interface Preview chargée : titre EDS Studio, panneaux Vidéos/Piste audio et note sur la session locale visibles.
+- [ ] Import réel depuis navigateur desktop.
+- [ ] Import réel depuis Photos/Fichiers sur iPhone Safari.
+- [ ] Vérification d'un fichier volumineux et du comportement mémoire.
+- Aucun déploiement Production.
 
-## Phase 5 — Mode B : vidéo + audio
+## Phase 2 — Moteur de découpage
 
-### Travaux
-- [ ] Import et sélection d'une vidéo source.
-- [ ] Import et sélection d'un fichier audio distinct.
-- [ ] Timeline simple pour plages vidéo et audio.
-- [ ] Audio original muet par défaut, options de mixage contrôlées.
-- [ ] Génération de plusieurs couples de segments.
-- [ ] Application d'accroches mémorisées.
-- [ ] Rendu FFmpeg avec mapping audio explicite.
-- [ ] Tests de synchronisation, niveau audio et durées.
+### Lancement
+- Format temporel unique : millisecondes entières.
+- Moteur pur indépendant du rendu vidéo.
+- Interface intégrée à la session d'import : manuel, intervalles, mixte.
 
-### Critères de sortie
-- Cinq vidéos sont générées avec le bon fichier audio et des segments vérifiés.
-- Aucun bouclage automatique non demandé.
-- Les paramètres sont modifiables et historisés.
+### Vérification
+- 11 tests unitaires couvrent les calculs manuels, intervalles, limites, chevauchements, tri mixte et timecodes.
+- CI GitHub run #173 : format, lint, 34 tests et build réussis.
+- Le build ne lance aucun moteur de rendu vidéo.
 
-## Phase 6 — Batch, édition individuelle et campagnes 50
+### Corrige si besoin
+- Les plages sont bornées par la durée de la source.
+- Les durées inférieures à 10 s et supérieures à 60 s sont refusées.
+- Les séquences d'intervalles s'arrêtent à la limite source ; les passages incomplets ne sont pas ajoutés.
+- Les chevauchements volontaires sont conservés.
+- L'aperçu liste les timecodes et permet de retirer chaque passage.
 
-### Travaux
-- [ ] Validation globale du batch.
-- [ ] Exclusion/refus individuel avant validation.
-- [ ] Édition de texte sur un export précis.
-- [ ] Nouveau rendu ciblé sans refaire le reste du lot.
-- [ ] Versionner les paramètres et exports.
-- [ ] Gérer jusqu'à 50 candidates par campagne.
-- [ ] Reprendre un batch partiellement échoué sans rejouer les jobs réussis.
-- [ ] Afficher les statuts et erreurs par élément.
+### Validation
+- [x] Moteur manuel implémenté.
+- [x] Moteur par intervalles implémenté.
+- [x] Combinaison mixte implémentée.
+- [x] Tests unitaires calculs et limites.
+- [x] CI format/lint/tests/build.
+- [x] Preview du moteur vérifiée sur iPhone.
+- [x] Essais utilisateur des trois modes sur un média réel : fonctionnement confirmé.
+- [x] Vérification visuelle et tactile sur iPhone.
 
-### Critères de sortie
-- Le lot peut être validé en une action.
-- Une seule vidéo peut être corrigée et rerendue.
-- La capacité 50 est appliquée côté serveur, pas seulement dans l'interface.
+**État :** Phase 2 validée le 2026-12-12. L'utilisateur confirme que le découpage manuel, par intervalles et mixte fonctionne. Les extraits sont des plages planifiées ; ils ne sont pas encore des fichiers vidéo lisibles individuellement, car le rendu FFmpeg relève de la Phase 4.
 
-## Phase 7 — Comptes, réutilisation et calendrier éditorial
+### Déploiement
+- Déployer uniquement en Preview après CI verte.
+- Aucun moteur de rendu coûteux activé.
+- Aucun déploiement Production.
 
-### Travaux
-- [ ] Préconfigurer les cinq comptes et leurs lignes éditoriales.
-- [ ] Affecter une ou plusieurs vidéos approuvées à un compte.
-- [ ] Créer `creative_family_id` et relier les variantes.
-- [ ] Appliquer l'espacement minimal de sept jours entre publications inter-comptes de la même famille.
-- [ ] Afficher les conflits et dates disponibles.
-- [ ] Ajouter une dérogation avec confirmation et journal d'audit.
-- [ ] Générer fichiers, légendes, hashtags et manifestes de publication.
-- [ ] Ajouter actions copier/télécharger utilisables sur iPhone.
-- [ ] Saisie manuelle de l'URL/date/heure de publication réelle.
+## Phase 3 — Templates de phrases et habillage
 
-### Critères de sortie
-- Deux publications quotidiennes par compte peuvent être préparées.
-- Les réutilisations sont visibles et traçables.
-- Le planning respecte sept jours par défaut et ne promet pas une optimisation algorithmique.
+### Lancement
+- Définir le modèle local des phrases, catégories et styles.
 
-## Phase 8 — Analytics manuels, durcissement et pilote réel
+### Vérification
+- Tester création, modification, duplication, archivage, suppression et application à un clip/lot.
+- Vérifier lisibilité, retours à la ligne, zones sûres verticales et textes longs.
 
-### Travaux
-- [ ] Saisie/import manuel des vues, likes, commentaires, partages, favoris et abonnements lorsqu'ils sont disponibles.
-- [ ] Comparaison par accroche, morceau, passage, format et compte.
-- [ ] Tests de charge et limites de concurrence de rendu.
-- [ ] Audit permissions, URLs signées, CORS, suppression et secrets.
-- [ ] Politique de rétention et suppression des vieux rendus approuvée.
-- [ ] Tests iPhone réels et navigateurs desktop.
-- [ ] Pilote d'une semaine avec un artiste et une campagne limitée.
-- [ ] Revue des résultats, coûts et temps réellement passé.
+### Corrige si besoin
+- Ajouter la bibliothèque locale de phrases.
+- Ajouter les variables explicitement supportées.
+- Permettre la modification individuelle et la prévisualisation.
+- Définir quelques presets sobres de texte.
+- Garder des accroches promotionnelles honnêtes ; ne pas fabriquer de témoignages personnels fictifs.
 
-### Critères de sortie
-- Aucun défaut bloquant connu.
-- Dépenses réelles documentées.
-- Procédure de sauvegarde/restauration vérifiée.
-- Validation humaine avant extension à tous les comptes.
+### Validation
+- Les phrases et styles persistent localement.
+- Un template peut être appliqué à plusieurs clips.
+- Une phrase peut être changée pour un seul clip.
+- La prévisualisation reflète les paramètres de sortie.
 
-## Ordre de priorité recommandé
+### Déploiement
+- Déployer en Preview et tester sur iPhone et desktop.
 
-1. Phase 0.
-2. Phase 1.
-3. Phase 2 — le spike cloud FFmpeg est un point de décision obligatoire.
-4. Phase 3.
-5. Phase 4.
-6. Phase 6 — finaliser batch/édition après premier mode fonctionnel.
-7. Phase 5.
-8. Phase 7.
-9. Phase 8.
+## Phase 4 — Moteur de montage et choix FFmpeg
 
-## Definition of Done commune
+**État :** lancée le 2026-12-12. Les deux prototypes minimaux sont créés. Le build FFmpeg.wasm et le smoke test Docker natif sont verts ; les mesures disponibles portent sur une source synthétique. Le choix du moteur reste ouvert jusqu'aux essais iPhone/desktop et aux médias représentatifs. Aucun service payant supplémentaire n'est activé.
 
-Une tâche est terminée lorsque :
+### Lancement
+- Construire un prototype minimal de rendu FFmpeg.
+- Comparer FFmpeg.wasm/local et un traitement serveur isolé, sans présumer du résultat.
 
+### Vérification
+- Mesurer import, mémoire, durée, stabilité, qualité et coût sur des fichiers représentatifs. Consigner séparément les benchs synthétiques et les essais sur médias utilisateurs.
+- Tester une source verticale, paysage, MOV/HEVC iPhone si disponible, avec et sans audio séparé.
+- Tester texte incrusté, recadrage 9:16, filtres simples et encodage MP4.
+
+### Corrige si besoin
+- Choisir le mode d'exécution le plus simple qui respecte les critères iPhone/desktop.
+- Épingler la version FFmpeg.
+- Implémenter replacement/mixage audio et niveaux contrôlés.
+- Ajouter erreurs de rendu compréhensibles, annulation et nettoyage.
+- N'ajouter Container, D1 ou Workflow que si le prototype le rend nécessaire.
+
+### Validation
+- Générer des clips réels de 10, 15, 30 et 60 secondes.
+- Vérifier résolution, ratio, lecture, synchronisation, son et texte.
+- Archiver un benchmark et une estimation de coût par lot.
+- L'original reste intact.
+
+### Déploiement
+- Déployer le prototype puis le moteur validé en Preview. Les prototypes autonomes ne doivent pas être intégrés au Worker principal avant validation du choix d'architecture.
+- Aucun service payant supplémentaire sans mesure et accord budgétaire.
+
+## Phase 5 — Variantes et génération en lot
+
+### Lancement
+- Définir le modèle d'une variante : source, segment, phrase, template, filtre et paramètres audio/visuels.
+
+### Vérification
+- Tester plusieurs clips issus du même passage.
+- Tester différentes phrases et différents presets visuels.
+- Tester ajustements de début/fin configurés par l'utilisateur.
+- Tester lots de 1, 5, 15 clips, puis 50 seulement après benchmark.
+
+### Corrige si besoin
+- Ajouter la composition des variantes et la file de rendu.
+- Ajouter progression par clip, états d'erreur et relance ciblée.
+- Garantir qu'un clip réussi ne soit pas recalculé lors d'un retry.
+- Contrôler concurrence, mémoire, espace disque et coût.
+- Garder les différences éditoriales explicites ; aucun mécanisme ne doit viser à masquer le caractère répété du contenu ou contourner les règles des plateformes.
+
+### Validation
+- Un lot produit exactement les variantes demandées.
+- Une variante utilise les bons passages, phrases, filtres et réglages audio.
+- Une erreur isolée n'annule pas les rendus réussis.
+- Le plafond de 50 est compatible avec les benchmarks mesurés.
+
+### Déploiement
+- Déployer en Preview et exécuter des lots de test représentatifs.
+
+## Phase 6 — Prévisualisation et corrections individuelles
+
+### Lancement
+- Construire l'écran de revue du lot.
+
+### Vérification
+- Tester lecture, ordre, chargement, navigation tactile et affichage des paramètres.
+- Tester correction d'un seul clip et nouveau rendu ciblé.
+
+### Corrige si besoin
+- Ajouter grille ou liste verticale de prévisualisation.
+- Permettre de changer texte, passage, cadrage, filtre et audio lorsque le moteur le permet.
+- Ajouter suppression d'une variante et relance individuelle.
+- Conserver le lien entre source, paramètres et fichier rendu.
+
+### Validation
+- Tous les clips du lot sont prévisualisables.
+- Une modification n'altère pas les autres clips.
+- La version active est clairement identifiée.
+- Fonctionnement vérifié sur iPhone et desktop.
+
+### Déploiement
+- Déployer en Preview et valider le parcours de revue complet.
+
+## Phase 7 — Export, stabilisation et recette V1
+
+### Lancement
+- Implémenter l'export individuel et groupé.
+
+### Vérification
+- Tester MP4 individuels, archive ZIP, noms de fichiers, tailles, intégrité et téléchargement.
+- Tester lots représentatifs de 1, 5, 15 et 50 fichiers selon la capacité réellement mesurée.
+- Tester la suppression des temporaires et la récupération après erreur.
+
+### Corrige si besoin
+- Corriger téléchargement iOS, création ZIP, mémoire, progression, nettoyage et messages d'erreur.
+- Simplifier le parcours jusqu'à : importer → découper → personnaliser → générer → vérifier → exporter.
+- Mettre à jour README et procédures d'exploitation.
+
+### Validation
+- Une session complète fonctionne sur iPhone et ordinateur.
+- Les MP4 s'ouvrent et sont synchronisés.
+- Le ZIP contient exactement les fichiers sélectionnés.
+- Les fichiers temporaires peuvent être supprimés.
+- CI, tests média et tests manuels sont consignés.
+
+### Déploiement
+- Déployer la V1 candidate en Preview et exécuter la recette finale.
+
+## Audit final et mise en ligne Production
+
+### Audit
+- Revue complète du périmètre et des flux.
+- Revue sécurité : Access, Worker, stockage, URLs signées, CORS et secrets.
+- Revue des fichiers temporaires, rétention et suppression.
+- Revue des dépendances, limites et coûts réels.
+- Tests iPhone Safari et desktop.
+- Test de bout en bout avec une vraie session et un lot représentatif.
+- Vérification rollback et restauration si une donnée persistante est utilisée.
+- Relecture de tous les diffs et de la CI.
+
+### Corrections
+- Corriger tout défaut bloquant ou critique.
+- Rejouer les tests affectés.
+- Ne pas masquer les limites non résolues.
+
+### Validation
+- Tous les critères V1 sont prouvés.
+- Coûts et ressources externes connus.
+- Aucun média ou secret exposé.
+- Rapport d'audit daté.
+- Accord explicite du propriétaire pour la mise en ligne.
+
+### Mise en ligne
+- Déployer Production uniquement après accord explicite.
+- Vérifier l'application en production et conserver la procédure de rollback.
+- Ne pas activer de fonctions inutiles ni de ressources payantes non approuvées.
+
+## Definition of Done
+
+Une phase est terminée uniquement lorsque :
 - le comportement attendu est implémenté ;
-- les tests adaptés passent ;
-- les erreurs et cas limites sont traités ;
-- les migrations et contrats API sont documentés ;
-- les critères d'accessibilité mobile sont vérifiés lorsque concernés ;
-- le diff a été relu ;
+- les contrôles adaptés sont exécutés et réussis ;
+- les défauts constatés sont corrigés ;
+- les cas limites sont traités ou documentés ;
+- le diff est relu ;
 - la CI est verte ;
-- `PROJECT_STATE.md` et ce document reflètent l'état réel ;
-- aucune affirmation de validation manuelle n'est faite sans test manuel réel.
+- les documents canoniques sont mis à jour ;
+- les preuves manuelles requises sont consignées ;
+- la version est déployée et vérifiée en Preview.
+
+Un déploiement Preview réussi ne vaut pas validation Production. Aucun déploiement Production n'est implicite dans la clôture d'une phase.
