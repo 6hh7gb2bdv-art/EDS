@@ -56,6 +56,7 @@ try {
   await page.locator("#load").click();
   await page.waitForFunction(
     () => document.querySelector("#status")?.textContent?.includes("Moteur prêt"),
+    null,
     { timeout: 180_000 },
   );
 
