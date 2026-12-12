@@ -1,0 +1,24 @@
+name: Temporary Phase 1 doc formatting inspection
+
+on:
+  pull_request:
+    branches:
+      - phase-1/r2-private-upload-2026-12-11
+
+permissions:
+  contents: read
+
+jobs:
+  format-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Apply exact Prettier formatting in temporary workspace
+        run: |
+          npx prettier --write docs/PHASE_1_OPERATIONS.md
+          git diff --no-ext-diff --unified=3 -- docs/PHASE_1_OPERATIONS.md
