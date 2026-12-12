@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phase 0 validée ; Phase 1 — prototype d'import local implémenté, CI validée, Preview à vérifier et essais appareils réels en attente  
+**Statut :** Phase 0 validée ; Phase 1 — import local implémenté, CI et Preview vérifiées ; essais réels sur appareils en attente  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -97,7 +97,7 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 | Phase | Objet | État |
 |---|---|---|
 | 0 | Audit et simplification du périmètre et du socle | Validée |
-| 1 | Import vidéo/audio et gestion de session | Implémenté ; validation manuelle iPhone/desktop en attente |
+| 1 | Import vidéo/audio et gestion de session | Implémenté, CI et Preview validées ; essais physiques en attente |
 | 2 | Découpage manuel, par intervalles et mixte | À venir |
 | 3 | Templates de phrases et habillage | À venir |
 | 4 | Moteur de montage FFmpeg et audio/vidéo | À venir |
@@ -160,3 +160,15 @@ Aucun code applicatif, réglage Cloudflare ou ressource Production n'a été mod
 - La décision de ne pas configurer D1/R2/signataire pour le parcours V1 est provisoire et fondée sur le besoin d'une session locale ; une reprise persistante/stockage distant sera considérée seulement si les essais révèlent un besoin.
 
 **Statut Phase 1 :** prototype frontend et tests automatiques réussis ; validation manuelle et déploiement Preview du commit final restent à effectuer.
+
+## 11. Preuves de déploiement Phase 1
+
+- CI GitHub run #162 : réussie (format, lint, tests unitaires, build) sur le commit `9116ecfbde040f86f0b73c09d28f96ea8e915e16`.
+- Cloudflare Workers Preview build ID : `b41a5ac9-5e54-49d0-ad8d-9482b8294671`.
+- Commit déployé : `9116ecfbde040f86f0b73c09d28f96ea8e915e16`.
+- Version : `refonte/eds-studio-v1-2026-12-12`.
+- URL Preview : https://refonte-eds-studio-v1-2026-12-12-eds.6hh7gb2bdv.workers.dev/.
+- Contrôle visuel Preview : titre EDS Studio, panneaux Vidéos et Piste audio, résumé de session et note de conservation locale affichés.
+- Aucun média importé pendant le contrôle ; aucun changement Production.
+
+**Validation Phase 1 :** CI et déploiement/affichage Preview confirmés. Import réel depuis un navigateur desktop et Safari iPhone non encore testé ; Phase 1 reste ouverte jusqu'à ces essais.
