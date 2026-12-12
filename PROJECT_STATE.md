@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phases 0 et 1 validées ; Phase 2 — moteur de découpage implémenté, CI réussie, Preview et essais d'usage à vérifier  
+**Statut :** Phases 0, 1 et 2 validées ; Phase 3 prête à lancer  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -98,8 +98,8 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 |---|---|---|
 | 0 | Audit et simplification du périmètre et du socle | Validée |
 | 1 | Import vidéo/audio et gestion de session | Validée : CI, Preview et essais Photos/Fichiers/audio/retrait confirmés |
-| 2 | Découpage manuel, par intervalles et mixte | À venir |
-| 3 | Templates de phrases et habillage | À venir |
+| 2 | Découpage manuel, par intervalles et mixte | Validée : CI, Preview iPhone et essais des trois modes confirmés |
+| 3 | Templates de phrases et habillage | À lancer |
 | 4 | Moteur de montage FFmpeg et audio/vidéo | À venir |
 | 5 | Variantes et génération en lot | À venir |
 | 6 | Prévisualisation et corrections individuelles | À venir |
@@ -193,6 +193,17 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 - Chevauchements volontaires conservés ; suppression individuelle des passages.
 - Aperçu des timecodes avant rendu ; aucun moteur FFmpeg ni rendu coûteux activé.
 - 11 tests unitaires dédiés au moteur ; CI run #173 réussie, 34 tests au total, lint et build validés.
-- Preview et essais manuels du calcul dans l'interface restent à effectuer.
+- Preview affichée et vérifiée sur iPhone ; l'utilisateur confirme le bon fonctionnement des modes manuel, intervalles et mixte.
+- Les extraits sont des plages planifiées et non des fichiers vidéo autonomes ; leur lecture individuelle dépendra du rendu implémenté en Phase 4.
 
-**Statut Phase 2 :** implémentation et CI validées ; déploiement Preview et vérification fonctionnelle utilisateur en attente.
+**Statut Phase 2 : validée le 2026-12-12.**
+
+## 14. Lancement Phase 3 — templates de phrases et habillage
+
+**Périmètre de départ issu de la roadmap :** bibliothèque locale de phrases, catégories, styles/presets, variables explicitement supportées, application à un clip ou à un lot, modification individuelle et prévisualisation.
+
+**Contrôles à réaliser :** création, modification, duplication, archivage, suppression, application individuelle et multiple ; lisibilité, retours à la ligne, textes longs et zones sûres verticales.
+
+**Garde-fou :** ne pas commencer le rendu vidéo FFmpeg ici ; ne pas ajouter de stockage distant ni de dépendance payante. Les templates et préférences restent locaux.
+
+**État :** lancement cadré ; audit du code existant et conception détaillée à effectuer avant implémentation.
