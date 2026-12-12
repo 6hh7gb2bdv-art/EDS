@@ -41,6 +41,12 @@ jobs:
       - name: Type-check and build Vite prototype
         working-directory: prototypes/browser
         run: npm run build
+      - name: Upload browser bundle for local media validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-browser-dist
+          path: prototypes/browser/dist/
+          if-no-files-found: error
       - name: Generate synthetic browser benchmark source
         run: |
           mkdir -p benchmark-results
