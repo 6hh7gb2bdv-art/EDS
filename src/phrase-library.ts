@@ -67,14 +67,14 @@ export const PHRASE_LIBRARY_KEY = "eds-studio-phrase-library-v1";
 
 export function createPhraseTemplate(
   input: Omit<PhraseTemplate, "id" | "archived" | "updatedAt">,
-  id = crypto.randomUUID(),
+  id: string = crypto.randomUUID(),
 ): PhraseTemplate {
   return { ...input, id, archived: false, updatedAt: Date.now() };
 }
 
 export function duplicatePhraseTemplate(
   template: PhraseTemplate,
-  id = crypto.randomUUID(),
+  id: string = crypto.randomUUID(),
 ): PhraseTemplate {
   return {
     ...template,
