@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phase 0 validée ; Phase 1 — import local implémenté, CI et Preview vérifiées ; essais réels sur appareils en attente  
+**Statut :** Phases 0 et 1 validées ; Phase 2 — moteur de découpage en cours  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -97,7 +97,7 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 | Phase | Objet | État |
 |---|---|---|
 | 0 | Audit et simplification du périmètre et du socle | Validée |
-| 1 | Import vidéo/audio et gestion de session | Implémenté, CI et Preview validées ; essais physiques en attente |
+| 1 | Import vidéo/audio et gestion de session | Validée : CI, Preview et essais Photos/Fichiers/audio/retrait confirmés |
 | 2 | Découpage manuel, par intervalles et mixte | À venir |
 | 3 | Templates de phrases et habillage | À venir |
 | 4 | Moteur de montage FFmpeg et audio/vidéo | À venir |
@@ -172,3 +172,13 @@ Aucun code applicatif, réglage Cloudflare ou ressource Production n'a été mod
 - Aucun média importé pendant le contrôle ; aucun changement Production.
 
 **Validation Phase 1 :** CI et déploiement/affichage Preview confirmés. Import réel depuis un navigateur desktop et Safari iPhone non encore testé ; Phase 1 reste ouverte jusqu'à ces essais.
+
+## 12. Validation manuelle Phase 1 — 2026-12-12
+
+L'utilisateur a confirmé les quatre essais sur l'interface Preview :
+- Importer une vidéo depuis Photos ou Fichiers : réussi.
+- Vérifier sa lecture et ses métadonnées : réussi.
+- Importer un audio séparé et vérifier sa lecture : réussi.
+- Retirer une source puis en ajouter une autre : réussi.
+
+**Statut Phase 1 : validée.** CI, build Preview, affichage de l'interface et essais fonctionnels réels confirmés. La session locale et l'absence de persistance après fermeture/rechargement restent le comportement prévu.
