@@ -1,4 +1,5 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
+import classWorkerURL from "@ffmpeg/ffmpeg/worker?url";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
@@ -96,7 +97,11 @@ loadButton.addEventListener("click", async () => {
       toBlobURL(wasmURL, "application/wasm"),
     ]);
     setStatus("Initialisation du moteur WebAssembly…");
-    await getEngine().load({ coreURL: coreBlobURL, wasmURL: wasmBlobURL });
+    await getEngine().load({
+      classWorkerURL,
+      coreURL: coreBlobURL,
+      wasmURL: wasmBlobURL,
+    });
     loaded = true;
     renderButton.disabled = false;
     cancelButton.disabled = false;
