@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phases 0 et 1 validées ; Phase 2 — moteur de découpage en cours  
+**Statut :** Phases 0 et 1 validées ; Phase 2 — moteur de découpage implémenté, CI réussie, Preview et essais d'usage à vérifier  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -182,3 +182,17 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 - Retirer une source puis en ajouter une autre : réussi.
 
 **Statut Phase 1 : validée.** CI, build Preview, affichage de l'interface et essais fonctionnels réels confirmés. La session locale et l'absence de persistance après fermeture/rechargement restent le comportement prévu.
+
+## 13. Phase 2 — moteur de découpage
+
+- Moteur pur dans `src/clip-planner.ts`, temps normalisés en millisecondes entières.
+- Mode manuel : une plage début/fin.
+- Mode intervalles : départ, durée, pas, nombre maximum et arrêt automatique à la limite source.
+- Mode mixte : assemblage et tri des plages manuelles et calculées.
+- Contrôle strict des durées de 10 à 60 secondes et des limites de la vidéo.
+- Chevauchements volontaires conservés ; suppression individuelle des passages.
+- Aperçu des timecodes avant rendu ; aucun moteur FFmpeg ni rendu coûteux activé.
+- 11 tests unitaires dédiés au moteur ; CI run #173 réussie, 34 tests au total, lint et build validés.
+- Preview et essais manuels du calcul dans l'interface restent à effectuer.
+
+**Statut Phase 2 :** implémentation et CI validées ; déploiement Preview et vérification fonctionnelle utilisateur en attente.
