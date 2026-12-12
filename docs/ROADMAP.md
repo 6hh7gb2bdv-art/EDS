@@ -185,7 +185,7 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 
 ## Phase 4 — Moteur de montage et choix FFmpeg
 
-**État :** en cours. Les deux prototypes minimaux sont créés. Le moteur natif a réussi les rendus 10/15/30/60 s sur un média réel fourni par l'utilisateur ; les temps et contrôles sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`. Le build FFmpeg.wasm est vert, mais le job de benchmark Chromium reste bloqué sur l'exécution effective du moteur ; aucun résultat FFmpeg.wasm exploitable n'est encore disponible. Le cadrage 9:16 centré coupe une partie du visage sur cette source : un réglage de position/focalisation est requis. Aucun service payant supplémentaire n'est activé.
+**État :** en cours. Les deux prototypes minimaux sont créés. Le moteur natif a réussi les rendus 10/15/30/60 s sur un média réel fourni par l'utilisateur ; les temps et contrôles sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`. Le build FFmpeg.wasm est vert, mais le job de benchmark Chromium reste bloqué sur l'exécution effective du moteur ; aucun résultat FFmpeg.wasm exploitable n'est encore disponible. Le cadrage centré coupait une partie du visage ; un curseur horizontal 0–100 % a été ajouté aux prototypes navigateur et natif. Le filtre FFmpeg a été vérifié localement à 25 %, mais le build CI et l'usage navigateur de ce réglage restent à valider. Aucun service payant supplémentaire n'est activé.
 
 ### Lancement
 - Construire un prototype minimal de rendu FFmpeg.
