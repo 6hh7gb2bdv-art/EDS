@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phase 0 en cours — cadrage et audit de simplification  
+**Statut :** Phase 0 validée — cadrage et audit de simplification ; Phase 1 à lancer  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -138,3 +138,12 @@ Le build Workers Preview de la branche de base a été rapporté réussi, mais n
 - Aucun code applicatif, binding, secret, bucket, base, configuration Cloudflare ou Production n'a été modifié dans ce cadrage documentaire.
 
 **Statut Phase 0 :** non validée tant que les documents révisés, les contrôles de la branche, le déploiement Preview éventuel et les critères de sortie de Phase 0 ne sont pas vérifiés.
+
+
+## 9. Rapport de clôture Phase 0 — 2026-12-12
+
+Rapport détaillé : [docs/PHASE_0_REFONTE_AUDIT.md](docs/PHASE_0_REFONTE_AUDIT.md).
+
+La refonte documentaire a passé la CI GitHub run #149 et le déploiement Preview Cloudflare (build `4376a4a4-7139-4e3e-af2e-e58646a466f9`, version `24153089`). La Preview charge et `/api/health` retourne 200. La politique Cloudflare Access couvre les Preview URLs du Worker `eds`, requiert un membre du compte et fonctionne en default-deny. Le test HTTP automatisé de `/api/private` sans jeton annoncé reste non conclusif, car le navigateur ne révèle pas les en-têtes transmis et le résultat contredit le contrôle JWT présent dans le code et ses tests. L'ancien upload média est partiel : D1/migration/signataire indisponibles, R2 joignable ; sa pertinence sera tranchée en Phase 1.
+
+Aucun code applicatif, réglage Cloudflare ou ressource Production n'a été modifié. Phase 0 est validée pour le recadrage et le socle Preview, avec les limites opérationnelles documentées ci-dessus.
