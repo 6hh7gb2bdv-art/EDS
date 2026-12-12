@@ -91,9 +91,18 @@ Ne pas prétendre avoir effectué ces essais tant qu'ils ne l'ont pas été sur 
 - [x] Validation des types et tailles.
 - [x] Nettoyage des Object URLs.
 - [x] Tests unitaires et CI verte.
-- [ ] Preview du dernier commit final vérifiée.
+- [x] Preview du commit `9116ecfbde040f86f0b73c09d28f96ea8e915e16` vérifiée (build `b41a5ac9-5e54-49d0-ad8d-9482b8294671`).
 - [ ] Import réel sur navigateur desktop.
 - [ ] Import réel depuis Photos/Fichiers sur iPhone Safari.
 - [ ] Compatibilité des tailles de fichiers cibles vérifiée.
 
 La Phase 1 n'est entièrement validée qu'après les trois derniers essais manuels.
+
+## Déploiement Preview vérifié
+
+- CI GitHub run #162 : réussie.
+- Build Cloudflare Preview : `b41a5ac9-5e54-49d0-ad8d-9482b8294671`.
+- Commit : `9116ecfbde040f86f0b73c09d28f96ea8e915e16`.
+- Version : `refonte/eds-studio-v1-2026-12-12`.
+- Interface chargée ; titre et deux panneaux d'import vérifiés ; note de stockage local confirmée.
+- Aucun fichier sélectionné pendant le test. Aucun déploiement Production.
