@@ -70,13 +70,33 @@ describe("createIntervalClips", () => {
   });
 
   it("rejects invalid duration, step and count", () => {
-    expect(createIntervalClips({ startSeconds: 0, durationSeconds: 9, stepSeconds: 10, count: 2 }, 60_000).ok).toBe(false);
-    expect(createIntervalClips({ startSeconds: 0, durationSeconds: 15, stepSeconds: 0, count: 2 }, 60_000).ok).toBe(false);
-    expect(createIntervalClips({ startSeconds: 0, durationSeconds: 15, stepSeconds: 10, count: 0 }, 60_000).ok).toBe(false);
+    expect(
+      createIntervalClips(
+        { startSeconds: 0, durationSeconds: 9, stepSeconds: 10, count: 2 },
+        60_000,
+      ).ok,
+    ).toBe(false);
+    expect(
+      createIntervalClips(
+        { startSeconds: 0, durationSeconds: 15, stepSeconds: 0, count: 2 },
+        60_000,
+      ).ok,
+    ).toBe(false);
+    expect(
+      createIntervalClips(
+        { startSeconds: 0, durationSeconds: 15, stepSeconds: 10, count: 0 },
+        60_000,
+      ).ok,
+    ).toBe(false);
   });
 
   it("returns an error when no full segment fits", () => {
-    expect(createIntervalClips({ startSeconds: 55, durationSeconds: 15, stepSeconds: 10, count: 2 }, 60_000).ok).toBe(false);
+    expect(
+      createIntervalClips(
+        { startSeconds: 55, durationSeconds: 15, stepSeconds: 10, count: 2 },
+        60_000,
+      ).ok,
+    ).toBe(false);
   });
 });
 
