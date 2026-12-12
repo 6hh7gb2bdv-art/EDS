@@ -46,9 +46,18 @@ try {
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const browserErrors = [];
-  page.on("pageerror", (error) => browserErrors.push(error.message));
+  page.on("pageerror", (error) => browserErrors.push(`pageerror: ${error.message}`));
   page.on("console", (message) => {
-    if (message.type() === "error") browserErrors.push(message.text());
+    if (message.type() === "error") browserErrors.push(`console: ${message.text()}`);
+    else if (message.text().includes("[FFmpeg.wasm]")) console.log(message.text());
+  });
+  page.on("requestfailed", (request) => {
+    browserErrors.push(`requestfailed: ${request.url()} — ${request.failure()?.errorText ?? "unknown"}`);
+  });
+  page.on("worker", (worker) => {
+    console.log(`worker started: ${worker.url()}`);
+    worker.on("console", (message) => console.log(`worker console: ${message.type()} ${message.text()}`));
+    worker.on("close", () => console.log(`worker closed: ${worker.url()}`));
   });
 
   await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 60_000 });
