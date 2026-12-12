@@ -112,7 +112,7 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 - Import sur navigateur desktop avec vrais médias : en attente d'essai.
 - Gros fichiers et comportement mémoire : à mesurer sur les appareils cibles.
 
-**État :** implémentation, CI et affichage Preview validés ; validation fonctionnelle sur appareils réels encore ouverte. Ne pas commencer la Phase 2 avant ces essais si l'on maintient le cycle strict de validation utilisateur.
+**État :** validée. L'utilisateur a confirmé les essais réels : import vidéo depuis Photos/Fichiers, lecture et métadonnées, import/lecture audio séparé, retrait puis ajout d'une source.
 
 ### Déploiement
 - [x] Build Preview Cloudflare confirmé pour le commit `9116ecfbde040f86f0b73c09d28f96ea8e915e16` (build `b41a5ac9-5e54-49d0-ad8d-9482b8294671`).
@@ -125,7 +125,9 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 ## Phase 2 — Moteur de découpage
 
 ### Lancement
-- Définir le format temporel unique (millisecondes ou timestamps normalisés) et les règles de validation.
+- Définir le format temporel unique en millisecondes entières et les règles de validation.
+- Créer un moteur pur indépendant de l'interface et du moteur de rendu.
+- Intégrer la génération de plages à l'interface de session.
 
 ### Vérification
 - Tester le mode manuel : début/fin de chaque extrait.
