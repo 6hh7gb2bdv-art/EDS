@@ -19,9 +19,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse at top left, rgb(43 57 88 / 22%), transparent 48%),
-    #101116;
+  background: radial-gradient(ellipse at top left, rgb(43 57 88 / 22%), transparent 48%), #101116;
 }
 
 button,
@@ -183,7 +181,9 @@ h2 {
   background: rgb(31 42 60 / 48%);
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
 }
 
 .file-picker:focus-within,
