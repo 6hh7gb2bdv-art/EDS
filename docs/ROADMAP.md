@@ -185,14 +185,14 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 
 ## Phase 4 — Moteur de montage et choix FFmpeg
 
-**État :** lancée le 2026-12-12. Audit initial : FFmpeg.wasm et Cloudflare Containers sont les deux candidats à mesurer. Aucun choix d'architecture ni service payant supplémentaire n'est validé à ce stade.
+**État :** lancée le 2026-12-12. Les deux prototypes minimaux sont créés. Le build FFmpeg.wasm et le smoke test Docker natif sont verts ; les mesures disponibles portent sur une source synthétique. Le choix du moteur reste ouvert jusqu'aux essais iPhone/desktop et aux médias représentatifs. Aucun service payant supplémentaire n'est activé.
 
 ### Lancement
 - Construire un prototype minimal de rendu FFmpeg.
 - Comparer FFmpeg.wasm/local et un traitement serveur isolé, sans présumer du résultat.
 
 ### Vérification
-- Mesurer import, mémoire, durée, stabilité, qualité et coût sur des fichiers représentatifs.
+- Mesurer import, mémoire, durée, stabilité, qualité et coût sur des fichiers représentatifs. Consigner séparément les benchs synthétiques et les essais sur médias utilisateurs.
 - Tester une source verticale, paysage, MOV/HEVC iPhone si disponible, avec et sans audio séparé.
 - Tester texte incrusté, recadrage 9:16, filtres simples et encodage MP4.
 
@@ -210,7 +210,7 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 - L'original reste intact.
 
 ### Déploiement
-- Déployer le prototype puis le moteur validé en Preview.
+- Déployer le prototype puis le moteur validé en Preview. Les prototypes autonomes ne doivent pas être intégrés au Worker principal avant validation du choix d'architecture.
 - Aucun service payant supplémentaire sans mesure et accord budgétaire.
 
 ## Phase 5 — Variantes et génération en lot
