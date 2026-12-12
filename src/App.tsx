@@ -1,269 +1,339 @@
 import { useEffect, useRef, useState } from "react";
+import { validateMediaFile } from "./media-files";
 
-type ApiStatus = "checking" | "available" | "unavailable";
-type UploadState = "idle" | "preparing" | "uploading" | "completed" | "interrupted" | "error";
-type SavedUpload = {
-  assetId: string;
-  uploadId: string;
-  filename: string;
-  size: number;
-  lastModified: number;
-  partSize: number;
+type MediaKind = "video" | "audio";
+type LocalMedia = {
+  id: string;
+  file: File;
+  url: string;
+  duration: number | null;
+  width: number | null;
+  height: number | null;
 };
 
-const RESUME_KEY = "eds-media-upload-v1";
+const VIDEO_ACCEPT = ".mp4,.mov,.m4v,video/mp4,video/quicktime,video/x-m4v";
+const AUDIO_ACCEPT = ".mp3,.wav,.m4a,.aac,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac";
 
-function readSavedUpload(): SavedUpload | null {
-  try {
-    const value = localStorage.getItem(RESUME_KEY);
-    return value ? (JSON.parse(value) as SavedUpload) : null;
-  } catch {
-    return null;
-  }
+function createMedia(file: File): LocalMedia {
+  return {
+    id: crypto.randomUUID(),
+    file,
+    url: URL.createObjectURL(file),
+    duration: null,
+    width: null,
+    height: null,
+  };
 }
 
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: {
-      ...(init?.body ? { "content-type": "application/json" } : {}),
-      ...init?.headers,
-    },
-  });
-  const data = (await response.json().catch(() => ({}))) as T & {
-    error?: string;
-    canRestart?: boolean;
-  };
-  if (!response.ok) {
-    const error = new Error(data.error ?? `HTTP ${response.status}`) as Error & {
-      status?: number;
-      canRestart?: boolean;
-    };
-    error.status = response.status;
-    error.canRestart = data.canRestart;
-    throw error;
-  }
-  return data;
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} Mo`;
+  return `${(bytes / 1024 ** 3).toFixed(2)} Go`;
+}
+
+function formatDuration(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds)) return "Durée en cours de lecture";
+  const whole = Math.floor(seconds);
+  const minutes = Math.floor(whole / 60);
+  const remaining = whole % 60;
+  return `${minutes}:${String(remaining).padStart(2, "0")}`;
+}
+
+function errorMessage(error: string): string {
+  if (error === "empty") return "Le fichier est vide.";
+  if (error === "too_large") return "Le fichier dépasse la limite de 2 Go.";
+  return "Format non pris en charge. Vérifie le type de média et l'extension du fichier.";
 }
 
 export default function App() {
-  const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
-  const [uploadState, setUploadState] = useState<UploadState>("idle");
-  const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState("");
-  const [savedUpload, setSavedUpload] = useState<SavedUpload | null>(() => readSavedUpload());
-  const [selectedName, setSelectedName] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [videos, setVideos] = useState<LocalMedia[]>([]);
+  const [audio, setAudio] = useState<LocalMedia | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [notice, setNotice] = useState("");
+  const inputUrls = useRef(new Set<string>());
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/health", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("API unavailable");
-        return response.json() as Promise<{ status: string }>;
-      })
-      .then((data) => setApiStatus(data.status === "ok" ? "available" : "unavailable"))
-      .catch(() => {
-        if (!controller.signal.aborted) setApiStatus("unavailable");
-      });
-    return () => controller.abort();
-  }, []);
+  useEffect(
+    () => () => {
+      for (const url of inputUrls.current) URL.revokeObjectURL(url);
+      inputUrls.current.clear();
+    },
+    [],
+  );
 
-  async function uploadFile(file: File) {
-    if (uploadState === "uploading" || uploadState === "preparing") return;
-    setSelectedName(file.name);
-    setProgress(0);
-    setMessage("");
-    setUploadState("preparing");
+  function addVideoFiles(fileList: FileList | null) {
+    if (!fileList?.length) return;
+    const nextVideos: LocalMedia[] = [];
+    const nextErrors: string[] = [];
 
-    let session = savedUpload;
-    const matchesPrevious =
-      session &&
-      session.filename === file.name &&
-      session.size === file.size &&
-      session.lastModified === file.lastModified;
-
-    try {
-      if (savedUpload && !matchesPrevious) {
-        await api(`/api/media/uploads/${savedUpload.assetId}`, { method: "DELETE" }).catch(
-          () => undefined,
-        );
-        localStorage.removeItem(RESUME_KEY);
-        setSavedUpload(null);
-        session = null;
+    for (const file of Array.from(fileList)) {
+      const validation = validateMediaFile(file, "video");
+      if (validation) {
+        nextErrors.push(`${file.name} : ${errorMessage(validation)}`);
+        continue;
       }
 
-      if (!matchesPrevious) {
-        const created = await api<{
-          assetId: string;
-          uploadId: string;
-          partSize: number;
-        }>("/api/media/uploads", {
-          method: "POST",
-          body: JSON.stringify({
-            filename: file.name,
-            mimeType: file.type,
-            size: file.size,
-          }),
-        });
-        session = {
-          ...created,
-          filename: file.name,
-          size: file.size,
-          lastModified: file.lastModified,
-        };
-        localStorage.setItem(RESUME_KEY, JSON.stringify(session));
-        setSavedUpload(session);
-      }
-
-      if (!session) throw new Error("upload_session_missing");
-
-      const status = await api<{
-        status: string;
-        parts: Array<{ part_number: number; etag: string; byte_size: number }>;
-      }>(`/api/media/uploads/${session.assetId}/status`);
-      if (status.status === "completed") {
-        localStorage.removeItem(RESUME_KEY);
-        setSavedUpload(null);
-        setUploadState("completed");
-        setProgress(100);
-        setMessage("Fichier déjà importé et vérifié dans R2.");
-        return;
-      }
-
-      const completedParts = new Map(
-        status.parts.map((part) => [part.part_number, part.byte_size]),
+      const duplicate = videos.some(
+        (item) =>
+          item.file.name === file.name &&
+          item.file.size === file.size &&
+          item.file.lastModified === file.lastModified,
       );
-      const totalParts = Math.ceil(file.size / session.partSize);
-      const completedBytes = Array.from(completedParts.values()).reduce(
-        (sum, bytes) => sum + bytes,
-        0,
-      );
-      setProgress(Math.round((completedBytes / file.size) * 100));
-      setUploadState("uploading");
-      setMessage(
-        matchesPrevious
-          ? "Reprise de l'import précédent. Gardez Safari ouvert au premier plan."
-          : "Import en cours. Gardez Safari ouvert au premier plan.",
-      );
-
-      for (let partNumber = 1; partNumber <= totalParts; partNumber += 1) {
-        if (completedParts.has(partNumber)) continue;
-        const start = (partNumber - 1) * session.partSize;
-        const end = Math.min(start + session.partSize, file.size);
-        const chunk = file.slice(start, end);
-
-        const signed = await api<{ url: string }>(
-          `/api/media/uploads/${session.assetId}/parts/${partNumber}/url`,
-          { method: "POST" },
-        );
-        const putResponse = await fetch(signed.url, {
-          method: "PUT",
-          headers: { "content-type": file.type },
-          body: chunk,
-        });
-        if (!putResponse.ok) throw new Error(`r2_part_upload_http_${putResponse.status}`);
-        const etag = putResponse.headers.get("ETag");
-        if (!etag) throw new Error("r2_etag_missing_check_bucket_cors_expose_headers");
-        await api(`/api/media/uploads/${session.assetId}/parts/${partNumber}/confirm`, {
-          method: "POST",
-          body: JSON.stringify({ etag, size: chunk.size }),
-        });
-        completedParts.set(partNumber, chunk.size);
-        const bytes = Array.from(completedParts.values()).reduce((sum, value) => sum + value, 0);
-        setProgress(Math.round((bytes / file.size) * 100));
+      if (duplicate) {
+        nextErrors.push(`${file.name} : déjà ajouté à cette session.`);
+        continue;
       }
 
-      await api(`/api/media/uploads/${session.assetId}/complete`, { method: "POST" });
-      localStorage.removeItem(RESUME_KEY);
-      setSavedUpload(null);
-      setProgress(100);
-      setUploadState("completed");
-      setMessage("Import terminé. Le fichier est privé et vérifié dans R2.");
-    } catch (error) {
-      const failure = error as Error & { status?: number; canRestart?: boolean };
-      if (failure.status === 410 || failure.canRestart) {
-        localStorage.removeItem(RESUME_KEY);
-        setSavedUpload(null);
-        setUploadState("error");
-        setMessage(
-          "La session a expiré. Sélectionnez à nouveau le fichier pour démarrer un nouvel import.",
-        );
-      } else {
-        setUploadState("interrupted");
-        setMessage(
-          "Import interrompu. Votre progression confirmée est conservée. Sélectionnez le même fichier pour reprendre.",
-        );
-      }
+      const media = createMedia(file);
+      inputUrls.current.add(media.url);
+      nextVideos.push(media);
     }
+
+    if (nextVideos.length) {
+      setVideos((current) => [...current, ...nextVideos]);
+      setNotice(`${nextVideos.length} vidéo(s) ajoutée(s) à la session.`);
+    }
+    setErrors(nextErrors);
   }
 
-  const labels: Record<ApiStatus, string> = {
-    checking: "Vérification de l'API…",
-    available: "API opérationnelle",
-    unavailable: "API indisponible ou non déployée",
-  };
+  function addAudioFile(file: File | undefined) {
+    if (!file) return;
+    const validation = validateMediaFile(file, "audio");
+    if (validation) {
+      setErrors([`${file.name} : ${errorMessage(validation)}`]);
+      return;
+    }
+
+    if (audio) {
+      URL.revokeObjectURL(audio.url);
+      inputUrls.current.delete(audio.url);
+    }
+
+    const media = createMedia(file);
+    inputUrls.current.add(media.url);
+    setAudio(media);
+    setErrors([]);
+    setNotice("Piste audio ajoutée à la session.");
+  }
+
+  function removeVideo(id: string) {
+    const media = videos.find((item) => item.id === id);
+    if (media) {
+      URL.revokeObjectURL(media.url);
+      inputUrls.current.delete(media.url);
+    }
+    setVideos((current) => current.filter((item) => item.id !== id));
+  }
+
+  function removeAudio() {
+    if (!audio) return;
+    URL.revokeObjectURL(audio.url);
+    inputUrls.current.delete(audio.url);
+    setAudio(null);
+  }
+
+  function updateVideoMetadata(
+    id: string,
+    element: HTMLVideoElement,
+  ) {
+    setVideos((current) =>
+      current.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              duration: Number.isFinite(element.duration) ? element.duration : null,
+              width: element.videoWidth || null,
+              height: element.videoHeight || null,
+            }
+          : item,
+      ),
+    );
+  }
+
+  function updateAudioMetadata(id: string, element: HTMLAudioElement) {
+    setAudio((current) =>
+      current?.id === id
+        ? {
+            ...current,
+            duration: Number.isFinite(element.duration) ? element.duration : null,
+          }
+        : current,
+    );
+  }
 
   return (
-    <main className="shell">
-      <section className="panel" aria-labelledby="page-title">
-        <p className="eyebrow">ESPACE PRIVÉ · STOCKAGE MÉDIA</p>
-        <h1 id="page-title">EDS Clip Factory</h1>
-        <p className="intro">
-          Importez vos clips et fichiers audio depuis iPhone ou ordinateur. Les originaux sont
-          conservés dans un stockage privé.
-        </p>
-        <div className="status-row">
-          <span className={`status-dot status-${apiStatus}`} aria-hidden="true" />
-          <span role="status" aria-live="polite">
-            {labels[apiStatus]}
-          </span>
-        </div>
-        <div className="upload-panel">
-          <h2>Importer un média</h2>
-          <p>MP4, MOV, M4V, MP3, WAV, M4A ou AAC · maximum 2 Go.</p>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="video/mp4,video/quicktime,video/x-m4v,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac"
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              if (file) void uploadFile(file);
-              event.currentTarget.value = "";
-            }}
-            disabled={uploadState === "preparing" || uploadState === "uploading"}
-          />
-          <div className="upload-progress" aria-label={`Progression ${progress}%`}>
-            <div className="upload-progress-track">
-              <div className="upload-progress-value" style={{ width: `${progress}%` }} />
-            </div>
-            <span>{progress}%</span>
-          </div>
-          <p className="upload-message" role="status" aria-live="polite">
-            {message}
+    <main className="studio-shell">
+      <header className="studio-header">
+        <div>
+          <p className="eyebrow">ENFANT DU SUD · OUTIL PERSONNEL</p>
+          <h1>EDS Studio</h1>
+          <p className="intro">
+            Importe tes sources vidéo et audio. Prépare une session de montage en un seul endroit.
           </p>
-          {selectedName && <p className="upload-filename">{selectedName}</p>}
-          {savedUpload && uploadState === "interrupted" && (
-            <p className="footnote">
-              Reprise disponible pour le même fichier, avec le même nom et la même taille.
-            </p>
+        </div>
+        <span className="session-pill">Session locale</span>
+      </header>
+
+      <section className="session-summary" aria-label="Résumé de la session">
+        <div>
+          <span className="summary-value">{videos.length}</span>
+          <span className="summary-label">Vidéo(s)</span>
+        </div>
+        <div>
+          <span className="summary-value">{audio ? "1" : "0"}</span>
+          <span className="summary-label">Piste audio</span>
+        </div>
+        <div>
+          <span className="summary-value">{videos.length + (audio ? 1 : 0)}</span>
+          <span className="summary-label">Source(s)</span>
+        </div>
+      </section>
+
+      <section className="source-grid" aria-label="Import des sources">
+        <div className="source-panel">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">SOURCE 01</p>
+              <h2>Vidéos</h2>
+            </div>
+            <span className="source-count">{videos.length}</span>
+          </div>
+          <p className="section-description">
+            Ajoute une ou plusieurs vidéos. Les fichiers restent dans cette session.
+          </p>
+          <label className="file-picker">
+            <input
+              type="file"
+              accept={VIDEO_ACCEPT}
+              multiple
+              onChange={(event) => {
+                addVideoFiles(event.currentTarget.files);
+                event.currentTarget.value = "";
+              }}
+            />
+            <span className="picker-icon" aria-hidden="true">＋</span>
+            <span className="picker-title">Importer une vidéo</span>
+            <span className="picker-detail">MP4 · MOV · M4V · Maximum 2 Go par fichier</span>
+          </label>
+
+          {videos.length > 0 && (
+            <div className="media-list">
+              {videos.map((media, index) => (
+                <article className="media-card" key={media.id}>
+                  <video
+                    className="video-preview"
+                    src={media.url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={(event) => updateVideoMetadata(media.id, event.currentTarget)}
+                  />
+                  <div className="media-details">
+                    <span className="media-index">VIDÉO {String(index + 1).padStart(2, "0")}</span>
+                    <strong>{media.file.name}</strong>
+                    <span>
+                      {formatBytes(media.file.size)} · {formatDuration(media.duration)}
+                      {media.width && media.height ? ` · ${media.width} × ${media.height}` : ""}
+                    </span>
+                  </div>
+                  <button
+                    className="remove-button"
+                    type="button"
+                    onClick={() => removeVideo(media.id)}
+                    aria-label={`Retirer ${media.file.name}`}
+                  >
+                    Retirer
+                  </button>
+                </article>
+              ))}
+            </div>
           )}
-          {savedUpload && uploadState === "idle" && (
-            <p className="footnote">
-              Un import précédent peut être repris : sélectionnez à nouveau exactement le même
-              fichier.
-            </p>
-          )}
-          {uploadState === "completed" && (
-            <button type="button" onClick={() => inputRef.current?.click()}>
-              Importer un autre fichier
-            </button>
+          {videos.length === 0 && (
+            <div className="empty-state">Aucune vidéo importée pour le moment.</div>
           )}
         </div>
-        <p className="footnote">
-          Phase 1 — upload multipart direct vers R2, reprise après interruption et métadonnées D1.
-        </p>
+
+        <div className="source-panel audio-panel">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">SOURCE 02 · FACULTATIVE</p>
+              <h2>Piste audio</h2>
+            </div>
+            <span className="source-count">{audio ? "1" : "0"}</span>
+          </div>
+          <p className="section-description">
+            Ajoute séparément un morceau ou une piste sonore à utiliser dans le montage.
+          </p>
+          <label className="file-picker">
+            <input
+              type="file"
+              accept={AUDIO_ACCEPT}
+              onChange={(event) => {
+                addAudioFile(event.currentTarget.files?.[0]);
+                event.currentTarget.value = "";
+              }}
+            />
+            <span className="picker-icon" aria-hidden="true">＋</span>
+            <span className="picker-title">{audio ? "Remplacer la piste audio" : "Importer un audio"}</span>
+            <span className="picker-detail">MP3 · WAV · M4A · AAC · Maximum 2 Go</span>
+          </label>
+
+          {audio ? (
+            <article className="audio-card">
+              <div className="audio-file-icon" aria-hidden="true">♫</div>
+              <div className="media-details">
+                <span className="media-index">PISTE AUDIO</span>
+                <strong>{audio.file.name}</strong>
+                <span>{formatBytes(audio.file.size)} · {formatDuration(audio.duration)}</span>
+              </div>
+              <button
+                className="remove-button"
+                type="button"
+                onClick={removeAudio}
+                aria-label={`Retirer ${audio.file.name}`}
+              >
+                Retirer
+              </button>
+              <audio
+                className="audio-preview"
+                src={audio.url}
+                controls
+                preload="metadata"
+                onLoadedMetadata={(event) => updateAudioMetadata(audio.id, event.currentTarget)}
+              />
+            </article>
+          ) : (
+            <div className="empty-state">Aucune piste audio séparée.</div>
+          )}
+        </div>
       </section>
+
+      {errors.length > 0 && (
+        <div className="notice notice-error" role="alert">
+          {errors.map((error) => <p key={error}>{error}</p>)}
+        </div>
+      )}
+      {notice && (
+        <p className="notice notice-success" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
+
+      <section className="session-note">
+        <span className="note-indicator" aria-hidden="true" />
+        <div>
+          <strong>Fichiers conservés localement</strong>
+          <p>
+            Les fichiers ne sont pas envoyés vers Cloudflare. Ils restent disponibles tant que
+            cette page est ouverte. Après fermeture ou rechargement, il faudra les sélectionner
+            à nouveau.
+          </p>
+        </div>
+      </section>
+
+      <footer className="studio-footer">
+        <span>EDS STUDIO · PHASE 1</span>
+        <span>Import vidéo + audio</span>
+      </footer>
     </main>
   );
 }
