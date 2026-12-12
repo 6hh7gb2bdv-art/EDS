@@ -154,6 +154,7 @@ const server = createServer(async (req, res) => {
       const durationMs = Number(url.searchParams.get("durationMs") ?? 10_000);
       const mode = url.searchParams.get("audioMode") ?? "preserve";
       const overlay = (url.searchParams.get("text") ?? "EDS STUDIO").slice(0, 100);
+      const cropX = Number(url.searchParams.get("cropX") ?? 0.5);
       if (!Number.isFinite(startMs) || startMs < 0 || !Number.isInteger(startMs))
         return sendJson(res, 400, { error: "invalid_start_ms" });
       if (
@@ -163,6 +164,8 @@ const server = createServer(async (req, res) => {
         !Number.isInteger(durationMs)
       )
         return sendJson(res, 400, { error: "invalid_duration_ms" });
+      if (!Number.isFinite(cropX) || cropX < 0 || cropX > 1)
+        return sendJson(res, 400, { error: "invalid_crop_x" });
       if (!["preserve", "replace", "mix"].includes(mode))
         return sendJson(res, 400, { error: "invalid_audio_mode" });
       if (mode !== "preserve" && !audioFile)
@@ -177,7 +180,7 @@ const server = createServer(async (req, res) => {
       );
       const outputPath = join(directory, `render-${randomUUID()}.mp4`);
       const drawText = escapeDrawtext(overlay || "EDS STUDIO");
-      const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${drawText}':x=(w-text_w)/2:y=h*0.78:fontsize=48:fontcolor=white:borderw=3:bordercolor=black`;
+      const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX}:y=0,setsar=1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${drawText}':x=(w-text_w)/2:y=h*0.78:fontsize=48:fontcolor=white:borderw=3:bordercolor=black`;
       const args = ["-hide_banner", "-y", "-ss", (startMs / 1000).toFixed(3), "-i", videoFile];
       if (mode !== "preserve") args.push("-i", join(directory, audioFile));
       args.push("-t", (durationMs / 1000).toFixed(3));
