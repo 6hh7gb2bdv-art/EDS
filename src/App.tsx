@@ -681,285 +681,275 @@ export default function App() {
         )}
       </section>
 
-      <section
-                    className="phrase-library-panel"
-                    aria-label="Bibliothèque de phrases et habillage"
-                  >
-                    <div className="section-heading">
-                      <div>
-                        <p className="eyebrow">PHASE 3 · HABILLAGE</p>
-                        <h2>Bibliothèque de phrases</h2>
-                      </div>
-                      <span className="source-count">{activePhrases.length}</span>
-                    </div>
-                    <p className="section-description">
-                      Tes phrases et styles sont enregistrés dans ce navigateur, séparément des médias de
-                      la session.
-                    </p>
-                    <div className="phrase-form">
-                      <h3>{editingPhraseId ? "Modifier la phrase" : "Créer une phrase"}</h3>
-                      <div className="planner-input-grid">
-                        <label className="planner-field">
-                          <span>Nom de la phrase</span>
-                          <input
-                            value={phraseTitle}
-                            onChange={(event) => setPhraseTitle(event.currentTarget.value)}
-                            placeholder="Ex. Accroche découverte"
-                          />
-                        </label>
-                        <label className="planner-field">
-                          <span>Catégorie</span>
-                          <input
-                            list="phrase-categories"
-                            value={phraseCategory}
-                            onChange={(event) => setPhraseCategory(event.currentTarget.value)}
-                          />
-                          <datalist id="phrase-categories">
-                            {phraseCategories.map((category) => (
-                              <option key={category} value={category} />
-                            ))}
-                          </datalist>
-                        </label>
-                      </div>
-                      <label className="planner-field phrase-text-field">
-                        <span>Texte à afficher</span>
-                        <textarea
-                          rows={3}
-                          value={phraseText}
-                          onChange={(event) => setPhraseText(event.currentTarget.value)}
-                          placeholder="Saisis ta phrase…"
-                        />
-                      </label>
-                      <label className="planner-field phrase-text-field">
-                        <span>Preset visuel</span>
-                        <select
-                          value={phrasePreset}
-                          onChange={(event) => setPhrasePreset(event.currentTarget.value as TextPresetId)}
-                        >
-                          {TEXT_PRESETS.map((preset) => (
-                            <option key={preset.id} value={preset.id}>
-                              {preset.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <div className="phrase-form-actions">
-                        <button
-                          type="button"
-                          className="planner-action"
-                          onClick={savePhrase}
-                          disabled={!phraseTitle.trim() || !phraseText.trim() || !phraseCategory.trim()}
-                        >
-                          {editingPhraseId
-                            ? "Enregistrer les modifications"
-                            : "Ajouter à la bibliothèque"}
-                        </button>
-                        {editingPhraseId && (
-                          <button
-                            type="button"
-                            className="remove-button"
-                            onClick={() => {
-                              setEditingPhraseId(null);
-                              setPhraseTitle("");
-                              setPhraseText("");
-                            }}
-                          >
-                            Annuler
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <div className="phrase-library-list">
-                      <div className="planned-list-heading">
-                        <h3>Mes phrases</h3>
-                        <select
-                          aria-label="Filtrer par catégorie"
-                          value={categoryFilter}
-                          onChange={(event) => setCategoryFilter(event.currentTarget.value)}
-                        >
-                          <option value="Toutes">Toutes les catégories</option>
-                          {phraseCategories.map((category) => (
-                            <option key={category} value={category}>
-                              {category}
-                            </option>
-                          ))}
-                          <option value="Archivées">Archivées</option>
-                        </select>
-                      </div>
-                      {phraseTemplates.filter((phrase) =>
-                        categoryFilter === "Archivées"
-                          ? phrase.archived
-                          : !phrase.archived &&
-                            (categoryFilter === "Toutes" || phrase.category === categoryFilter),
-                      ).length === 0 ? (
-                        <div className="empty-state">Aucune phrase dans cette catégorie.</div>
-                      ) : (
-                        phraseTemplates
-                          .filter((phrase) =>
-                            categoryFilter === "Archivées"
-                              ? phrase.archived
-                              : !phrase.archived &&
-                                (categoryFilter === "Toutes" || phrase.category === categoryFilter),
-                          )
-                          .map((phrase) => (
-                            <article className="phrase-item" key={phrase.id}>
-                              <div className="phrase-item-copy">
-                                <strong>{phrase.title}</strong>
-                                <span>
-                                  {phrase.category} ·{" "}
-                                  {TEXT_PRESETS.find((preset) => preset.id === phrase.presetId)?.label}
-                                </span>
-                                <p>{phrase.text}</p>
-                              </div>
-                              <div className="phrase-item-actions">
-                                <button
-                                  type="button"
-                                  className="remove-button"
-                                  onClick={() => editPhrase(phrase)}
-                                >
-                                  Modifier
-                                </button>
-                                <button
-                                  type="button"
-                                  className="remove-button"
-                                  onClick={() =>
-                                    setPhraseTemplates((current) => [
-                                      ...current,
-                                      duplicatePhraseTemplate(phrase),
-                                    ])
-                                  }
-                                >
-                                  Dupliquer
-                                </button>
-                                <button
-                                  type="button"
-                                  className="remove-button"
-                                  onClick={() =>
-                                    setPhraseTemplates((current) =>
-                                      current.map((item) =>
-                                        item.id === phrase.id
-                                          ? { ...item, archived: !item.archived }
-                                          : item,
-                                      ),
-                                    )
-                                  }
-                                >
-                                  {phrase.archived ? "Restaurer" : "Archiver"}
-                                </button>
-                              </div>
-                            </article>
-                          ))
-                      )}
-                    </div>
-                    <div className="phrase-bulk-apply">
-                      <label className="planner-field">
-                        <span>Appliquer une phrase à tous les extraits ({plannedClips.length})</span>
-                        <select
-                          value={bulkTemplateId}
-                          onChange={(event) => setBulkTemplateId(event.currentTarget.value)}
-                        >
-                          <option value="">Choisir une phrase…</option>
-                          {activePhrases.map((phrase) => (
-                            <option key={phrase.id} value={phrase.id}>
-                              {phrase.title} · {phrase.category}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button
-                        type="button"
-                        className="planner-action"
-                        onClick={applyPhraseToAll}
-                        disabled={!bulkTemplateId || plannedClips.length === 0}
-                      >
-                        Appliquer à tous
-                      </button>
-                    </div>
-                    <div className="phrase-clip-list">
-                      <h3>Personnalisation par extrait</h3>
-                      {plannedClips.length === 0 ? (
-                        <div className="empty-state">
-                          Prépare d'abord des extraits pour les personnaliser.
-                        </div>
-                      ) : (
-                        plannedClips.map((clip, index) => {
-                          const assignment = clipAssignments[clip.id] ?? {
-                            templateId: null,
-                            text: "",
-                            presetId: "editorial" as TextPresetId,
-                          };
-                          const preset =
-                            TEXT_PRESETS.find((item) => item.id === assignment.presetId) ??
-                            TEXT_PRESETS[0];
-                          return (
-                            <article className="phrase-clip-editor" key={clip.id}>
-                              <strong>
-                                Extrait {String(index + 1).padStart(2, "0")} ·{" "}
-                                {formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}
-                              </strong>
-                              <label className="planner-field">
-                                <span>Phrase</span>
-                                <select
-                                  value={assignment.templateId ?? ""}
-                                  onChange={(event) => assignPhrase(clip.id, event.currentTarget.value)}
-                                >
-                                  <option value="">Aucune phrase</option>
-                                  {activePhrases.map((phrase) => (
-                                    <option key={phrase.id} value={phrase.id}>
-                                      {phrase.title}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                              <label className="planner-field phrase-text-field">
-                                <span>Texte personnalisé pour cet extrait</span>
-                                <textarea
-                                  rows={2}
-                                  value={assignment.text}
-                                  onChange={(event) =>
-                                    updateClipText(clip.id, {
-                                      text: event.currentTarget.value,
-                                      templateId: null,
-                                    })
-                                  }
-                                  placeholder="Texte libre ou phrase modifiée…"
-                                />
-                              </label>
-                              <label className="planner-field">
-                                <span>Preset visuel</span>
-                                <select
-                                  value={assignment.presetId}
-                                  onChange={(event) =>
-                                    updateClipText(clip.id, {
-                                      presetId: event.currentTarget.value as TextPresetId,
-                                    })
-                                  }
-                                >
-                                  {TEXT_PRESETS.map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                              <div
-                                className={`phrase-live-preview preset-${preset.id}`}
-                                style={{
-                                  fontSize: preset.fontSize,
-                                  fontWeight: preset.weight,
-                                  textAlign: preset.align,
-                                  textTransform: preset.uppercase ? "uppercase" : "none",
-                                  background: preset.background === "solid" ? "#26364f" : "transparent",
-                                }}
-                              >
-                                {assignment.text || "Aperçu du texte"}
-                              </div>
-                            </article>
-                          );
+      <section className="phrase-library-panel" aria-label="Bibliothèque de phrases et habillage">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">PHASE 3 · HABILLAGE</p>
+            <h2>Bibliothèque de phrases</h2>
+          </div>
+          <span className="source-count">{activePhrases.length}</span>
+        </div>
+        <p className="section-description">
+          Tes phrases et styles sont enregistrés dans ce navigateur, séparément des médias de la
+          session.
+        </p>
+        <div className="phrase-form">
+          <h3>{editingPhraseId ? "Modifier la phrase" : "Créer une phrase"}</h3>
+          <div className="planner-input-grid">
+            <label className="planner-field">
+              <span>Nom de la phrase</span>
+              <input
+                value={phraseTitle}
+                onChange={(event) => setPhraseTitle(event.currentTarget.value)}
+                placeholder="Ex. Accroche découverte"
+              />
+            </label>
+            <label className="planner-field">
+              <span>Catégorie</span>
+              <input
+                list="phrase-categories"
+                value={phraseCategory}
+                onChange={(event) => setPhraseCategory(event.currentTarget.value)}
+              />
+              <datalist id="phrase-categories">
+                {phraseCategories.map((category) => (
+                  <option key={category} value={category} />
+                ))}
+              </datalist>
+            </label>
+          </div>
+          <label className="planner-field phrase-text-field">
+            <span>Texte à afficher</span>
+            <textarea
+              rows={3}
+              value={phraseText}
+              onChange={(event) => setPhraseText(event.currentTarget.value)}
+              placeholder="Saisis ta phrase…"
+            />
+          </label>
+          <label className="planner-field phrase-text-field">
+            <span>Preset visuel</span>
+            <select
+              value={phrasePreset}
+              onChange={(event) => setPhrasePreset(event.currentTarget.value as TextPresetId)}
+            >
+              {TEXT_PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="phrase-form-actions">
+            <button
+              type="button"
+              className="planner-action"
+              onClick={savePhrase}
+              disabled={!phraseTitle.trim() || !phraseText.trim() || !phraseCategory.trim()}
+            >
+              {editingPhraseId ? "Enregistrer les modifications" : "Ajouter à la bibliothèque"}
+            </button>
+            {editingPhraseId && (
+              <button
+                type="button"
+                className="remove-button"
+                onClick={() => {
+                  setEditingPhraseId(null);
+                  setPhraseTitle("");
+                  setPhraseText("");
+                }}
+              >
+                Annuler
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="phrase-library-list">
+          <div className="planned-list-heading">
+            <h3>Mes phrases</h3>
+            <select
+              aria-label="Filtrer par catégorie"
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.currentTarget.value)}
+            >
+              <option value="Toutes">Toutes les catégories</option>
+              {phraseCategories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+              <option value="Archivées">Archivées</option>
+            </select>
+          </div>
+          {phraseTemplates.filter((phrase) =>
+            categoryFilter === "Archivées"
+              ? phrase.archived
+              : !phrase.archived &&
+                (categoryFilter === "Toutes" || phrase.category === categoryFilter),
+          ).length === 0 ? (
+            <div className="empty-state">Aucune phrase dans cette catégorie.</div>
+          ) : (
+            phraseTemplates
+              .filter((phrase) =>
+                categoryFilter === "Archivées"
+                  ? phrase.archived
+                  : !phrase.archived &&
+                    (categoryFilter === "Toutes" || phrase.category === categoryFilter),
+              )
+              .map((phrase) => (
+                <article className="phrase-item" key={phrase.id}>
+                  <div className="phrase-item-copy">
+                    <strong>{phrase.title}</strong>
+                    <span>
+                      {phrase.category} ·{" "}
+                      {TEXT_PRESETS.find((preset) => preset.id === phrase.presetId)?.label}
+                    </span>
+                    <p>{phrase.text}</p>
+                  </div>
+                  <div className="phrase-item-actions">
+                    <button
+                      type="button"
+                      className="remove-button"
+                      onClick={() => editPhrase(phrase)}
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      type="button"
+                      className="remove-button"
+                      onClick={() =>
+                        setPhraseTemplates((current) => [
+                          ...current,
+                          duplicatePhraseTemplate(phrase),
+                        ])
+                      }
+                    >
+                      Dupliquer
+                    </button>
+                    <button
+                      type="button"
+                      className="remove-button"
+                      onClick={() =>
+                        setPhraseTemplates((current) =>
+                          current.map((item) =>
+                            item.id === phrase.id ? { ...item, archived: !item.archived } : item,
+                          ),
+                        )
+                      }
+                    >
+                      {phrase.archived ? "Restaurer" : "Archiver"}
+                    </button>
+                  </div>
+                </article>
+              ))
+          )}
+        </div>
+        <div className="phrase-bulk-apply">
+          <label className="planner-field">
+            <span>Appliquer une phrase à tous les extraits ({plannedClips.length})</span>
+            <select
+              value={bulkTemplateId}
+              onChange={(event) => setBulkTemplateId(event.currentTarget.value)}
+            >
+              <option value="">Choisir une phrase…</option>
+              {activePhrases.map((phrase) => (
+                <option key={phrase.id} value={phrase.id}>
+                  {phrase.title} · {phrase.category}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="planner-action"
+            onClick={applyPhraseToAll}
+            disabled={!bulkTemplateId || plannedClips.length === 0}
+          >
+            Appliquer à tous
+          </button>
+        </div>
+        <div className="phrase-clip-list">
+          <h3>Personnalisation par extrait</h3>
+          {plannedClips.length === 0 ? (
+            <div className="empty-state">Prépare d'abord des extraits pour les personnaliser.</div>
+          ) : (
+            plannedClips.map((clip, index) => {
+              const assignment = clipAssignments[clip.id] ?? {
+                templateId: null,
+                text: "",
+                presetId: "editorial" as TextPresetId,
+              };
+              const preset =
+                TEXT_PRESETS.find((item) => item.id === assignment.presetId) ?? TEXT_PRESETS[0];
+              return (
+                <article className="phrase-clip-editor" key={clip.id}>
+                  <strong>
+                    Extrait {String(index + 1).padStart(2, "0")} · {formatTimecode(clip.startMs)} —{" "}
+                    {formatTimecode(clip.endMs)}
+                  </strong>
+                  <label className="planner-field">
+                    <span>Phrase</span>
+                    <select
+                      value={assignment.templateId ?? ""}
+                      onChange={(event) => assignPhrase(clip.id, event.currentTarget.value)}
+                    >
+                      <option value="">Aucune phrase</option>
+                      {activePhrases.map((phrase) => (
+                        <option key={phrase.id} value={phrase.id}>
+                          {phrase.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="planner-field phrase-text-field">
+                    <span>Texte personnalisé pour cet extrait</span>
+                    <textarea
+                      rows={2}
+                      value={assignment.text}
+                      onChange={(event) =>
+                        updateClipText(clip.id, {
+                          text: event.currentTarget.value,
+                          templateId: null,
                         })
-                      )}
-                    </div>
-                  </section>
+                      }
+                      placeholder="Texte libre ou phrase modifiée…"
+                    />
+                  </label>
+                  <label className="planner-field">
+                    <span>Preset visuel</span>
+                    <select
+                      value={assignment.presetId}
+                      onChange={(event) =>
+                        updateClipText(clip.id, {
+                          presetId: event.currentTarget.value as TextPresetId,
+                        })
+                      }
+                    >
+                      {TEXT_PRESETS.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div
+                    className={`phrase-live-preview preset-${preset.id}`}
+                    style={{
+                      fontSize: preset.fontSize,
+                      fontWeight: preset.weight,
+                      textAlign: preset.align,
+                      textTransform: preset.uppercase ? "uppercase" : "none",
+                      background: preset.background === "solid" ? "#26364f" : "transparent",
+                    }}
+                  >
+                    {assignment.text || "Aperçu du texte"}
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+      </section>
 
       <section className="session-note">
         <span className="note-indicator" aria-hidden="true" />
