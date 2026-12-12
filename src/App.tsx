@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { validateMediaFile } from "./media-files";
+import {
+  combineClipRanges,
+  createIntervalClips,
+  createManualClip,
+  formatTimecode,
+  type ClipRange,
+} from "./clip-planner";
 
 type LocalMedia = {
   id: string;
@@ -49,6 +56,17 @@ export default function App() {
   const [audio, setAudio] = useState<LocalMedia | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const [selectedVideoId, setSelectedVideoId] = useState("");
+  const [clipMode, setClipMode] = useState<"manual" | "interval" | "mixed">("manual");
+  const [manualStart, setManualStart] = useState("0");
+  const [manualEnd, setManualEnd] = useState("15");
+  const [intervalStart, setIntervalStart] = useState("0");
+  const [intervalDuration, setIntervalDuration] = useState("15");
+  const [intervalStep, setIntervalStep] = useState("15");
+  const [intervalCount, setIntervalCount] = useState("3");
+  const [manualClips, setManualClips] = useState<ClipRange[]>([]);
+  const [intervalClips, setIntervalClips] = useState<ClipRange[]>([]);
+  const [plannerError, setPlannerError] = useState("");
   const inputUrls = useRef(new Set<string>());
 
   useEffect(
@@ -58,6 +76,59 @@ export default function App() {
     },
     [],
   );
+
+  const selectedVideo = videos.find((video) => video.id === selectedVideoId) ?? null;
+  const plannedClips = combineClipRanges(
+    clipMode === "interval" ? [] : manualClips,
+    clipMode === "manual" ? [] : intervalClips,
+  );
+
+  function addManualClip() {
+    if (!selectedVideo?.duration) {
+      setPlannerError("La durée de la vidéo doit être chargée avant le découpage.");
+      return;
+    }
+    const result = createManualClip(
+      { startSeconds: Number(manualStart), endSeconds: Number(manualEnd) },
+      Math.round(selectedVideo.duration * 1000),
+      `manual-${Date.now()}`,
+    );
+    if (!result.ok) {
+      setPlannerError(result.message);
+      return;
+    }
+    setManualClips((current) => [...current, ...result.clips]);
+    setPlannerError("");
+  }
+
+  function generateIntervalClips() {
+    if (!selectedVideo?.duration) {
+      setPlannerError("La durée de la vidéo doit être chargée avant le découpage.");
+      return;
+    }
+    const result = createIntervalClips(
+      {
+        startSeconds: Number(intervalStart),
+        durationSeconds: Number(intervalDuration),
+        stepSeconds: Number(intervalStep),
+        count: Number(intervalCount),
+      },
+      Math.round(selectedVideo.duration * 1000),
+    );
+    if (!result.ok) {
+      setPlannerError(result.message);
+      return;
+    }
+    setIntervalClips(result.clips);
+    setPlannerError("");
+  }
+
+  function resetPlannerForVideo(videoId: string) {
+    setSelectedVideoId(videoId);
+    setManualClips([]);
+    setIntervalClips([]);
+    setPlannerError("");
+  }
 
   function addVideoFiles(fileList: FileList | null) {
     if (!fileList?.length) return;
@@ -89,6 +160,7 @@ export default function App() {
 
     if (nextVideos.length) {
       setVideos((current) => [...current, ...nextVideos]);
+      if (!selectedVideoId) setSelectedVideoId(nextVideos[0].id);
       setNotice(`${nextVideos.length} vidéo(s) ajoutée(s) à la session.`);
     }
     setErrors(nextErrors);
@@ -121,6 +193,10 @@ export default function App() {
       inputUrls.current.delete(media.url);
     }
     setVideos((current) => current.filter((item) => item.id !== id));
+    if (selectedVideoId === id) {
+      const replacement = videos.find((item) => item.id !== id);
+      resetPlannerForVideo(replacement?.id ?? "");
+    }
   }
 
   function removeAudio() {
@@ -326,6 +402,110 @@ export default function App() {
         </p>
       )}
 
+      <section className="source-panel planner-panel" aria-label="Découpage des extraits">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">PHASE 2 · MOTEUR DE DÉCOUPAGE</p>
+            <h2>Préparer les extraits</h2>
+          </div>
+          <span className="source-count">{plannedClips.length}</span>
+        </div>
+        {videos.length === 0 ? (
+          <div className="empty-state">Importe une vidéo pour préparer ses extraits.</div>
+        ) : (
+          <>
+            <label className="planner-field">
+              <span>Vidéo source</span>
+              <select
+                value={selectedVideo?.id ?? ""}
+                onChange={(event) => resetPlannerForVideo(event.currentTarget.value)}
+              >
+                {videos.map((video) => (
+                  <option key={video.id} value={video.id}>{video.file.name}</option>
+                ))}
+              </select>
+            </label>
+            <div className="planner-modes" role="group" aria-label="Mode de découpage">
+              <button type="button" className={clipMode === "manual" ? "mode-button active" : "mode-button"} onClick={() => setClipMode("manual")}>Manuel</button>
+              <button type="button" className={clipMode === "interval" ? "mode-button active" : "mode-button"} onClick={() => setClipMode("interval")}>Intervalles</button>
+              <button type="button" className={clipMode === "mixed" ? "mode-button active" : "mode-button"} onClick={() => setClipMode("mixed")}>Mixte</button>
+            </div>
+            {(clipMode === "manual" || clipMode === "mixed") && (
+              <div className="planner-controls">
+                <h3>Extrait manuel</h3>
+                <div className="planner-input-grid">
+                  <label className="planner-field">
+                    <span>Début (secondes)</span>
+                    <input type="number" min="0" step="0.1" value={manualStart} onChange={(event) => setManualStart(event.currentTarget.value)} />
+                  </label>
+                  <label className="planner-field">
+                    <span>Fin (secondes)</span>
+                    <input type="number" min="0" step="0.1" value={manualEnd} onChange={(event) => setManualEnd(event.currentTarget.value)} />
+                  </label>
+                </div>
+                <button type="button" className="planner-action" onClick={addManualClip}>Ajouter cet extrait</button>
+              </div>
+            )}
+            {(clipMode === "interval" || clipMode === "mixed") && (
+              <div className="planner-controls">
+                <h3>Génération par intervalles</h3>
+                <div className="planner-input-grid">
+                  <label className="planner-field">
+                    <span>Départ (s)</span>
+                    <input type="number" min="0" step="0.1" value={intervalStart} onChange={(event) => setIntervalStart(event.currentTarget.value)} />
+                  </label>
+                  <label className="planner-field">
+                    <span>Durée d'un extrait (s)</span>
+                    <input type="number" min="10" max="60" step="1" value={intervalDuration} onChange={(event) => setIntervalDuration(event.currentTarget.value)} />
+                  </label>
+                  <label className="planner-field">
+                    <span>Pas entre les départs (s)</span>
+                    <input type="number" min="0.1" step="0.1" value={intervalStep} onChange={(event) => setIntervalStep(event.currentTarget.value)} />
+                  </label>
+                  <label className="planner-field">
+                    <span>Nombre maximum</span>
+                    <input type="number" min="1" max="100" step="1" value={intervalCount} onChange={(event) => setIntervalCount(event.currentTarget.value)} />
+                  </label>
+                </div>
+                <button type="button" className="planner-action" onClick={generateIntervalClips}>Calculer les intervalles</button>
+              </div>
+            )}
+            {plannerError && <p className="notice notice-error" role="alert">{plannerError}</p>}
+            <div className="planned-list">
+              <div className="planned-list-heading">
+                <h3>Aperçu des extraits</h3>
+                <span>{plannedClips.length} passage(s)</span>
+              </div>
+              {plannedClips.length === 0 ? (
+                <div className="empty-state">Aucun extrait calculé.</div>
+              ) : (
+                plannedClips.map((clip, index) => (
+                  <article className="planned-clip" key={clip.id}>
+                    <span className="planned-clip-number">{String(index + 1).padStart(2, "0")}</span>
+                    <div className="planned-clip-details">
+                      <strong>{formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}</strong>
+                      <span>{(clip.endMs - clip.startMs) / 1000}s · {clip.source === "manual" ? "Manuel" : "Intervalle"}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="remove-button"
+                      onClick={() => {
+                        setManualClips((current) => current.filter((item) => item.id !== clip.id));
+                        setIntervalClips((current) => current.filter((item) => item.id !== clip.id));
+                      }}
+                      aria-label={`Retirer l'extrait ${index + 1}`}
+                    >
+                      Retirer
+                    </button>
+                  </article>
+                ))
+              )}
+            </div>
+            <p className="planner-footnote">Les plages sont calculées en millisecondes. Chaque extrait dure entre 10 et 60 secondes et reste dans les limites de la vidéo. Les chevauchements volontaires sont autorisés. Aucun rendu vidéo n'est encore lancé.</p>
+          </>
+        )}
+      </section>
+
       <section className="session-note">
         <span className="note-indicator" aria-hidden="true" />
         <div>
@@ -339,7 +519,7 @@ export default function App() {
 
       <footer className="studio-footer">
         <span>EDS STUDIO · PHASE 1</span>
-        <span>Import vidéo + audio</span>
+        <span>Import · Découpage</span>
       </footer>
     </main>
   );
