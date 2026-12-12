@@ -54,11 +54,24 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 60_000 });
   await page.locator("#video").setInputFiles(inputPath);
   await page.locator("#load").click();
-  await page.waitForFunction(
-    () => document.querySelector("#status")?.textContent?.includes("Moteur prêt"),
-    null,
-    { timeout: 180_000 },
-  );
+  try {
+    await page.waitForFunction(
+      () => {
+        const value = document.querySelector("#status")?.textContent ?? "";
+        return value.includes("Moteur prêt") || /échec|impossible|erreur/i.test(value);
+      },
+      null,
+      { timeout: 180_000 },
+    );
+  } catch (error) {
+    throw new Error(
+      `FFmpeg.wasm initialization timed out. Status: ${await page.locator("#status").textContent()}. Browser errors: ${browserErrors.join(" | ")}. ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  const loadStatus = await page.locator("#status").textContent();
+  if (!loadStatus?.includes("Moteur prêt")) {
+    throw new Error(`FFmpeg.wasm initialization failed: ${loadStatus}. Browser errors: ${browserErrors.join(" | ")}`);
+  }
 
   const results = [];
   for (const duration of [10, 15, 30, 60]) {
