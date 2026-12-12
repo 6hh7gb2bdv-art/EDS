@@ -2,7 +2,8 @@
 
 **Version :** 2.0 — refonte simplifiée  
 **Objectif :** produire rapidement des lots de clips courts à partir de vidéos et, si besoin, de pistes audio séparées.  
-**Branche de travail :** `refonte/eds-studio-v1-2026-12-12`
+**Branche de travail :** `refonte/eds-studio-v1-2026-12-12`  
+**État :** Phase 0 validée — [rapport d'audit](PHASE_0_REFONTE_AUDIT.md). Phase 1 prête à lancer.
 
 ## Principes de développement
 
