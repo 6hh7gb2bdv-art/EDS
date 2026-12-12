@@ -22,4 +22,16 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
+  {
+    files: ["prototypes/native/server.mjs"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.es2022 },
+    },
+  },
+  {
+    files: ["prototypes/native/cloudflare/src/worker.js"],
+    languageOptions: {
+      globals: { ...globals.serviceworker, ...globals.es2022 },
+    },
+  },
 );
