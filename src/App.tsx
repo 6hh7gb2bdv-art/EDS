@@ -421,14 +421,34 @@ export default function App() {
                 onChange={(event) => resetPlannerForVideo(event.currentTarget.value)}
               >
                 {videos.map((video) => (
-                  <option key={video.id} value={video.id}>{video.file.name}</option>
+                  <option key={video.id} value={video.id}>
+                    {video.file.name}
+                  </option>
                 ))}
               </select>
             </label>
             <div className="planner-modes" role="group" aria-label="Mode de découpage">
-              <button type="button" className={clipMode === "manual" ? "mode-button active" : "mode-button"} onClick={() => setClipMode("manual")}>Manuel</button>
-              <button type="button" className={clipMode === "interval" ? "mode-button active" : "mode-button"} onClick={() => setClipMode("interval")}>Intervalles</button>
-              <button type="button" className={clipMode === "mixed" ? "mode-button active" : "mode-button"} onClick={() => setClipMode("mixed")}>Mixte</button>
+              <button
+                type="button"
+                className={clipMode === "manual" ? "mode-button active" : "mode-button"}
+                onClick={() => setClipMode("manual")}
+              >
+                Manuel
+              </button>
+              <button
+                type="button"
+                className={clipMode === "interval" ? "mode-button active" : "mode-button"}
+                onClick={() => setClipMode("interval")}
+              >
+                Intervalles
+              </button>
+              <button
+                type="button"
+                className={clipMode === "mixed" ? "mode-button active" : "mode-button"}
+                onClick={() => setClipMode("mixed")}
+              >
+                Mixte
+              </button>
             </div>
             {(clipMode === "manual" || clipMode === "mixed") && (
               <div className="planner-controls">
@@ -436,14 +456,28 @@ export default function App() {
                 <div className="planner-input-grid">
                   <label className="planner-field">
                     <span>Début (secondes)</span>
-                    <input type="number" min="0" step="0.1" value={manualStart} onChange={(event) => setManualStart(event.currentTarget.value)} />
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={manualStart}
+                      onChange={(event) => setManualStart(event.currentTarget.value)}
+                    />
                   </label>
                   <label className="planner-field">
                     <span>Fin (secondes)</span>
-                    <input type="number" min="0" step="0.1" value={manualEnd} onChange={(event) => setManualEnd(event.currentTarget.value)} />
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={manualEnd}
+                      onChange={(event) => setManualEnd(event.currentTarget.value)}
+                    />
                   </label>
                 </div>
-                <button type="button" className="planner-action" onClick={addManualClip}>Ajouter cet extrait</button>
+                <button type="button" className="planner-action" onClick={addManualClip}>
+                  Ajouter cet extrait
+                </button>
               </div>
             )}
             {(clipMode === "interval" || clipMode === "mixed") && (
@@ -452,25 +486,57 @@ export default function App() {
                 <div className="planner-input-grid">
                   <label className="planner-field">
                     <span>Départ (s)</span>
-                    <input type="number" min="0" step="0.1" value={intervalStart} onChange={(event) => setIntervalStart(event.currentTarget.value)} />
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={intervalStart}
+                      onChange={(event) => setIntervalStart(event.currentTarget.value)}
+                    />
                   </label>
                   <label className="planner-field">
                     <span>Durée d'un extrait (s)</span>
-                    <input type="number" min="10" max="60" step="1" value={intervalDuration} onChange={(event) => setIntervalDuration(event.currentTarget.value)} />
+                    <input
+                      type="number"
+                      min="10"
+                      max="60"
+                      step="1"
+                      value={intervalDuration}
+                      onChange={(event) => setIntervalDuration(event.currentTarget.value)}
+                    />
                   </label>
                   <label className="planner-field">
                     <span>Pas entre les départs (s)</span>
-                    <input type="number" min="0.1" step="0.1" value={intervalStep} onChange={(event) => setIntervalStep(event.currentTarget.value)} />
+                    <input
+                      type="number"
+                      min="0.1"
+                      step="0.1"
+                      value={intervalStep}
+                      onChange={(event) => setIntervalStep(event.currentTarget.value)}
+                    />
                   </label>
                   <label className="planner-field">
                     <span>Nombre maximum</span>
-                    <input type="number" min="1" max="100" step="1" value={intervalCount} onChange={(event) => setIntervalCount(event.currentTarget.value)} />
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      step="1"
+                      value={intervalCount}
+                      onChange={(event) => setIntervalCount(event.currentTarget.value)}
+                    />
                   </label>
                 </div>
-                <button type="button" className="planner-action" onClick={generateIntervalClips}>Calculer les intervalles</button>
+                <button type="button" className="planner-action" onClick={generateIntervalClips}>
+                  Calculer les intervalles
+                </button>
               </div>
             )}
-            {plannerError && <p className="notice notice-error" role="alert">{plannerError}</p>}
+            {plannerError && (
+              <p className="notice notice-error" role="alert">
+                {plannerError}
+              </p>
+            )}
             <div className="planned-list">
               <div className="planned-list-heading">
                 <h3>Aperçu des extraits</h3>
@@ -481,17 +547,26 @@ export default function App() {
               ) : (
                 plannedClips.map((clip, index) => (
                   <article className="planned-clip" key={clip.id}>
-                    <span className="planned-clip-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="planned-clip-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     <div className="planned-clip-details">
-                      <strong>{formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}</strong>
-                      <span>{(clip.endMs - clip.startMs) / 1000}s · {clip.source === "manual" ? "Manuel" : "Intervalle"}</span>
+                      <strong>
+                        {formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}
+                      </strong>
+                      <span>
+                        {(clip.endMs - clip.startMs) / 1000}s ·{" "}
+                        {clip.source === "manual" ? "Manuel" : "Intervalle"}
+                      </span>
                     </div>
                     <button
                       type="button"
                       className="remove-button"
                       onClick={() => {
                         setManualClips((current) => current.filter((item) => item.id !== clip.id));
-                        setIntervalClips((current) => current.filter((item) => item.id !== clip.id));
+                        setIntervalClips((current) =>
+                          current.filter((item) => item.id !== clip.id),
+                        );
                       }}
                       aria-label={`Retirer l'extrait ${index + 1}`}
                     >
@@ -501,7 +576,11 @@ export default function App() {
                 ))
               )}
             </div>
-            <p className="planner-footnote">Les plages sont calculées en millisecondes. Chaque extrait dure entre 10 et 60 secondes et reste dans les limites de la vidéo. Les chevauchements volontaires sont autorisés. Aucun rendu vidéo n'est encore lancé.</p>
+            <p className="planner-footnote">
+              Les plages sont calculées en millisecondes. Chaque extrait dure entre 10 et 60
+              secondes et reste dans les limites de la vidéo. Les chevauchements volontaires sont
+              autorisés. Aucun rendu vidéo n'est encore lancé.
+            </p>
           </>
         )}
       </section>
