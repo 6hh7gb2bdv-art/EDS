@@ -14,6 +14,7 @@ Cette décision ne garantit pas encore que les très gros fichiers seront confor
 ## Fonctionnalités présentes
 
 ### Vidéos
+
 - Import multiple.
 - Formats filtrés : MP4, MOV, M4V.
 - Prévisualisation dans le navigateur avec lecture native.
@@ -22,12 +23,14 @@ Cette décision ne garantit pas encore que les très gros fichiers seront confor
 - Détection des doublons simples par nom, taille et date de modification.
 
 ### Audio séparé
+
 - Une piste audio facultative.
 - Formats filtrés : MP3, WAV, M4A, AAC.
 - Prévisualisation et durée lorsque disponible.
 - Remplacement ou retrait de la piste.
 
 ### Validation locale
+
 - Fichier vide refusé.
 - Taille supérieure à 2 Gio refusée.
 - Extensions non prises en charge refusées.
@@ -35,6 +38,7 @@ Cette décision ne garantit pas encore que les très gros fichiers seront confor
 - Les MIME vides ou génériques `application/octet-stream` restent acceptés lorsque l'extension correspond, pour éviter de bloquer certains fichiers iOS.
 
 ### Cycle de vie
+
 - Les médias sont représentés par des Object URLs locales.
 - Les Object URLs sont libérées lors du retrait et au démontage de l'interface.
 - Les fichiers ne sont pas persistés après fermeture/rechargement de la page.
@@ -58,6 +62,7 @@ Cette décision ne garantit pas encore que les très gros fichiers seront confor
 ## Essais manuels restant à effectuer
 
 ### Ordinateur
+
 1. Ouvrir la Preview de la branche.
 2. Importer une vidéo MP4.
 3. Vérifier la prévisualisation, la lecture, la durée, la résolution et la taille.
@@ -67,6 +72,7 @@ Cette décision ne garantit pas encore que les très gros fichiers seront confor
 7. Recharger la page : vérifier que les sources ne sont plus présentes, conformément au comportement de session locale.
 
 ### iPhone Safari
+
 1. Ouvrir la Preview dans Safari.
 2. Importer une vidéo depuis Photos.
 3. Vérifier l'aperçu, la durée et la fluidité de la page.
