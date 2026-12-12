@@ -1,0 +1,65 @@
+# Phase 4 — résultats sur média réel
+
+Date : 12 décembre 2026  
+Branche : `refonte/eds-studio-v1-2026-12-12`  
+Source : vidéo représentative fournie par l'utilisateur dans la conversation. Le fichier média n'est pas ajouté au dépôt.
+
+## Source testée
+
+- Conteneur : MP4
+- Taille : 109 829 733 octets
+- Durée : 183,4 s
+- Vidéo : H.264 High, 910 × 512, 30 i/s, YUV420p
+- Audio : AAC-LC, stéréo, 44,1 kHz
+- Le fichier est inférieur à la limite prototype navigateur de 150 Mo, mais proche d'un cas lourd pour un appareil mobile.
+
+## Rendu natif local
+
+Moteur : FFmpeg 7.1.5. Paramètres alignés sur le prototype natif : H.264, preset `ultrafast`, CRF 28, YUV420p, AAC 128 kbit/s, 1080 × 1920, 30 i/s, texte de test `EDS STUDIO`, audio source conservé.
+
+| Durée | Temps de rendu | Taille MP4 |
+|---:|---:|---:|
+| 10 s | 1 862 ms | 3 885 344 octets |
+| 15 s | 2 124 ms | 5 549 064 octets |
+| 30 s | 4 751 ms | 10 891 318 octets |
+| 60 s | 8 511 ms | 22 094 002 octets |
+
+Les quatre sorties ont été contrôlées avec ffprobe :
+- durée exacte attendue ;
+- H.264, 1080 × 1920, 30 i/s ;
+- piste audio AAC présente ;
+- durée audio et vidéo de 60 s identique sur le rendu de 60 s.
+
+Ces temps sont des mesures locales dans l'environnement de test, pas des garanties de performance sur un serveur Cloudflare ou sur tous les appareils.
+
+## Contrôle visuel
+
+Le texte de test est incrusté et lisible. Le recadrage 9:16 sans déformation fonctionne techniquement.
+
+**Défaut constaté :** le recadrage est centré automatiquement. Sur cette source paysage, le sujet se trouve décalé vers la gauche ; le cadrage central coupe une partie du visage. Le moteur ne doit donc pas imposer ce cadrage par défaut sans possibilité de correction.
+
+Correction requise avant validation de la Phase 4 :
+- exposer un réglage de position horizontale du cadrage (au minimum gauche / centre / droite, idéalement un point focal) ;
+- réutiliser exactement ce réglage dans la prévisualisation et dans le rendu final ;
+- tester sur plusieurs plans où le sujet change de position.
+
+## FFmpeg.wasm
+
+Le build Vite et le bundle du prototype navigateur ont été produits avec succès dans GitHub Actions. Le job de benchmark Chromium est toutefois resté bloqué sur l'étape d'exécution FFmpeg.wasm au dernier contrôle ; aucun résultat de rendu exploitable n'est disponible. Le test FFmpeg.wasm sur cette vidéo réelle n'a donc pas été exécuté.
+
+## Limites restantes
+
+- FFmpeg.wasm : exécution et mesure sur navigateur desktop à obtenir.
+- Safari iPhone : essai réel requis ; non couvert par Chromium headless.
+- Mémoire maximale : non mesurée sur le média réel.
+- Remplacement et mixage audio : tests CI synthétiques verts, mais pas encore validés sur ce média réel.
+- Annulation, erreurs et nettoyage après interruption : à tester.
+- Le test local natif ne mesure ni RSS du processus ni coût cloud.
+
+## Décision intermédiaire
+
+Le prototype FFmpeg natif a réussi les rendus réels de 10, 15, 30 et 60 secondes. Il constitue à ce stade la référence fonctionnelle et de performance mesurée.
+
+**Aucun moteur n'est encore sélectionné pour la V1.** La comparaison FFmpeg.wasm et les essais Safari iPhone restent obligatoires. Le défaut de cadrage centré doit être corrigé avant validation finale.
+
+Aucun média utilisateur n'est stocké dans le dépôt. Aucun déploiement Production ni service Cloudflare payant supplémentaire n'a été activé.
