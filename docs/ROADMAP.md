@@ -125,29 +125,38 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 ## Phase 2 — Moteur de découpage
 
 ### Lancement
-- Définir le format temporel unique en millisecondes entières et les règles de validation.
-- Créer un moteur pur indépendant de l'interface et du moteur de rendu.
-- Intégrer la génération de plages à l'interface de session.
+- Format temporel unique : millisecondes entières.
+- Moteur pur indépendant du rendu vidéo.
+- Interface intégrée à la session d'import : manuel, intervalles, mixte.
 
 ### Vérification
-- Tester le mode manuel : début/fin de chaque extrait.
-- Tester le mode intervalles : point de départ, durée, pas/intervalle, nombre et limite de fin.
-- Tester les plages invalides, dépassements de source, durées inférieures à 10 s et supérieures à 60 s.
-- Tester la combinaison des modes et la réutilisation volontaire d'un passage.
+- 11 tests unitaires couvrent les calculs manuels, intervalles, limites, chevauchements, tri mixte et timecodes.
+- CI GitHub run #173 : format, lint, 34 tests et build réussis.
+- Le build ne lance aucun moteur de rendu vidéo.
 
 ### Corrige si besoin
-- Corriger les arrondis, limites, chevauchements et calculs de durée.
-- Afficher un aperçu de la liste des passages calculés avant rendu.
-- Ajouter une timeline tactile simple ou des champs temporels précis selon les essais.
+- Les plages sont bornées par la durée de la source.
+- Les durées inférieures à 10 s et supérieures à 60 s sont refusées.
+- Les séquences d'intervalles s'arrêtent à la limite source ; les passages incomplets ne sont pas ajoutés.
+- Les chevauchements volontaires sont conservés.
+- L'aperçu liste les timecodes et permet de retirer chaque passage.
 
 ### Validation
-- Les trois modes (manuel, intervalles, mixte) calculent les plages attendues.
-- Tous les segments respectent les limites de la source.
-- La durée est contrôlée et comprise entre 10 et 60 secondes.
-- Tests unitaires des calculs et tests sur médias réels réussis.
+- [x] Moteur manuel implémenté.
+- [x] Moteur par intervalles implémenté.
+- [x] Combinaison mixte implémentée.
+- [x] Tests unitaires calculs et limites.
+- [x] CI format/lint/tests/build.
+- [ ] Preview du commit final.
+- [ ] Essais utilisateur des trois modes sur un média réel.
+- [ ] Vérification visuelle et tactile sur iPhone.
+
+**État :** moteur et CI validés ; validation utilisateur/Preview en attente.
 
 ### Déploiement
-- Déployer le moteur de découpage en Preview sans activer encore un moteur de rendu coûteux.
+- Déployer uniquement en Preview après CI verte.
+- Aucun moteur de rendu coûteux activé.
+- Aucun déploiement Production.
 
 ## Phase 3 — Templates de phrases et habillage
 
