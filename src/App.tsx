@@ -131,10 +131,7 @@ export default function App() {
     setAudio(null);
   }
 
-  function updateVideoMetadata(
-    id: string,
-    element: HTMLVideoElement,
-  ) {
+  function updateVideoMetadata(id: string, element: HTMLVideoElement) {
     setVideos((current) =>
       current.map((item) =>
         item.id === id
@@ -210,7 +207,9 @@ export default function App() {
                 event.currentTarget.value = "";
               }}
             />
-            <span className="picker-icon" aria-hidden="true">＋</span>
+            <span className="picker-icon" aria-hidden="true">
+              ＋
+            </span>
             <span className="picker-title">Importer une vidéo</span>
             <span className="picker-detail">MP4 · MOV · M4V · Maximum 2 Go par fichier</span>
           </label>
@@ -273,17 +272,23 @@ export default function App() {
               }}
             />
             <span className="picker-icon" aria-hidden="true">＋</span>
-            <span className="picker-title">{audio ? "Remplacer la piste audio" : "Importer un audio"}</span>
+            <span className="picker-title">
+              {audio ? "Remplacer la piste audio" : "Importer un audio"}
+            </span>
             <span className="picker-detail">MP3 · WAV · M4A · AAC · Maximum 2 Go</span>
           </label>
 
           {audio ? (
             <article className="audio-card">
-              <div className="audio-file-icon" aria-hidden="true">♫</div>
+              <div className="audio-file-icon" aria-hidden="true">
+                ♫
+              </div>
               <div className="media-details">
                 <span className="media-index">PISTE AUDIO</span>
                 <strong>{audio.file.name}</strong>
-                <span>{formatBytes(audio.file.size)} · {formatDuration(audio.duration)}</span>
+                <span>
+                  {formatBytes(audio.file.size)} · {formatDuration(audio.duration)}
+                </span>
               </div>
               <button
                 className="remove-button"
@@ -309,7 +314,9 @@ export default function App() {
 
       {errors.length > 0 && (
         <div className="notice notice-error" role="alert">
-          {errors.map((error) => <p key={error}>{error}</p>)}
+          {errors.map((error) => (
+            <p key={error}>{error}</p>
+          ))}
         </div>
       )}
       {notice && (
@@ -323,9 +330,8 @@ export default function App() {
         <div>
           <strong>Fichiers conservés localement</strong>
           <p>
-            Les fichiers ne sont pas envoyés vers Cloudflare. Ils restent disponibles tant que
-            cette page est ouverte. Après fermeture ou rechargement, il faudra les sélectionner
-            à nouveau.
+            Les fichiers ne sont pas envoyés vers Cloudflare. Ils restent disponibles tant que cette
+            page est ouverte. Après fermeture ou rechargement, il faudra les sélectionner à nouveau.
           </p>
         </div>
       </section>
