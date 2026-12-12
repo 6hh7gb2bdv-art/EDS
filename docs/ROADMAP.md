@@ -112,11 +112,14 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 - Import sur navigateur desktop avec vrais médias : en attente d'essai.
 - Gros fichiers et comportement mémoire : à mesurer sur les appareils cibles.
 
-**État :** implémentation et CI validées ; validation fonctionnelle sur appareils réels encore ouverte. Ne pas commencer la Phase 2 avant ces essais si l'on maintient le cycle strict de validation utilisateur.
+**État :** implémentation, CI et affichage Preview validés ; validation fonctionnelle sur appareils réels encore ouverte. Ne pas commencer la Phase 2 avant ces essais si l'on maintient le cycle strict de validation utilisateur.
 
 ### Déploiement
-- Le déploiement Preview du nouveau code doit être confirmé sur le dernier commit après CI.
-- Vérifier le chargement de l'interface et l'absence d'appels d'upload R2/D1 au simple import.
+- [x] Build Preview Cloudflare confirmé pour le commit `9116ecfbde040f86f0b73c09d28f96ea8e915e16` (build `b41a5ac9-5e54-49d0-ad8d-9482b8294671`).
+- [x] Interface Preview chargée : titre EDS Studio, panneaux Vidéos/Piste audio et note sur la session locale visibles.
+- [ ] Import réel depuis navigateur desktop.
+- [ ] Import réel depuis Photos/Fichiers sur iPhone Safari.
+- [ ] Vérification d'un fichier volumineux et du comportement mémoire.
 - Aucun déploiement Production.
 
 ## Phase 2 — Moteur de découpage
