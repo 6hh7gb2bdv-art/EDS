@@ -27,7 +27,7 @@ jobs:
         run: npm ci --legacy-peer-deps --no-audit --no-fund
 
       - name: Format Phase 3 files
-        run: npx prettier --write src/App.tsx src/styles.css
+        run: npx prettier --write src/App.tsx src/styles.css src/phrase-library.ts
 
       - name: Verify formatting
         run: npm run format:check
