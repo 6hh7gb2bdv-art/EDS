@@ -31,9 +31,34 @@ jobs:
       - name: Install pinned prototype dependencies
         working-directory: prototypes/browser
         run: npm install --no-audit --no-fund
+      - name: Install FFmpeg test generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install Chromium for browser runtime benchmark
+        working-directory: prototypes/browser
+        run: npx playwright install --with-deps chromium
       - name: Type-check and build Vite prototype
         working-directory: prototypes/browser
         run: npm run build
+      - name: Generate synthetic browser benchmark source
+        run: |
+          mkdir -p benchmark-results
+          ffmpeg -hide_banner -loglevel error -y \
+            -f lavfi -i testsrc2=size=1280x720:rate=30 \
+            -f lavfi -i sine=frequency=440:sample_rate=48000 \
+            -t 61 -c:v libx264 -preset ultrafast -pix_fmt yuv420p \
+            -c:a aac -shortest benchmark-results/source.mp4
+      - name: Execute FFmpeg.wasm in headless Chromium
+        working-directory: prototypes/browser
+        run: npm run benchmark -- ../../benchmark-results/source.mp4
+      - name: Upload browser benchmark
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-browser-benchmark
+          path: prototypes/browser/benchmark-results/
+          if-no-files-found: ignore
 
   native-container-render:
     name: Native FFmpeg container smoke and benchmark
