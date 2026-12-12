@@ -198,12 +198,40 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 
 **Statut Phase 2 : validée le 2026-12-12.**
 
-## 14. Lancement Phase 3 — templates de phrases et habillage
+## 14. Phase 3 — bibliothèque de phrases et habillage (validée)
 
-**Périmètre de départ issu de la roadmap :** bibliothèque locale de phrases, catégories, styles/presets, variables explicitement supportées, application à un clip ou à un lot, modification individuelle et prévisualisation.
+- Bibliothèque personnelle stockée localement dans le navigateur.
+- Catégories et presets typographiques (Éditorial, Impact, Minimal).
+- Création, modification, duplication, archivage et restauration des phrases.
+- Application groupée à tous les extraits planifiés, puis ajustement indépendant par extrait.
+- Prévisualisation du texte avec les paramètres du preset.
+- Tests unitaires de persistance et des opérations de bibliothèque ; CI et build validés.
+- L'utilisateur a confirmé la validation fonctionnelle de la Phase 3 le 2026-12-12.
 
-**Contrôles à réaliser :** création, modification, duplication, archivage, suppression, application individuelle et multiple ; lisibilité, retours à la ligne, textes longs et zones sûres verticales.
+**Statut Phase 3 : validée le 2026-12-12.**
 
-**Garde-fou :** ne pas commencer le rendu vidéo FFmpeg ici ; ne pas ajouter de stockage distant ni de dépendance payante. Les templates et préférences restent locaux.
+## 15. Phase 4 — prototypes FFmpeg et mesures intermédiaires
 
-**État :** lancement cadré ; audit du code existant et conception détaillée à effectuer avant implémentation.
+**Périmètre :** comparer FFmpeg.wasm côté navigateur et FFmpeg natif côté serveur isolé. Le choix final demeure ouvert jusqu'aux essais sur médias représentatifs et sur les appareils cibles.
+
+### Prototypes créés
+- `prototypes/browser` : application Vite autonome, moteur FFmpeg.wasm épinglé, import vidéo et audio, découpe 10–60 s, recadrage 9:16, texte incrusté, aperçu, téléchargement et chronométrage.
+- `prototypes/native` : API Node 22 + FFmpeg natif, upload en flux, découpe 10–60 s, sortie H.264/AAC, recadrage 9:16, texte, conservation/remplacement/mixage audio, mesures et suppression du dossier temporaire.
+- `prototypes/native/cloudflare` : Worker/Container isolé, non relié au Worker de l'application principale et non déployé.
+- `docs/PHASE_4_PROTOTYPES.md` : procédure locale, versions, résultats et limites.
+- `.github/workflows/phase4-prototypes.yml` : build navigateur et smoke/benchmark Docker natif sur médias synthétiques.
+
+### Mesures intermédiaires
+- FFmpeg natif local : 10 s = 1 251 ms ; 15 s = 1 708 ms ; 30 s = 3 457 ms ; 60 s = 7 041 ms.
+- Source synthétique paysage H.264/AAC de 61 s ; sortie H.264/AAC 1080 × 1920.
+- Remplacement et mixage audio testés sur source synthétique ; génération MP4 vérifiée par ffprobe.
+- CI prototype : build FFmpeg.wasm réussi ; build image Docker, démarrage du conteneur local GitHub Actions, quatre rendus et contrôles audio/résolution/durée réussis.
+- Ces mesures ne sont pas un benchmark Cloudflare ni un test sur média iPhone réel.
+
+### Limites avant décision
+- Aucun fichier vidéo personnel réel n'a été benchmarké dans cette session.
+- Aucun test FFmpeg.wasm en exécution sur Safari iPhone ou desktop n'est encore consigné.
+- Aucun rendu sur Cloudflare Containers ; aucune ressource payante activée.
+- Compatibilité MOV/HEVC, mémoire maximale, stabilité longue durée, coût cloud et contraintes de licence restent à confirmer.
+
+**Statut Phase 4 : prototypes minimaux présents ; comparaison fonctionnelle automatisée partielle ; choix du moteur non validé.**
