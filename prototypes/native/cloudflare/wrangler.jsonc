@@ -12,13 +12,13 @@
       "image_build_context": "..",
       "instance_type": "basic",
       "max_instances": 1,
-      "observability": { "enabled": true }
-    }
+      "observability": { "enabled": true },
+    },
   ],
   "durable_objects": {
-    "bindings": [{ "name": "FFMPEG_CONTAINER", "class_name": "FFmpegContainer" }]
+    "bindings": [{ "name": "FFMPEG_CONTAINER", "class_name": "FFmpegContainer" }],
   },
   "exports": {
-    "FFmpegContainer": { "type": "durable-object", "storage": "sqlite" }
-  }
+    "FFmpegContainer": { "type": "durable-object", "storage": "sqlite" },
+  },
 }

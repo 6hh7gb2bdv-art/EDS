@@ -60,12 +60,12 @@ Déploiement non exécuté : il requiert Docker local, le compte Cloudflare Work
 
 Machine de test : environnement Linux du banc, FFmpeg 7.1.5, Node 22.16.0. Source de test générée (pas un média utilisateur) : vidéo paysage H.264 1280 × 720, 30 i/s, audio AAC, 61 secondes, 57 459 225 octets. Encodage de sortie : H.264/AAC, 1080 × 1920.
 
-| Durée du clip | Temps FFmpeg | Taille de sortie |
-|---:|---:|---:|
-| 10 s | 1 251 ms | 4 710 335 octets |
-| 15 s | 1 708 ms | 7 028 556 octets |
-| 30 s | 3 457 ms | 14 051 859 octets |
-| 60 s | 7 041 ms | 28 109 323 octets |
+| Durée du clip | Temps FFmpeg |  Taille de sortie |
+| ------------: | -----------: | ----------------: |
+|          10 s |     1 251 ms |  4 710 335 octets |
+|          15 s |     1 708 ms |  7 028 556 octets |
+|          30 s |     3 457 ms | 14 051 859 octets |
+|          60 s |     7 041 ms | 28 109 323 octets |
 
 Tests complémentaires sur une source de 12 secondes : conservation audio, remplacement par une piste audio séparée et mixage audio — tous ont généré un MP4 lisible de 10 secondes.
 
