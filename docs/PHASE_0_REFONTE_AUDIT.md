@@ -67,18 +67,16 @@ La route média n'est donc pas validée de bout en bout. Cela ne bloque pas la r
 
 ## 4. Validation de Phase 0
 
-| Critère | Résultat |
-|---|---|
-| Périmètre fonctionnel cohérent | Validé |
-| Inventaire du code existant | Validé |
-| Architecture légère, décisions encore ouvertes documentées | Validé |
-| Documents canoniques réécrits | Validé |
-| CI GitHub | Validé |
-| Build et déploiement Preview | Validé |
-| Preview API de base | Validé |
-| Politique Cloudflare Access Preview | Inspectée, default-deny |
-| Test HTTP indépendant sans jeton | Non conclusif, à refaire à l'audit final |
-| D1/R2/upload de l'ancien prototype | Partiel ; à réévaluer en Phase 1 |
+- Périmètre fonctionnel cohérent : validé.
+- Inventaire du code existant : validé.
+- Architecture légère et décisions encore ouvertes : documentées.
+- Documents canoniques : réécrits.
+- CI GitHub : validée.
+- Build et déploiement Preview : validés.
+- API Preview de base : validée.
+- Politique Cloudflare Access Preview : inspectée, mode default-deny.
+- Test HTTP indépendant sans jeton : non conclusif, à refaire à l'audit final.
+- D1/R2 et upload de l'ancien prototype : partiels, à réévaluer en Phase 1.
 
 **Décision : Phase 0 validée pour le recadrage produit, le socle documentaire et le déploiement Preview.** Les deux limites opérationnelles (test HTTP anonyme non conclusif et upload R2/D1 incomplet) restent explicitement ouvertes et sont reportées aux phases correspondantes ; elles ne sont pas déclarées résolues.
 
