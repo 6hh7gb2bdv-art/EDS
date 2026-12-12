@@ -56,7 +56,13 @@ export const TEXT_PRESETS: TextPreset[] = [
   },
 ];
 
-export const DEFAULT_CATEGORIES = ["Accroche", "Présentation", "Découverte", "Promotion", "Autre"];
+export const DEFAULT_CATEGORIES = [
+  "Accroche",
+  "Présentation",
+  "Découverte",
+  "Promotion",
+  "Autre",
+];
 export const PHRASE_LIBRARY_KEY = "eds-studio-phrase-library-v1";
 
 export function createPhraseTemplate(
@@ -81,12 +87,16 @@ export function duplicatePhraseTemplate(
 
 export function updatePhraseTemplate(
   template: PhraseTemplate,
-  patch: Partial<Pick<PhraseTemplate, "title" | "text" | "category" | "presetId">>,
+  patch: Partial<
+    Pick<PhraseTemplate, "title" | "text" | "category" | "presetId">
+  >,
 ): PhraseTemplate {
   return { ...template, ...patch, updatedAt: Date.now() };
 }
 
-export function readPhraseLibrary(storage: Pick<Storage, "getItem"> = localStorage): PhraseTemplate[] {
+export function readPhraseLibrary(
+  storage: Pick<Storage, "getItem"> = localStorage,
+): PhraseTemplate[] {
   try {
     const raw = storage.getItem(PHRASE_LIBRARY_KEY);
     if (!raw) return [];
