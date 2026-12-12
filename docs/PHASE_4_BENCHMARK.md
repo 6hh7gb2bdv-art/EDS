@@ -56,10 +56,14 @@ Le moteur retenu doit :
 5. présenter un coût mesuré et acceptable pour l'usage personnel ;
 6. permettre ensuite une génération en lot sans dépasser les limites mémoire et de stockage.
 
-## État initial
+## État intermédiaire — 12 décembre 2026
 
-- CI et build du commit de base `84e71d97adf65ba58879862fc64db86bb9755b37` : verts.
-- Preview Cloudflare de ce commit : build réussi.
-- Prototype FFmpeg : non implémenté.
-- Mesures sur médias représentatifs : non effectuées.
-- Architecture : non choisie.
+Les deux prototypes sont implémentés. Les tests de build navigateur et le benchmark Docker local de FFmpeg natif sont exécutés dans GitHub Actions. Un benchmark natif local indépendant a aussi mesuré une source synthétique 61 secondes :
+- 10 s : 1 251 ms
+- 15 s : 1 708 ms
+- 30 s : 3 457 ms
+- 60 s : 7 041 ms
+
+Les détails, les versions, les sorties et les limites sont consignés dans `docs/PHASE_4_PROTOTYPES.md`.
+
+**Ces données sont uniquement indicatives :** la source mesurée est synthétique, les chiffres ne représentent pas Cloudflare Containers, et ils ne valident pas encore Safari iPhone, MOV/HEVC, les performances mémoire de FFmpeg.wasm ou le coût cloud. Le choix architectural reste non arrêté.
