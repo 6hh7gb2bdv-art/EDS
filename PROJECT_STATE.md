@@ -1,240 +1,140 @@
-# EDS Clip Factory — PROJECT_STATE
+# EDS Studio — PROJECT_STATE
 
-**Version:** 1.0 — cadrage initial verrouillé  
-**Statut :** spécifications validées pour démarrer l'implémentation, aucune fonctionnalité n'est réputée développée ou testée.  
+**Version :** 2.0 — refonte du périmètre V1  
+**Statut :** Phase 0 en cours — cadrage et audit de simplification  
 **Propriétaire :** Enfant du Sud  
-**Cible :** application web privée, responsive et utilisable depuis Safari sur iPhone.
+**Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
+**Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
+**Branche de base :** `phase-1/r2-private-upload-2026-12-11`
 
-## 1. Vision du produit
+## 1. Vision validée
 
-EDS Clip Factory est une plateforme web privée qui transforme les clips musicaux et les combinaisons vidéo + audio du label Enfant du Sud en lots de vidéos courtes prêtes à publier sur les comptes éditoriaux du label.
+EDS Studio est un outil personnel de montage automatisé, comparable à un « CapCut automatisé » spécialisé dans la production de clips courts.
 
-Le produit vise des formats simples de découverte musicale : accroche textuelle lisible, extrait vidéo en plein écran, audio choisi, identification éventuelle de l'artiste et du morceau. Il ne vise pas le montage vidéo professionnel, la génération vidéo par IA, ni la création de faux témoignages de fans.
+L'utilisateur importe une vidéo et éventuellement un audio séparé, définit les extraits manuellement, par intervalles, ou en combinant les deux modes, applique ses templates de phrases et ses paramètres visuels, génère des variantes, vérifie les résultats puis exporte les vidéos.
 
-L'utilisateur importe les médias depuis un navigateur, choisit les instructions textuelles à appliquer, génère un lot, valide le lot en une fois, peut modifier un élément individuellement, puis récupère les exports et les informations de publication.
+Le montage est déterministe : règles de découpage, presets et FFmpeg. **Aucune IA de détection des passages n'est requise.**
 
-## 2. Décisions verrouillées
+L'utilisateur gère lui-même la publication. EDS Studio ne se connecte pas aux réseaux sociaux.
+
+## 2. Décisions produit verrouillées
 
 | Sujet | Décision |
 |---|---|
-| Nom | EDS Clip Factory |
-| Projet | Dépôt et application indépendants des autres projets |
-| Accès | Application web privée, navigateur iPhone et ordinateur |
-| Hébergement | Cloudflare, architecture cloud-first |
-| Frontend | React + TypeScript + Vite, responsive, PWA installable en option |
-| API | Cloudflare Workers (TypeScript) |
-| Base de données | Cloudflare D1 (métadonnées uniquement) |
-| Stockage médias | Cloudflare R2, bucket privé |
-| Rendu vidéo | Cloudflare Containers exécutant FFmpeg |
-| Orchestration | Cloudflare Workflows, avec tâches idempotentes et reprise sur erreur |
-| Campagne | Jusqu'à 50 vidéos candidates par campagne |
-| Validation | Validation batch du lot, avec retrait/refus individuel possible avant validation finale |
-| Montage | Simple : extrait, cadrage, accroche, identification facultative, audio |
-| Modes d'entrée | A. Clip seul ; B. vidéo + fichier audio séparé |
-| Bibliothèque de textes | Accroches saisies par l'utilisateur, sauvegardées et réutilisables |
-| Textes aléatoires | Tirage parmi les accroches actives et autorisées par l'utilisateur pour le lot |
-| Édition | Texte modifiable par vidéo, puis nouveau rendu de cette seule vidéo |
-| Comptes | 5 au lancement : 1 compte principal de label + 4 comptes éditoriaux affiliés |
-| Cadence cible | 2 publications par jour et par compte ; le logiciel prépare, l'humain publie |
-| Distribution V1 | Export et publication manuelle via les outils natifs TikTok ; aucune automatisation navigateur |
-| Réutilisation inter-comptes | Autorisée dans le planning éditorial ; intervalle minimum demandé de 7 jours pour le même contenu/sa famille de variantes |
-| Coût | Minimiser ; ne pas promettre 0 € : le rendu cloud exige Workers Paid et peut dépasser les quotas inclus |
+| Utilisateur | Un seul propriétaire |
+| Accès | Application privée |
+| Usage | Sessions ponctuelles, typiquement hebdomadaires |
+| Entrées | Une ou plusieurs vidéos ; audio séparé facultatif |
+| Découpage | Manuel, par intervalles et mode mixte |
+| Durée | 10 à 60 secondes par clip |
+| Quantité | Jusqu'à 50 clips par session, sous réserve de benchmark |
+| Réutilisation | Un même passage peut être décliné en plusieurs variantes |
+| Templates | Bibliothèque personnelle de phrases et styles |
+| Montage | Recadrage vertical, texte, filtres simples, audio |
+| Audio | Conservation, remplacement ou mixage réglable |
+| Variantes | Combinaisons de passages, phrases, filtres et réglages |
+| Export | MP4 individuel et ZIP groupé |
+| Publication | Manuelle, hors application |
+| IA | Aucune détection ou sélection IA des passages |
+| Infrastructure | Minimale ; chaque service doit être justifié par un test |
+| Production | Déploiement final seulement après audit et validation explicite |
 
-## 3. Expérience centrale attendue
+Les variations de timing servent à produire des montages éditoriaux différents et contrôlés. Elles ne constituent pas un mécanisme de dissimulation de duplication ou de contournement des règles des plateformes. Les comptes affiliés au label ne doivent pas présenter de faux témoignages personnels comme des avis indépendants.
 
-### Mode A — Clip seul
+## 3. Inventaire technique vérifié à partir du dépôt
 
-1. Importer un clip complet (exemple : 3 minutes).
-2. Créer un projet lié à un artiste, un morceau et une campagne.
-3. Choisir une durée cible, une quantité (par défaut 5, modifiable) et des passages.
-4. Sélectionner une accroche enregistrée, saisir une accroche ou demander un tirage dans une sélection de textes mémorisés.
-5. Générer les vidéos verticales.
-6. Prévisualiser et valider/refuser le lot.
-7. Ouvrir une vidéo pour modifier son texte et relancer uniquement son rendu.
+Base d'audit : commit `46c92fdb58b3b7e50236841ade60a54ef82a3ad0` de la branche `phase-1/r2-private-upload-2026-12-11`.
 
-La V1 ne prétend pas identifier automatiquement les meilleurs moments musicaux. Elle propose des segments selon des règles simples (positions saisies, plages définies, propositions réparties sur la durée), avec possibilité de correction manuelle.
+### Présent dans le dépôt
+- Frontend React, TypeScript et Vite.
+- Worker Cloudflare avec authentification Cloudflare Access/JWT.
+- Interface existante d'import média.
+- Upload multipart direct navigateur → R2 avec URLs temporaires signées.
+- Persistance des métadonnées et états d'upload dans D1.
+- Mécanisme de reprise d'upload en resélectionnant le même fichier.
+- Tests unitaires d'authentification et test Worker de santé stockage.
+- CI avec format, lint, tests et build.
 
-### Mode B — Vidéo + audio séparés
+### Pas encore implémenté dans l'état de code audité
+- Timeline de découpage.
+- Mode de sélection manuelle des passages dans l'interface.
+- Découpage par intervalles.
+- Combinaison des modes.
+- Moteur FFmpeg.
+- Génération MP4.
+- Templates de phrases intégrés au rendu.
+- Filtres et paramètres de cadrage.
+- Remplacement et mixage audio dans un rendu.
+- Gestion des variantes et génération en lot.
+- Prévisualisation des rendus.
+- Export ZIP.
 
-1. Importer une vidéo et un fichier audio.
-2. Choisir les plages de l'audio et les segments vidéo (ou demander des propositions simples).
-3. Définir si l'audio original de la vidéo est coupé ou conservé à un niveau réglable.
-4. Choisir la bibliothèque d'accroches à utiliser.
-5. Générer plusieurs clips synchronisant les images et le fichier audio.
-6. Prévisualiser, valider le lot et modifier chaque texte individuellement.
+### Éléments Cloudflare non confirmés dans l'audit précédent
+- Application distante de la migration D1 Preview.
+- Présence effective des secrets de signature R2 dans Preview.
+- Règle CORS du bucket Preview.
+- Fonctionnement réel de l'upload et de sa reprise depuis Safari iPhone.
+- État précis de la politique Access et des protections des URLs Preview.
+- Plan, dépenses, alertes et limites du compte.
 
-Le moteur doit garder la synchronisation, respecter les plages sélectionnées et éviter de tronquer l'audio ou la vidéo de façon imprévisible.
+Les déclarations de bindings dans le dépôt ne prouvent pas la configuration réelle du compte. Aucun statut de vérification manuelle ne doit être déduit de la CI.
 
-## 4. Modèle éditorial et comptes
+## 4. Architecture cible provisoire
 
-Comptes initiaux proposés :
+Choix ouverts jusqu'aux essais de Phase 1 et de Phase 4 :
+- React/TypeScript/Vite existants pour l'interface.
+- Worker pour les routes privées nécessaires.
+- FFmpeg pour le montage.
+- Comparaison du traitement local/FFmpeg.wasm avec un rendu serveur isolé.
+- R2 temporaire uniquement si la solution retenue en a besoin.
+- Stockage local des templates et préférences au départ.
+- D1/Workflows/Containers seulement si un prototype démontre leur nécessité.
 
-1. **Enfant du Sud** — compte officiel du label, nouveautés et artistes.
-2. **EDS Découvertes** — présentation d'artistes et nouveaux talents.
-3. **EDS 84/13** — scène locale et régionale.
-4. **EDS Sélections** — extraits, passages et sélections musicales.
-5. **EDS Radar** — nouveautés, sorties et extraits d'exclusivités autorisées.
+Aucune base de données métier, orchestration de campagne, gestion de comptes éditoriaux ou infrastructure multi-utilisateurs n'est prévue en V1.
 
-Les comptes secondaires doivent afficher clairement leur affiliation au label. Les textes à la première personne ne doivent pas inventer une découverte, une expérience ou une réaction personnelle. Le ton peut rester spontané, mais les affirmations doivent être vraies et validées.
+## 5. Roadmap et progression
 
-## 5. Règle de réutilisation et d'espacement
+| Phase | Objet | État |
+|---|---|---|
+| 0 | Audit et simplification du périmètre et du socle | En cours |
+| 1 | Import vidéo/audio et gestion de session | À lancer après Phase 0 |
+| 2 | Découpage manuel, par intervalles et mixte | À venir |
+| 3 | Templates de phrases et habillage | À venir |
+| 4 | Moteur de montage FFmpeg et audio/vidéo | À venir |
+| 5 | Variantes et génération en lot | À venir |
+| 6 | Prévisualisation et corrections individuelles | À venir |
+| 7 | Export ZIP, stabilisation et tests finaux | À venir |
+| Audit final | Sécurité, coût, rétention, recette et mise en ligne | À venir |
 
-Le système doit permettre de réutiliser un même contenu éditorial sur plusieurs comptes contrôlés par le label. Chaque rendu appartient à une **famille créative** qui relie ses variantes à un même extrait/source.
+Chaque phase suit : **Lancement → Vérification → Corrections si besoin → Validation → Déploiement Preview**.
 
-- Règle par défaut : au moins 7 jours entre deux publications de la même famille créative sur des comptes différents.
-- Le planning doit afficher les conflits et proposer la prochaine date disponible.
-- L'administrateur peut modifier la règle pour une campagne, avec avertissement explicite.
-- Un décalage de quelques secondes n'est pas considéré comme une transformation éditoriale suffisante à lui seul. Le système ne doit pas générer des micro-décalages dans le but de contourner la détection de contenus répétitifs.
-- L'intervalle de sept jours est une règle de planification choisie par le label ; ce n'est pas une garantie d'amélioration de portée ni une validation par TikTok.
+Aucune phase ne peut être marquée validée sur la seule base d'un build. Les essais réels nécessaires (notamment Safari iPhone, traitement de médias et export) doivent être consignés.
 
-## 6. Architecture cible
+## 6. Garde-fous d'exploitation
 
-```text
-Navigateur iPhone / ordinateur
-        |
-        v
-Cloudflare Workers (frontend + API privée)
-        |                |                 |
-        v                v                 v
-       D1               R2              Workflows
-  métadonnées       médias privés        orchestration
-                                          |
-                                          v
-                                   Cloudflare Container
-                                      FFmpeg
-                                          |
-                                          v
-                                   R2 : vidéos rendues
-```
+- Ne jamais écraser les originaux.
+- Pas d'accès public aux sources ou aux rendus par défaut.
+- Ne pas commiter de secrets.
+- Ne pas ajouter de service payant avant d'avoir mesuré et documenté son utilité et son coût.
+- Prévoir suppression des sources et rendus temporaires.
+- Afficher les échecs et permettre un nouveau rendu ciblé.
+- Ne pas lancer un lot de 50 avant d'avoir mesuré un lot de référence.
+- Toute phase validée doit être déployée en Preview.
+- Aucun déploiement Production sans audit final et accord explicite.
 
-### Répartition des responsabilités
+## 7. Dernière preuve CI de la branche de base
 
-- **Workers Static Assets + React/Vite :** interface web, routes API, authentification/autorisation et génération d'URL temporaires.
-- **D1 :** artistes, morceaux, comptes, textes, campagnes, jobs, vidéos, affectations de publication et métriques. Ne jamais y stocker des fichiers vidéo/audio.
-- **R2 :** fichiers originaux, fichiers audio, aperçus éventuels et rendus. Le bucket doit rester privé.
-- **Presigned URLs :** upload direct navigateur → R2 pour ne pas faire transiter les gros fichiers dans le corps d'une requête Worker. Prévoir CORS limité au domaine de l'application, expiration courte, type MIME contrôlé et clé d'objet générée côté serveur.
-- **Workflows :** orchestration durable des campagnes et lots, progression, reprises et traitement par sous-lots.
-- **Containers :** image Linux contenant une version épinglée de FFmpeg ; récupère les sources depuis R2, effectue les rendus et dépose les résultats dans R2.
+La CI du commit `46c92fdb58b3b7e50236841ade60a54ef82a3ad0` a été rapportée réussie : format, lint, 17 tests unitaires et build TypeScript/Vite. Cette preuve concerne la branche de base avant les modifications documentaires de refonte ; la nouvelle branche doit repasser ses propres contrôles.
 
-Ne pas utiliser les Workers comme moteur FFmpeg : les Workers ont des limites CPU/mémoire et les requêtes de rendu ne doivent pas bloquer l'interface. Les Containers sont disponibles sur Workers Paid. La taille initiale de conteneur doit être testée ; point de départ recommandé pour le prototype : `standard-1` (0,5 vCPU, 4 GiB RAM, 8 GB disque), à réduire/augmenter après benchmark.
+Le build Workers Preview de la branche de base a été rapporté réussi, mais ne prouve ni le fonctionnement HTTP réel, ni les bindings distants, ni un essai Safari.
 
-## 7. Contraintes budgétaires et capacité
+## 8. Journal de la Phase 0 — refonte
 
-Le projet doit être développé avec une limite de dépenses configurée avant les tests de rendu.
+- Branche créée : `refonte/eds-studio-v1-2026-12-12`.
+- Base : `phase-1/r2-private-upload-2026-12-11`, commit `46c92fdb58b3b7e50236841ade60a54ef82a3ad0`.
+- Audit du dépôt et des documents de référence commencé.
+- Le périmètre historique « campagnes / comptes / calendrier / analytics / publication » est retiré du besoin V1.
+- Les composants d'upload existants sont conservés provisoirement jusqu'à la décision d'architecture de la Phase 1.
+- Aucun code applicatif, binding, secret, bucket, base, configuration Cloudflare ou Production n'a été modifié dans ce cadrage documentaire.
 
-Références de prix consultées le 6 décembre 2026 :
-
-- Cloudflare Workers Paid : plan à partir de 5 USD/mois ; nécessaire pour Cloudflare Containers.
-- Containers : 375 vCPU-minutes, 25 GiB-heures mémoire et 200 GB-heures disque inclus par mois dans le plan Workers Paid ; dépassements facturés à l'usage.
-- Workflows : disponibles sur Free et Paid, mais les étapes et le stockage persistant sont facturés depuis le 10 août 2026 ; le plan Paid inclut 500 000 étapes/mois et 1 GB-mois de stockage Workflow, puis des frais peuvent s'appliquer.
-- R2 Standard : 10 GB-mois de stockage, 1 million d'opérations Class A et 10 millions Class B inclus par mois ; au-delà, stockage Standard annoncé à 0,015 USD/GB-mois. Pas de frais d'egress R2.
-- D1 Free : limite indiquée à 500 MB par base ; le volume de métadonnées du projet devrait rester faible, mais le quota doit être surveillé.
-
-Le stockage gratuit peut être dépassé rapidement si les originaux et rendus sont conservés sans politique de rétention. Les coûts doivent être mesurés avec un vrai lot de référence. Le plan Workers Paid ne rend pas les rendus illimités ni gratuits : le temps CPU, la mémoire réservée, le disque et les étapes Workflows sont à surveiller. Aucun tarif ne doit être hardcodé dans l'application : afficher les consommations estimées/mesurées à partir de paramètres configurables. Configurer un spending limit avant d'activer les rendus.
-
-## 8. Périmètre V1
-
-Inclus :
-
-- Authentification privée d'un administrateur (prévoir extension multi-utilisateur, mais ne pas la construire sans besoin confirmé).
-- Interface responsive et utilisable sur Safari iOS.
-- Import et reprise d'upload autant que possible.
-- Bibliothèque d'artistes, morceaux, clips, audios et médias.
-- Bibliothèque d'accroches mémorisées, catégories et activation/désactivation.
-- Mode Clip seul.
-- Mode Vidéo + audio.
-- Segments manuels et propositions simples de segments.
-- Templates simples d'habillage texte.
-- Génération jusqu'à 50 éléments candidats par campagne.
-- File de rendu, progression et reprise sur erreur.
-- Validation batch, retrait individuel et correction texte par vidéo.
-- Règles d'affectation aux 5 comptes et espacement de 7 jours par famille créative.
-- Export MP4, légende, hashtags et manifeste de publication.
-- Historique des exports/publications saisi manuellement.
-- Sauvegarde des métadonnées et journal d'événements.
-
-## 9. Hors périmètre V1
-
-- Publication automatique sur TikTok ou automatisation de navigateur/mobile.
-- Connexion et stockage des mots de passe TikTok.
-- Réseau de faux comptes de fans ou simulation de réactions indépendantes.
-- Génération vidéo IA, avatars, voix synthétiques ou montage complexe.
-- Détection IA du meilleur passage musical ; la V1 reste assistée et déterministe.
-- Analytics automatiques avancés non disponibles via les sources officielles autorisées.
-- Application native iOS/Android.
-- Collaboration multi-utilisateur avancée.
-- Monétisation ou gestion de distribution musicale.
-
-## 10. Principes non négociables
-
-1. Les originaux ne sont jamais écrasés ni modifiés.
-2. Aucun fichier ne devient public par défaut.
-3. Toutes les clés et secrets restent côté serveur ou dans les secrets Cloudflare ; jamais dans le frontend ou Git.
-4. Toute génération doit être idempotente et traçable.
-5. Les erreurs de rendu doivent être visibles et relançables.
-6. La suppression d'un original doit avertir des projets/rendus dépendants.
-7. Les vidéos doivent être contrôlées avant export final.
-8. Les droits d'utilisation et dates de sortie des morceaux inédits doivent être enregistrés.
-9. Le système ne doit pas inventer de témoignage, de lieu, de statut de sortie ou d'affirmation sur l'artiste.
-10. La V1 doit rester simple : texte + extrait + audio, pas de fonctionnalités décoratives.
-
-## 11. État de développement
-
-| Domaine | État |
-|---|---|
-| Cadrage produit | Défini dans ce document |
-| Spécifications fonctionnelles | À implémenter selon `SPECIFICATIONS.md` |
-| Architecture cloud | Cible définie, à valider par prototype et coûts réels |
-| Dépôt GitHub | À créer |
-| Authentification | À développer |
-| Stockage R2 | À configurer |
-| Base D1 | À créer et migrer |
-| Pipeline FFmpeg | À prototyper et benchmarker |
-| Interface web | À développer |
-| Tests et CI | À mettre en place |
-| Publication TikTok | Manuelle en V1 |
-
-**Important pour Codex :** ce document décrit l'état visé et les décisions. Il ne constitue pas une preuve que les éléments listés sont déjà implémentés. Mettre à jour ce fichier à la fin de chaque phase, sans marquer comme terminé un élément non testé.
-
-## 12. Références techniques officielles
-
-- Cloudflare Workers limits : https://developers.cloudflare.com/workers/platform/limits/
-- Cloudflare Containers overview : https://developers.cloudflare.com/containers/
-- Cloudflare Containers pricing : https://developers.cloudflare.com/containers/platform/pricing/
-- Cloudflare Containers limits : https://developers.cloudflare.com/containers/platform/limits/
-- Cloudflare R2 pricing : https://developers.cloudflare.com/r2/pricing/
-- R2 presigned URLs : https://developers.cloudflare.com/r2/api/s3/presigned-urls/
-- R2 browser CORS : https://developers.cloudflare.com/r2/buckets/cors/
-- Cloudflare Workflows pricing : https://developers.cloudflare.com/workflows/reference/pricing/
-- Cloudflare Workflows limits : https://developers.cloudflare.com/workflows/reference/limits/
-- Cloudflare D1 limits : https://developers.cloudflare.com/d1/platform/limits/
-- Workers Static Assets : https://developers.cloudflare.com/workers/static-assets/
-- Workers Workflows / background work guidance : https://developers.cloudflare.com/workers/best-practices/
-
-
-## 13. État opérationnel — 2026-12-11
-
-Cette section complète les décisions initiales sans déclarer terminée une phase dont les preuves manuelles et Cloudflare ne sont pas encore disponibles.
-
-### Phase 1 — prototype privé D1/R2
-
-- Branche de travail : `phase-1/r2-private-upload-2026-12-11`.
-- Base Preview déclarée : `eds-clip-factory-db-preview`, ID `7f15b46e-e9c1-4ad7-8c8d-9f30eee92953`.
-- Bucket Preview déclaré : `eds-clip-factory-media-preview`.
-- Les bindings D1 (`DB`) et R2 (`MEDIA`) sont déclarés dans `wrangler.jsonc` sous `previews`. La configuration de migration D1 dédiée pointe vers la même base.
-- Le Worker implémente la réservation d'upload, la génération d'URL S3 présignées de 15 minutes, le multipart en parties de 8 MiB, la confirmation ETag, la complétion idempotente et l'annulation.
-- L'interface permet la sélection d'un média, l'envoi direct navigateur → R2, la progression et la reprise au retour dans Safari en resélectionnant le même fichier.
-- D1 conserve les métadonnées, les sessions et les ETags ; le binaire ne transite pas par l'API Worker.
-- Une route privée `GET /api/media/health` vérifie la présence des tables de migration et la connectivité des bindings D1/R2 ainsi que la configuration du signataire.
-- La CI GitHub sur le commit `060876f3cc0aaa052f4cbfd0c77ff1ea85408a71` (run #147) a réussi : format, lint, 17 tests unitaires et build TypeScript/Vite. La route `GET /api/media/health` est également couverte par un test Worker simulant les bindings ; cela ne remplace pas un test réel dans Cloudflare.
-
-### Éléments non validés
-
-- La migration `0001_media_storage.sql` n'a pas été appliquée sur la base distante : les secrets GitHub Actions `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` étaient absents lors de l'exécution du workflow.
-- Les variables/secrets Worker Preview `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` et `R2_SECRET_ACCESS_KEY` ne sont pas confirmés.
-- La règle CORS R2 n'est pas configurée/contrôlée dans le compte.
-- Le déploiement Preview de la dernière version n'est pas attesté par une preuve Cloudflare exploitable dans ce contrôle.
-- Aucun test réel de transfert ou de reprise n'a été exécuté depuis Safari iPhone ; aucun fichier réel n'a été importé.
-- Le bucket doit rester privé. Aucune configuration Production n'a été modifiée.
-
-La Phase 0 reste ouverte selon le rapport d'audit. La Phase 1 est en cours et ne peut pas être déclarée terminée avant migration distante, vérification Worker → D1/R2, configuration CORS/secrets, déploiement Preview et essais Safari/desktop consignés.
+**Statut Phase 0 :** non validée tant que les documents révisés, les contrôles de la branche, le déploiement Preview éventuel et les critères de sortie de Phase 0 ne sont pas vérifiés.
