@@ -112,11 +112,17 @@ renderButton.addEventListener("click", async () => {
   if (video.size > MAX_FILE_BYTES || (audio && audio.size > MAX_FILE_BYTES))
     return setStatus("Fichier trop volumineux pour le prototype navigateur (150 Mo maximum).");
   if (!["preserve", "replace", "mix"].includes(audioMode)) return setStatus("Mode audio invalide.");
-  if (audioMode !== "preserve" && !audio) return setStatus("Sélectionne une piste audio séparée pour ce mode.");
+  if (audioMode !== "preserve" && !audio)
+    return setStatus("Sélectionne une piste audio séparée pour ce mode.");
   if (
-    !Number.isFinite(sourceVolume) || sourceVolume < 0 || sourceVolume > 2 ||
-    !Number.isFinite(externalVolume) || externalVolume < 0 || externalVolume > 2
-  ) return setStatus("Les volumes doivent être compris entre 0 et 200 %.");
+    !Number.isFinite(sourceVolume) ||
+    sourceVolume < 0 ||
+    sourceVolume > 2 ||
+    !Number.isFinite(externalVolume) ||
+    externalVolume < 0 ||
+    externalVolume > 2
+  )
+    return setStatus("Les volumes doivent être compris entre 0 et 200 %.");
   if (
     !Number.isFinite(start) ||
     start < 0 ||
