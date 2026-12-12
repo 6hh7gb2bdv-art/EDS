@@ -205,7 +205,9 @@ renderButton.addEventListener("click", async () => {
     const output = await engine.readFile("result.mp4");
     if (typeof output === "string")
       throw new Error("Le moteur a renvoyé un résultat texte inattendu.");
-    const blob = new Blob([output], { type: "video/mp4" });
+    const outputBytes = new Uint8Array(output.byteLength);
+    outputBytes.set(output);
+    const blob = new Blob([outputBytes.buffer], { type: "video/mp4" });
     if (outputUrl) URL.revokeObjectURL(outputUrl);
     outputUrl = URL.createObjectURL(blob);
     preview.src = outputUrl;
