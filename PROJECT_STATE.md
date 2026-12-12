@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phase 0 validée — cadrage et audit de simplification ; Phase 1 à lancer  
+**Statut :** Phase 0 validée ; Phase 1 — prototype d'import local implémenté, CI validée, Preview à vérifier et essais appareils réels en attente  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -96,8 +96,8 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 
 | Phase | Objet | État |
 |---|---|---|
-| 0 | Audit et simplification du périmètre et du socle | En cours |
-| 1 | Import vidéo/audio et gestion de session | À lancer après Phase 0 |
+| 0 | Audit et simplification du périmètre et du socle | Validée |
+| 1 | Import vidéo/audio et gestion de session | Implémenté ; validation manuelle iPhone/desktop en attente |
 | 2 | Découpage manuel, par intervalles et mixte | À venir |
 | 3 | Templates de phrases et habillage | À venir |
 | 4 | Moteur de montage FFmpeg et audio/vidéo | À venir |
@@ -131,13 +131,13 @@ Le build Workers Preview de la branche de base a été rapporté réussi, mais n
 ## 8. Journal de la Phase 0 — refonte
 
 - Branche créée : `refonte/eds-studio-v1-2026-12-12`.
-- Base : `phase-1/r2-private-upload-2026-12-11`, commit `46c92fdb58b3b7e50236841ade60a54ef82a3ad0`.
-- Audit du dépôt et des documents de référence commencé.
+- Base : `phase-1/r2-private-upload-2026-12-11`, commit `46c92fdb58b3b7e50236841ade60a54ef82a3`.
+- Audit du dépôt et des documents de référence réalisé.
 - Le périmètre historique « campagnes / comptes / calendrier / analytics / publication » est retiré du besoin V1.
-- Les composants d'upload existants sont conservés provisoirement jusqu'à la décision d'architecture de la Phase 1.
-- Aucun code applicatif, binding, secret, bucket, base, configuration Cloudflare ou Production n'a été modifié dans ce cadrage documentaire.
+- Les composants d'upload cloud ont été réévalués pendant la Phase 1 ; le prototype actuel privilégie l'import local.
+- Aucun déploiement Production n'a été réalisé.
 
-**Statut Phase 0 :** non validée tant que les documents révisés, les contrôles de la branche, le déploiement Preview éventuel et les critères de sortie de Phase 0 ne sont pas vérifiés.
+**Statut Phase 0 : validée.** Voir le rapport `docs/PHASE_0_REFONTE_AUDIT.md`.
 
 
 ## 9. Rapport de clôture Phase 0 — 2026-12-12
@@ -147,3 +147,16 @@ Rapport détaillé : [docs/PHASE_0_REFONTE_AUDIT.md](docs/PHASE_0_REFONTE_AUDIT.
 La refonte documentaire a passé la CI GitHub run #149 et le déploiement Preview Cloudflare (build `4376a4a4-7139-4e3e-af2e-e58646a466f9`, version `24153089`). La Preview charge et `/api/health` retourne 200. La politique Cloudflare Access couvre les Preview URLs du Worker `eds`, requiert un membre du compte et fonctionne en default-deny. Le test HTTP automatisé de `/api/private` sans jeton annoncé reste non conclusif, car le navigateur ne révèle pas les en-têtes transmis et le résultat contredit le contrôle JWT présent dans le code et ses tests. L'ancien upload média est partiel : D1/migration/signataire indisponibles, R2 joignable ; sa pertinence sera tranchée en Phase 1.
 
 Aucun code applicatif, réglage Cloudflare ou ressource Production n'a été modifié. Phase 0 est validée pour le recadrage et le socle Preview, avec les limites opérationnelles documentées ci-dessus.
+
+## 10. Journal de la Phase 1 — import local
+
+- L'ancienne interface d'upload multipart R2/D1 a été remplacée dans le frontend par un modèle de session locale.
+- Import de plusieurs vidéos : MP4, MOV, M4V ; import audio distinct facultatif : MP3, WAV, M4A, AAC.
+- Prévisualisation vidéo/audio, taille, durée, dimensions vidéo, retrait/remplacement des sources.
+- Validation du type/extension et de la taille (2 Gio maximum par fichier), avec tests unitaires dédiés.
+- Les fichiers restent dans la mémoire de la session navigateur via des Object URLs ; ils ne sont pas envoyés vers Cloudflare et ne sont pas conservés après fermeture/rechargement.
+- CI GitHub run #159 réussie : format, lint, tests unitaires et build.
+- Les essais réels iPhone Safari et navigateur desktop, dont import depuis Photos/Fichiers et comportement de fichiers volumineux, ne sont pas encore consignés.
+- La décision de ne pas configurer D1/R2/signataire pour le parcours V1 est provisoire et fondée sur le besoin d'une session locale ; une reprise persistante/stockage distant sera considérée seulement si les essais révèlent un besoin.
+
+**Statut Phase 1 :** prototype frontend et tests automatiques réussis ; validation manuelle et déploiement Preview du commit final restent à effectuer.
