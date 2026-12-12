@@ -14,6 +14,7 @@
 ## 2. Vérification
 
 ### Code existant
+
 - React, TypeScript et Vite sont présents.
 - Worker Cloudflare et validation JWT Cloudflare Access présents.
 - Interface d'import média et upload multipart navigateur → R2 présents.
@@ -21,10 +22,13 @@
 - Tests couvrent l'authentification JWT et le refus d'une requête Worker sans jeton/configuration.
 
 ### Fonctionnalités absentes
+
 Aucun moteur FFmpeg, découpage manuel/par intervalles, bibliothèque de templates intégrée au rendu, génération de variantes, prévisualisation des rendus ou export ZIP n'était présent dans le code audité.
 
 ### CI GitHub
+
 Run #149 : **succès**.
+
 - Installation des dépendances : réussie.
 - Format : réussi.
 - Lint : réussi.
@@ -34,6 +38,7 @@ Run #149 : **succès**.
 Lien : https://github.com/6hh7gb2bdv-art/EDS/actions/runs/48908088172
 
 ### Preview Cloudflare
+
 Build ID : `4376a4a4-7139-4e3e-af2e-e58646a466f9`  
 Version : `24153089`  
 URL Preview : https://refonte-eds-studio-v1-2026-12-12-eds.6hh7gb2bdv.workers.dev/  
@@ -43,12 +48,15 @@ Résultat : build et déploiement Preview réussis.
 La page de l'application s'est chargée dans une session disposant de l'accès. `GET /api/health` a retourné HTTP 200 avec `status: ok`.
 
 ### Cloudflare Access
+
 Le tableau de bord Zero Trust confirme une application Access de type Self-hosted couvrant les Preview URLs du Worker `eds`. La politique Allow exige l'appartenance au compte Cloudflare ; aucune règle d'accès anonyme n'est configurée et le comportement est default-deny.
 
 Le contrôle par navigateur automatisé de `GET /api/private` a produit HTTP 200 et `{"status":"authenticated"}` dans deux essais présentés comme vierges. Ce résultat est contradictoire avec le code du Worker (vérification de `Cf-Access-Jwt-Assertion` avant toute route `/api/*`), les tests unitaires (401 sans jeton) et la politique Access observée. Le navigateur automatisé ne fournit pas la preuve des en-têtes effectivement transmis. **Ce résultat n'est donc pas retenu comme preuve d'accès anonyme, mais l'essai HTTP sans jeton à partir d'un client indépendant reste à refaire lors de l'audit final.** Aucun correctif applicatif n'est justifié sur la seule base de ce résultat ambigu.
 
 ### État du sous-système média historique
+
 Sur Preview, le contrôle média a signalé :
+
 - D1 : `unavailable`.
 - Migration : `missing_or_unreadable`.
 - R2 : `reachable`.
