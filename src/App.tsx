@@ -98,6 +98,10 @@ export default function App() {
     [],
   );
 
+  useEffect(() => {
+    writePhraseLibrary(phraseTemplates);
+  }, [phraseTemplates]);
+
   const selectedVideo = videos.find((video) => video.id === selectedVideoId) ?? null;
   const plannedClips = combineClipRanges(
     clipMode === "interval" ? [] : manualClips,
