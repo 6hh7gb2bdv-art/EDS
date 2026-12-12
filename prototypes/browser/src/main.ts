@@ -14,6 +14,8 @@ const externalVolumeInput = document.querySelector<HTMLInputElement>("#external-
 const startInput = document.querySelector<HTMLInputElement>("#start")!;
 const durationInput = document.querySelector<HTMLInputElement>("#duration")!;
 const captionInput = document.querySelector<HTMLInputElement>("#caption")!;
+const cropXInput = document.querySelector<HTMLInputElement>("#crop-x")!;
+const cropXValue = document.querySelector<HTMLOutputElement>("#crop-x-value")!;
 const loadButton = document.querySelector<HTMLButtonElement>("#load")!;
 const renderButton = document.querySelector<HTMLButtonElement>("#render")!;
 const cancelButton = document.querySelector<HTMLButtonElement>("#cancel")!;
@@ -27,6 +29,14 @@ const metrics = document.querySelector<HTMLElement>("#metrics")!;
 let ffmpeg: FFmpeg | null = null;
 let loaded = false;
 let outputUrl: string | null = null;
+
+function updateCropLabel() {
+  const value = Number(cropXInput.value);
+  cropXValue.textContent = value === 50 ? "Centre · 50 %" : value < 50 ? `Gauche · ${value} %` : `Droite · ${value} %`;
+}
+
+cropXInput.addEventListener("input", updateCropLabel);
+updateCropLabel();
 
 function setStatus(message: string) {
   status.textContent = message;
@@ -120,6 +130,8 @@ renderButton.addEventListener("click", async () => {
   const externalVolume = Number(externalVolumeInput.value) / 100;
   const start = Number(startInput.value);
   const duration = Number(durationInput.value);
+  const cropXPercent = Number(cropXInput.value);
+  const cropX = cropXPercent / 100;
   if (!video) return setStatus("Sélectionne une vidéo source.");
   if (video.size > MAX_FILE_BYTES || (audio && audio.size > MAX_FILE_BYTES))
     return setStatus("Fichier trop volumineux pour le prototype navigateur (150 Mo maximum).");
@@ -143,6 +155,8 @@ renderButton.addEventListener("click", async () => {
     duration > 60
   )
     return setStatus("Début ou durée invalide.");
+  if (!Number.isFinite(cropXPercent) || cropXPercent < 0 || cropXPercent > 100)
+    return setStatus("La position du cadrage doit être comprise entre 0 et 100 %.");
   if (!loaded) return setStatus("Charge d’abord le moteur.");
 
   renderButton.disabled = true;
@@ -243,6 +257,7 @@ renderButton.addEventListener("click", async () => {
         renderElapsedMs: elapsedMs,
         renderSpeedRatio: Number(((duration * 1000) / encodeElapsedMs).toFixed(2)),
         outputResolution: "1080x1920",
+        cropXPercent,
         caption: safeText(captionInput.value),
       },
       null,
