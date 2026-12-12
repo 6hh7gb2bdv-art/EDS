@@ -70,7 +70,9 @@ try {
   }
   const loadStatus = await page.locator("#status").textContent();
   if (!loadStatus?.includes("Moteur prêt")) {
-    throw new Error(`FFmpeg.wasm initialization failed: ${loadStatus}. Browser errors: ${browserErrors.join(" | ")}`);
+    throw new Error(
+      `FFmpeg.wasm initialization failed: ${loadStatus}. Browser errors: ${browserErrors.join(" | ")}`,
+    );
   }
 
   const results = [];
