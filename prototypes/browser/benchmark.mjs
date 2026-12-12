@@ -64,6 +64,7 @@ try {
     await page.locator("#render").click();
     await page.waitForFunction(
       () => document.querySelector("#status")?.textContent?.includes("Rendu terminé"),
+      null,
       { timeout: 900_000 },
     );
     const metrics = JSON.parse(await page.locator("#metrics").innerText());
