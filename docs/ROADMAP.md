@@ -83,31 +83,41 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 ## Phase 1 — Import vidéo/audio et session de production
 
 ### Lancement
-- Examiner l'upload existant et tester son utilité pour le parcours V1.
-- Définir le modèle d'une session locale : sources, paramètres, clips à produire et état.
+- Examiner l'upload R2/D1 existant : R2 joignable mais D1/migration/signataire non configurés en Preview.
+- Comparer ce mécanisme à une session locale, cohérente avec l'usage personnel ponctuel.
+- Définir les sources vidéo/audio et leur cycle de vie dans le navigateur.
 
 ### Vérification
-- Tester l'import vidéo seule et vidéo + audio.
-- Vérifier les formats réellement pris en charge, les tailles et les comportements iPhone Safari/desktop.
-- Comparer traitement local et transfert vers un stockage temporaire privé.
-- Mesurer la reprise d'un transfert et la durée de conservation nécessaire.
+- Le dépôt contenait un upload cloud multipart, mais il dépend de bindings/migration/secrets qui n'étaient pas validés.
+- Pour le parcours V1, les fichiers n'ont pas besoin d'être stockés de façon permanente entre les sessions.
+- L'import local évite une configuration cloud, des frais de transfert/stockage et la persistance métier prématurée.
+- La compatibilité iPhone Safari, la sélection depuis Photos/Fichiers et la mémoire des gros médias nécessitent un essai réel sur appareil.
 
 ### Corrige si besoin
-- Simplifier l'upload ou le conserver si son bénéfice est démontré.
-- Ne garder R2 que pour un besoin mesuré de stockage temporaire.
-- Éviter D1 si la persistance locale suffit.
-- Ajouter aperçu, validation du type, gestion d'erreur et suppression des sources temporaires.
+- Remplacer l'écran d'upload cloud par une session locale.
+- Ajouter import multiple vidéo : MP4, MOV, M4V.
+- Ajouter une piste audio séparée facultative : MP3, WAV, M4A, AAC.
+- Afficher prévisualisation, nom, taille, durée et dimensions vidéo.
+- Permettre le retrait d'une vidéo, et le remplacement/retrait de la piste audio.
+- Valider format déclaré/extension et taille maximale de 2 Gio par fichier.
+- Libérer les Object URLs lors du retrait et à la fermeture du composant.
+- Indiquer explicitement que les fichiers restent dans l'onglet et doivent être sélectionnés à nouveau après fermeture ou rechargement.
+- Ne pas configurer D1/R2 ou ajouter un service payant sans preuve qu'une session locale ne suffit pas.
 
 ### Validation
-- Import vidéo réussi sur iPhone et desktop.
-- Import audio distinct réussi.
-- Session reconstituable sans perte des paramètres.
-- Aucun accès public aux médias.
-- Coût et durée de rétention documentés si le cloud est utilisé.
+- Tests automatiques de validation média : présents.
+- CI run #159 : format, lint, tests et build réussis.
+- Interface locale implémentée dans `src/App.tsx`.
+- Import depuis Photos/Fichiers sur iPhone Safari : en attente d'essai physique.
+- Import sur navigateur desktop avec vrais médias : en attente d'essai.
+- Gros fichiers et comportement mémoire : à mesurer sur les appareils cibles.
+
+**État :** implémentation et CI validées ; validation fonctionnelle sur appareils réels encore ouverte. Ne pas commencer la Phase 2 avant ces essais si l'on maintient le cycle strict de validation utilisateur.
 
 ### Déploiement
-- Publier la version validée en Preview.
-- Vérifier le parcours complet d'import sur Preview et les appareils requis.
+- Le déploiement Preview du nouveau code doit être confirmé sur le dernier commit après CI.
+- Vérifier le chargement de l'interface et l'absence d'appels d'upload R2/D1 au simple import.
+- Aucun déploiement Production.
 
 ## Phase 2 — Moteur de découpage
 
