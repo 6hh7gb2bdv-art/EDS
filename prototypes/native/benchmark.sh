@@ -6,6 +6,7 @@ VIDEO="${1:?Usage: ./benchmark.sh /path/to/source.mp4 [external-audio.m4a]}"
 AUDIO="${2:-}"
 JOB="phase4bench-$(date +%s)-$RANDOM"
 OUT_DIR="${OUT_DIR:-./benchmark-results}"
+CROP_X="${CROP_X:-0.5}"
 mkdir -p "$OUT_DIR"
 
 case "${VIDEO,,}" in *.mov) VIDEO_TYPE="video/quicktime" ;; *.m4v) VIDEO_TYPE="video/x-m4v" ;; *) VIDEO_TYPE="video/mp4" ;; esac
@@ -22,7 +23,7 @@ for duration in 10 15 30 60; do
   mode="preserve"
   [[ -n "$AUDIO" ]] && mode="replace"
   status=$(curl --silent --show-error --output "$output" --dump-header "$headers" --write-out '%{http_code}' \
-    -X POST "$BASE_URL/jobs/$JOB/render?startMs=0&durationMs=$((duration * 1000))&audioMode=$mode&text=EDS%20BENCHMARK")
+    -X POST "$BASE_URL/jobs/$JOB/render?startMs=0&durationMs=$((duration * 1000))&audioMode=$mode&text=EDS%20BENCHMARK&cropX=$CROP_X")
   if [[ "$status" != "200" ]]; then cat "$output" 2>/dev/null || true; echo "Render failed ($status)" >&2; exit 1; fi
   value() { awk -v key="$1" 'BEGIN{IGNORECASE=1} $1==key":" {gsub("\\r", "", $2); print $2}' "$headers"; }
   render_ms=$(value x-render-time-ms)
