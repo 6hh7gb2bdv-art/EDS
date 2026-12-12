@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { validateMediaFile } from "./media-files";
 
-type MediaKind = "video" | "audio";
 type LocalMedia = {
   id: string;
   file: File;
