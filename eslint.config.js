@@ -23,7 +23,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["prototypes/native/server.mjs"],
+    files: ["prototypes/native/server.mjs", "prototypes/browser/benchmark.mjs"],
     languageOptions: {
       globals: { ...globals.node, ...globals.es2022 },
     },
