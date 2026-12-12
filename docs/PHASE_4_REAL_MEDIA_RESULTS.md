@@ -38,10 +38,12 @@ Le texte de test est incrusté et lisible. Le recadrage 9:16 sans déformation f
 
 **Défaut constaté :** le recadrage est centré automatiquement. Sur cette source paysage, le sujet se trouve décalé vers la gauche ; le cadrage central coupe une partie du visage. Le moteur ne doit donc pas imposer ce cadrage par défaut sans possibilité de correction.
 
-Correction requise avant validation de la Phase 4 :
-- exposer un réglage de position horizontale du cadrage (au minimum gauche / centre / droite, idéalement un point focal) ;
-- réutiliser exactement ce réglage dans la prévisualisation et dans le rendu final ;
-- tester sur plusieurs plans où le sujet change de position.
+Correction engagée dans les prototypes :
+- ajout d'un curseur horizontal 0–100 % dans le prototype navigateur, avec centre à 50 % par défaut ;
+- ajout du paramètre `cropX` (0–1) dans l'API native, avec validation de plage ;
+- test FFmpeg local à 25 % : le visage est entièrement visible dans l'image de contrôle, contrairement au cadrage centré.
+
+À vérifier encore : le build CI des modifications, le comportement du curseur FFmpeg.wasm et la cohérence prévisualisation/rendu dans les navigateurs cibles. Le réglage devra ensuite être repris dans le parcours principal après sélection du moteur.
 
 ## FFmpeg.wasm
 
