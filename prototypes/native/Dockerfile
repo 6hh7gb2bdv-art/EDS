@@ -1,9 +1,16 @@
 FROM node:22-bookworm-slim
 
-ENV NODE_ENV=production PORT=8787
+ARG FFMPEG_PACKAGE_VERSION=7:5.1.9-0+deb12u1
+ENV NODE_ENV=production PORT=8787 FFMPEG_PACKAGE_VERSION=${FFMPEG_PACKAGE_VERSION}
+
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core ca-certificates \
+  && apt-get install -y --no-install-recommends \
+    ffmpeg=${FFMPEG_PACKAGE_VERSION} \
+    fonts-dejavu-core \
+    ca-certificates \
+  && ffmpeg -version | grep -F "ffmpeg version 5.1.9" \
   && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY server.mjs ./server.mjs
 USER node
