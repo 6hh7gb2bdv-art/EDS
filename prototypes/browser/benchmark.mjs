@@ -52,11 +52,15 @@ try {
     else if (message.text().includes("[FFmpeg.wasm]")) console.log(message.text());
   });
   page.on("requestfailed", (request) => {
-    browserErrors.push(`requestfailed: ${request.url()} — ${request.failure()?.errorText ?? "unknown"}`);
+    browserErrors.push(
+      `requestfailed: ${request.url()} — ${request.failure()?.errorText ?? "unknown"}`,
+    );
   });
   page.on("worker", (worker) => {
     console.log(`worker started: ${worker.url()}`);
-    worker.on("console", (message) => console.log(`worker console: ${message.type()} ${message.text()}`));
+    worker.on("console", (message) =>
+      console.log(`worker console: ${message.type()} ${message.text()}`),
+    );
     worker.on("close", () => console.log(`worker closed: ${worker.url()}`));
   });
 
