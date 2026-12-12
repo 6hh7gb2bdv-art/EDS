@@ -185,7 +185,7 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 
 ## Phase 4 — Moteur de montage et choix FFmpeg
 
-**État :** lancée le 2026-12-12. Les deux prototypes minimaux sont créés. Le build FFmpeg.wasm et le smoke test Docker natif sont verts ; les mesures disponibles portent sur une source synthétique. Le choix du moteur reste ouvert jusqu'aux essais iPhone/desktop et aux médias représentatifs. Aucun service payant supplémentaire n'est activé.
+**État :** en cours. Les deux prototypes minimaux sont créés. Le moteur natif a réussi les rendus 10/15/30/60 s sur un média réel fourni par l'utilisateur ; les temps et contrôles sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`. Le build FFmpeg.wasm est vert, mais le job de benchmark Chromium reste bloqué sur l'exécution effective du moteur ; aucun résultat FFmpeg.wasm exploitable n'est encore disponible. Le cadrage 9:16 centré coupe une partie du visage sur cette source : un réglage de position/focalisation est requis. Aucun service payant supplémentaire n'est activé.
 
 ### Lancement
 - Construire un prototype minimal de rendu FFmpeg.
@@ -195,10 +195,12 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 - Mesurer import, mémoire, durée, stabilité, qualité et coût sur des fichiers représentatifs. Consigner séparément les benchs synthétiques et les essais sur médias utilisateurs.
 - Tester une source verticale, paysage, MOV/HEVC iPhone si disponible, avec et sans audio séparé.
 - Tester texte incrusté, recadrage 9:16, filtres simples et encodage MP4.
+- Ajouter un réglage de cadrage horizontal / point focal et garantir que l'aperçu et le rendu final utilisent le même cadrage.
 
 ### Corrige si besoin
 - Choisir le mode d'exécution le plus simple qui respecte les critères iPhone/desktop.
 - Épingler la version FFmpeg.
+- Corriger le cadrage centré constaté sur le média réel avant de retenir le moteur.
 - Implémenter replacement/mixage audio et niveaux contrôlés.
 - Ajouter erreurs de rendu compréhensibles, annulation et nettoyage.
 - N'ajouter Container, D1 ou Workflow que si le prototype le rend nécessaire.
