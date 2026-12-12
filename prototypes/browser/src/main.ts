@@ -7,6 +7,9 @@ import "./style.css";
 const MAX_FILE_BYTES = 150 * 1024 * 1024;
 const videoInput = document.querySelector<HTMLInputElement>("#video")!;
 const audioInput = document.querySelector<HTMLInputElement>("#audio")!;
+const audioModeInput = document.querySelector<HTMLSelectElement>("#audio-mode")!;
+const sourceVolumeInput = document.querySelector<HTMLInputElement>("#source-volume")!;
+const externalVolumeInput = document.querySelector<HTMLInputElement>("#external-volume")!;
 const startInput = document.querySelector<HTMLInputElement>("#start")!;
 const durationInput = document.querySelector<HTMLInputElement>("#duration")!;
 const captionInput = document.querySelector<HTMLInputElement>("#caption")!;
@@ -100,11 +103,20 @@ loadButton.addEventListener("click", async () => {
 renderButton.addEventListener("click", async () => {
   const video = videoInput.files?.[0];
   const audio = audioInput.files?.[0];
+  const audioMode = audioModeInput.value;
+  const sourceVolume = Number(sourceVolumeInput.value) / 100;
+  const externalVolume = Number(externalVolumeInput.value) / 100;
   const start = Number(startInput.value);
   const duration = Number(durationInput.value);
   if (!video) return setStatus("Sélectionne une vidéo source.");
   if (video.size > MAX_FILE_BYTES || (audio && audio.size > MAX_FILE_BYTES))
     return setStatus("Fichier trop volumineux pour le prototype navigateur (150 Mo maximum).");
+  if (!["preserve", "replace", "mix"].includes(audioMode)) return setStatus("Mode audio invalide.");
+  if (audioMode !== "preserve" && !audio) return setStatus("Sélectionne une piste audio séparée pour ce mode.");
+  if (
+    !Number.isFinite(sourceVolume) || sourceVolume < 0 || sourceVolume > 2 ||
+    !Number.isFinite(externalVolume) || externalVolume < 0 || externalVolume > 2
+  ) return setStatus("Les volumes doivent être compris entre 0 et 200 %.");
   if (
     !Number.isFinite(start) ||
     start < 0 ||
@@ -124,7 +136,8 @@ renderButton.addEventListener("click", async () => {
   const inputName = `source${video.name.toLowerCase().endsWith(".mov") ? ".mov" : ".mp4"}`;
   try {
     await engine.writeFile(inputName, await fetchFile(video));
-    if (audio) await engine.writeFile("external-audio", await fetchFile(audio));
+    if (audio && audioMode !== "preserve")
+      await engine.writeFile("external-audio", await fetchFile(audio));
     await engine.writeFile("overlay.png", await createOverlay(safeText(captionInput.value)));
     const ingestElapsedMs = Math.round(performance.now() - started);
     setStatus("Rendu en cours… ne ferme pas cet onglet.");
@@ -144,16 +157,23 @@ renderButton.addEventListener("click", async () => {
       "-i",
       "overlay.png",
     ];
-    if (audio) args.push("-i", "external-audio");
-    args.push(
-      "-t",
-      duration.toFixed(3),
-      "-filter_complex",
-      "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[base];[base][1:v]overlay=0:0:shortest=1[outv]",
-      "-map",
-      "[outv]",
-    );
-    if (audio) args.push("-map", "2:a:0");
+    if (audio && audioMode !== "preserve") args.push("-i", "external-audio");
+    const filters = [
+      "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[base]",
+      "[base][1:v]overlay=0:0:shortest=1[outv]",
+    ];
+    if (audioMode === "replace") {
+      filters.push(`[2:a]volume=${externalVolume}[outa]`);
+    } else if (audioMode === "mix") {
+      filters.push(
+        `[0:a]volume=${sourceVolume}[original]`,
+        `[2:a]volume=${externalVolume}[external]`,
+        "[original][external]amix=inputs=2:duration=first:dropout_transition=2[outa]",
+      );
+    }
+    args.push("-t", duration.toFixed(3), "-filter_complex", filters.join(";"), "-map", "[outv]");
+    if (audioMode === "replace" || audioMode === "mix") args.push("-map", "[outa]");
+    else if (sourceVolume !== 1) args.push("-map", "0:a?", "-af", `volume=${sourceVolume}`);
     else args.push("-map", "0:a?");
     args.push(
       "-c:v",
@@ -194,6 +214,9 @@ renderButton.addEventListener("click", async () => {
         inputName: video.name,
         inputBytes: video.size,
         externalAudio: Boolean(audio),
+        audioMode,
+        sourceVolume,
+        externalVolume,
         outputBytes: blob.size,
         ingestElapsedMs,
         encodeElapsedMs,
