@@ -16,18 +16,21 @@ describe("validateMediaFile", () => {
       null,
     );
     expect(
-      validateMediaFile({ name: "voice.wav", size: 1024, type: "application/octet-stream" }, "audio"),
+      validateMediaFile(
+        { name: "voice.wav", size: 1024, type: "application/octet-stream" },
+        "audio",
+      ),
     ).toBe(null);
     expect(validateMediaFile({ name: "clip.mp4", size: 1024, type: "" }, "video")).toBe(null);
   });
 
   it("rejects a file with the wrong media type", () => {
-    expect(
-      validateMediaFile({ name: "clip.mp4", size: 1024, type: "audio/mpeg" }, "video"),
-    ).toBe("unsupported");
-    expect(
-      validateMediaFile({ name: "track.mp3", size: 1024, type: "video/mp4" }, "audio"),
-    ).toBe("unsupported");
+    expect(validateMediaFile({ name: "clip.mp4", size: 1024, type: "audio/mpeg" }, "video")).toBe(
+      "unsupported",
+    );
+    expect(validateMediaFile({ name: "track.mp3", size: 1024, type: "video/mp4" }, "audio")).toBe(
+      "unsupported",
+    );
   });
 
   it("rejects empty files", () => {
