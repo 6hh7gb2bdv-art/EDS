@@ -15,14 +15,14 @@ Source : vidéo représentative fournie par l'utilisateur dans la conversation. 
 
 ## Rendu natif local
 
-Moteur : FFmpeg 7.1.5. Paramètres alignés sur le prototype natif : H.264, preset `ultrafast`, CRF 28, YUV420p, AAC 128 kbit/s, 1080 × 1920, 30 i/s, texte de test `EDS STUDIO`, audio source conservé.
+Moteur : FFmpeg 7.1.5. Paramètres alignés sur le prototype natif : H.264, preset `ultrafast`, CRF 28, YUV420p, AAC 128 kbit/s, 1080 × 1920, 30 i/s, texte de test `EDS STUDIO`, audio source conservé, cadrage horizontal `cropX=0,35`.
 
-| Durée | Temps de rendu |        Taille MP4 |
-| ----: | -------------: | ----------------: |
-|  10 s |       1 862 ms |  3 885 344 octets |
-|  15 s |       2 124 ms |  5 549 064 octets |
-|  30 s |       4 751 ms | 10 891 318 octets |
-|  60 s |       8 511 ms | 22 094 002 octets |
+| Durée | Temps de rendu | Taille MP4 | RSS max FFmpeg |
+| ----: | -------------: | ---------: | -------------: |
+|  10 s | 2,13 s | 3 765 754 octets | 280 448 Kio |
+|  15 s | 2,35 s | 5 128 170 octets | 280 856 Kio |
+|  30 s | 5,29 s | 10 371 744 octets | 281 376 Kio |
+|  60 s | 9,15 s | 21 855 763 octets | 281 956 Kio |
 
 Les quatre sorties ont été contrôlées avec ffprobe :
 
@@ -35,7 +35,7 @@ Ces temps sont des mesures locales dans l'environnement de test, pas des garanti
 
 ## Contrôle visuel
 
-Le texte de test est incrusté et lisible. Le recadrage 9:16 sans déformation fonctionne techniquement.
+Le texte de test est incrusté et lisible. Le recadrage 9:16 sans déformation fonctionne techniquement. Le point focal à 35 % conserve le visage dans le cadre sur l'image de contrôle.
 
 **Défaut constaté :** le recadrage est centré automatiquement. Sur cette source paysage, le sujet se trouve décalé vers la gauche ; le cadrage central coupe une partie du visage. Le moteur ne doit donc pas imposer ce cadrage par défaut sans possibilité de correction.
 
@@ -43,7 +43,7 @@ Correction engagée dans les prototypes :
 
 - ajout d'un curseur horizontal 0–100 % dans le prototype navigateur, avec centre à 50 % par défaut ;
 - ajout du paramètre `cropX` (0–1) dans l'API native, avec validation de plage ;
-- test FFmpeg local à 25 % : le visage est entièrement visible dans l'image de contrôle, contrairement au cadrage centré.
+- test FFmpeg local à 35 % : le visage est entièrement visible avec une marge latérale supérieure à celle du cadrage à 25 %.
 
 À vérifier encore : le build CI des modifications, le comportement du curseur FFmpeg.wasm et la cohérence prévisualisation/rendu dans les navigateurs cibles. Le réglage devra ensuite être repris dans le parcours principal après sélection du moteur.
 
@@ -80,7 +80,7 @@ Le ratio de rendu mesuré est d'environ 0,29× la durée du clip : un rendu de 6
 - Mémoire maximale : non mesurée sur le média réel.
 - Remplacement et mixage audio : tests CI synthétiques verts, mais pas encore validés sur ce média réel.
 - Annulation, erreurs et nettoyage après interruption : à tester.
-- Le test local natif ne mesure ni RSS du processus ni coût cloud.
+- Le RSS maximal du processus FFmpeg a été mesuré localement avec `/usr/bin/time` (environ 280–282 Mio sur ces quatre rendus). Cette mesure ne représente ni la mémoire totale d'un conteneur Cloudflare ni un coût cloud.
 
 ## Décision intermédiaire
 
