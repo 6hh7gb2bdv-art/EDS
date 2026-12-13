@@ -16,7 +16,7 @@ const baseUrl = process.env.BENCHMARK_URL ?? "http://127.0.0.1:4173";
 const server = spawn(
   process.platform === "win32" ? "npm.cmd" : "npm",
   ["run", "dev", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"],
-  { cwd: here, stdio: ["ignore", "pipe", "pipe"] },
+  { cwd: here, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" },
 );
 
 let serverOutput = "";
@@ -172,6 +172,37 @@ try {
     ),
   );
 } finally {
-  if (browser) await browser.close();
-  server.kill("SIGTERM");
+  if (browser) {
+    const browserProcess = browser.process();
+    const closePromise = browser.close().catch(() => undefined);
+    const browserClosed = await Promise.race([
+      closePromise.then(() => true),
+      new Promise((resolve) => setTimeout(() => resolve(false), 10_000)),
+    ]);
+    if (!browserClosed) {
+      console.warn("Chromium did not close within 10 seconds; terminating its process.");
+      browserProcess?.kill("SIGKILL");
+      await Promise.race([closePromise, new Promise((resolve) => setTimeout(resolve, 2_000))]);
+    }
+  }
+
+  if (server.pid) {
+    const signalServerGroup = (signal) => {
+      try {
+        if (process.platform !== "win32") process.kill(-server.pid, signal);
+        else server.kill(signal);
+      } catch {
+        // The process group may already have exited.
+      }
+    };
+    signalServerGroup("SIGTERM");
+    const serverClosed = await Promise.race([
+      new Promise((resolve) => {
+        if (server.exitCode !== null || server.signalCode !== null) resolve(true);
+        else server.once("exit", () => resolve(true));
+      }),
+      new Promise((resolve) => setTimeout(() => resolve(false), 5_000)),
+    ]);
+    if (!serverClosed) signalServerGroup("SIGKILL");
+  }
 }
