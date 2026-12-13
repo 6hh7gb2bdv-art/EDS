@@ -17,12 +17,12 @@ Source : vidéo représentative fournie par l'utilisateur dans la conversation. 
 
 Moteur : FFmpeg 7.1.5. Paramètres alignés sur le prototype natif : H.264, preset `ultrafast`, CRF 28, YUV420p, AAC 128 kbit/s, 1080 × 1920, 30 i/s, texte de test `EDS STUDIO`, audio source conservé.
 
-| Durée | Temps de rendu | Taille MP4 |
-|---:|---:|---:|
-| 10 s | 1 862 ms | 3 885 344 octets |
-| 15 s | 2 124 ms | 5 549 064 octets |
-| 30 s | 4 751 ms | 10 891 318 octets |
-| 60 s | 8 511 ms | 22 094 002 octets |
+| Durée | Temps de rendu |        Taille MP4 |
+| ----: | -------------: | ----------------: |
+|  10 s |       1 862 ms |  3 885 344 octets |
+|  15 s |       2 124 ms |  5 549 064 octets |
+|  30 s |       4 751 ms | 10 891 318 octets |
+|  60 s |       8 511 ms | 22 094 002 octets |
 
 Les quatre sorties ont été contrôlées avec ffprobe :
 - durée exacte attendue ;
@@ -51,12 +51,12 @@ Moteur : FFmpeg.wasm 0.12.15, core 0.12.10, single-thread. Environnement : Chrom
 
 Cette exécution utilise une source **synthétique** H.264/AAC de 61 s, 1280 × 720, 30 i/s et 57 458 366 octets. Elle valide l'exécution du moteur dans Chromium, mais ne constitue pas un test sur la vidéo utilisateur.
 
-| Durée | Encodage | Taille MP4 |
-| ----: | -------: | ---------: |
-| 10 s  | 34 964 ms | 4 692 718 octets |
-| 15 s  | 51 672 ms | 7 002 512 octets |
-| 30 s  | 103 373 ms | 14 020 709 octets |
-| 60 s  | 205 301 ms | 28 058 815 octets |
+| Durée |   Encodage |        Taille MP4 |
+| ----: | ---------: | ----------------: |
+|  10 s |  34 964 ms |  4 692 718 octets |
+|  15 s |  51 672 ms |  7 002 512 octets |
+|  30 s | 103 373 ms | 14 020 709 octets |
+|  60 s | 205 301 ms | 28 058 815 octets |
 
 Les quatre durées lues dans l'aperçu correspondent exactement aux durées demandées. Les sorties sont déclarées en H.264/AAC, 1080 × 1920, 30 i/s dans les journaux FFmpeg.
 
@@ -72,7 +72,7 @@ Le ratio de rendu mesuré est d'environ 0,29× la durée du clip : un rendu de 6
 
 ## Limites restantes
 
-- FFmpeg.wasm : exécution et mesure sur navigateur desktop à obtenir.
+- FFmpeg.wasm : exécution sur le média réel et mesures mémoire sur navigateur desktop à obtenir.
 - Safari iPhone : essai réel requis ; non couvert par Chromium headless.
 - Mémoire maximale : non mesurée sur le média réel.
 - Remplacement et mixage audio : tests CI synthétiques verts, mais pas encore validés sur ce média réel.
