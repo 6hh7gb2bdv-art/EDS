@@ -37,13 +37,15 @@ async function waitForServer() {
 }
 
 let browser;
+let browserServer;
 try {
   await mkdir(outputDirectory, { recursive: true });
   await waitForServer();
-  browser = await chromium.launch({
+  browserServer = await chromium.launchServer({
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
+  browser = await chromium.connect(browserServer.wsEndpoint());
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const browserErrors = [];
   page.on("pageerror", (error) => browserErrors.push(`pageerror: ${error.message}`));
@@ -173,15 +175,21 @@ try {
   );
 } finally {
   if (browser) {
-    const browserProcess = browser.process();
-    const closePromise = browser.close().catch(() => undefined);
-    const browserClosed = await Promise.race([
+    await Promise.race([
+      browser.close().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 10_000)),
+    ]);
+  }
+
+  if (browserServer) {
+    const closePromise = browserServer.close().catch(() => undefined);
+    const browserServerClosed = await Promise.race([
       closePromise.then(() => true),
       new Promise((resolve) => setTimeout(() => resolve(false), 10_000)),
     ]);
-    if (!browserClosed) {
-      console.warn("Chromium did not close within 10 seconds; terminating its process.");
-      browserProcess?.kill("SIGKILL");
+    if (!browserServerClosed) {
+      console.warn("Chromium server did not close within 10 seconds; terminating its process.");
+      browserServer.process()?.kill("SIGKILL");
       await Promise.race([closePromise, new Promise((resolve) => setTimeout(resolve, 2_000))]);
     }
   }
