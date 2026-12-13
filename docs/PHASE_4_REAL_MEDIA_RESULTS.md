@@ -55,21 +55,21 @@ Cette exécution utilise une source **synthétique** H.264/AAC de 61 s, 1280 × 
 
 | Durée |   Encodage |        Taille MP4 |
 | ----: | ---------: | ----------------: |
-|  10 s |  34 964 ms |  4 692 718 octets |
-|  15 s |  51 672 ms |  7 002 512 octets |
-|  30 s | 103 373 ms | 14 020 709 octets |
-|  60 s | 205 301 ms | 28 058 815 octets |
+|  10 s |  28 608 ms |  4 692 718 octets |
+|  15 s |  42 411 ms |  7 002 512 octets |
+|  30 s |  84 439 ms | 14 020 709 octets |
+|  60 s | 168 646 ms | 28 058 815 octets |
 
 Les quatre durées lues dans l'aperçu correspondent exactement aux durées demandées. Les sorties sont déclarées en H.264/AAC, 1080 × 1920, 30 i/s dans les journaux FFmpeg.
 
 Tests audio sur des extraits de 10 s :
 
-- Remplacement de l'audio : 34 195 ms, fichier de 4 697 342 octets.
-- Mixage source + piste externe : 33 832 ms, fichier de 4 732 629 octets.
+- Remplacement de l'audio : 28 252 ms, fichier de 4 697 342 octets.
+- Mixage source + piste externe : 28 001 ms, fichier de 4 732 629 octets.
 
-Le ratio de rendu mesuré est d'environ 0,29× la durée du clip : un rendu de 60 s prend environ 205 s. Les temps d'import rapportés sont d'environ 138 ms sur la source synthétique. La mémoire maximale n'est pas mesurée dans ce benchmark.
+Le ratio de rendu mesuré est d'environ 0,36× la durée du clip : un rendu de 60 s prend environ 169 s. Les temps d'import rapportés sont d'environ 118 ms sur la source synthétique. La mémoire maximale n'est pas mesurée dans ce benchmark.
 
-**Fin du job GitHub :** le JSON contenant les six mesures a été généré et téléversé comme artefact. Le job a ensuite été annulé avant sa clôture normale. Les logs de nettoyage montrent des processus descendants npm, shell, Node et esbuild encore actifs. Le script terminait le processus npm parent sans terminer explicitement son groupe de processus ; cette faiblesse est corrigée dans le benchmark avec arrêt du groupe et délai maximal de fermeture Chromium.
+**Fin du job GitHub précédent :** les quatre rendus et les deux tests audio ont été réalisés et leurs six mesures enregistrées dans l'artefact JSON. Le job a ensuite échoué pendant le nettoyage avec `TypeError: browser.process is not a function` : la méthode était appelée sur l'objet `Browser` et non sur `BrowserServer`. Le runner a été corrigé pour utiliser `chromium.launchServer()`, se connecter via `chromium.connect()`, puis fermer le `BrowserServer` avec un délai maximal et un arrêt forcé de secours. La validation de cette correction est en cours dans GitHub Actions ; elle n'est pas considérée comme validée tant que le job n'a pas terminé avec succès.
 
 **Média réel utilisateur :** FFmpeg.wasm n'a pas encore été exécuté sur le fichier de 109,8 Mo fourni dans la conversation. Le test Chromium précédent ne permet pas de valider Safari iPhone ni la consommation mémoire sur appareil.
 
@@ -79,7 +79,7 @@ Le ratio de rendu mesuré est d'environ 0,29× la durée du clip : un rendu de 6
 - Safari iPhone : essai réel requis ; non couvert par Chromium headless.
 - Mémoire maximale : non mesurée sur le média réel.
 - Remplacement et mixage audio : tests CI synthétiques verts, mais pas encore validés sur ce média réel.
-- Annulation, erreurs et nettoyage après interruption : à tester.
+- Annulation et erreurs en cours de traitement : à tester ; validation du nettoyage Playwright en cours dans le dernier run CI.
 - Le RSS maximal du processus FFmpeg a été mesuré localement avec `/usr/bin/time` (environ 280–282 Mio sur ces quatre rendus). Cette mesure ne représente ni la mémoire totale d'un conteneur Cloudflare ni un coût cloud.
 
 ## Décision intermédiaire

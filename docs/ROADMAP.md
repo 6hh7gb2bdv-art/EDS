@@ -185,7 +185,7 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 
 ## Phase 4 — Moteur de montage et choix FFmpeg
 
-**État :** en cours. Les deux prototypes minimaux sont créés. Le moteur natif a réussi les rendus 10/15/30/60 s sur un média réel fourni par l'utilisateur ; les temps et contrôles sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`. Le build FFmpeg.wasm est vert, mais le job de benchmark Chromium reste bloqué sur l'exécution effective du moteur ; aucun résultat FFmpeg.wasm exploitable n'est encore disponible. Le cadrage centré coupait une partie du visage ; un curseur horizontal 0–100 % a été ajouté aux prototypes navigateur et natif. Le filtre FFmpeg a été vérifié localement à 25 %, mais le build CI et l'usage navigateur de ce réglage restent à valider. Aucun service payant supplémentaire n'est activé.
+**État :** en cours. Les deux prototypes minimaux sont créés. Le moteur natif a réussi les rendus 10/15/30/60 s sur le média réel de 109,8 Mo ; temps de rendu, tailles MP4, RSS FFmpeg, lecture et cadrage sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`. FFmpeg.wasm a aussi réussi quatre rendus de 10/15/30/60 s et deux tests audio dans Chromium headless sur une source synthétique ; le rendu reste lent (environ 0,36× temps réel). Le premier job a échoué après les rendus, pendant le nettoyage Playwright ; une correction via `BrowserServer` est en cours de validation CI. Le média réel n'a pas encore été traité par wasm, Safari iPhone et la mémoire maximale wasm restent à tester. Le cadrage à 35 % conserve le visage dans le test natif ; la cohérence aperçu/rendu navigateur reste à vérifier. Aucun service payant supplémentaire n'est activé.
 
 ### Lancement
 - Construire un prototype minimal de rendu FFmpeg.
@@ -193,7 +193,7 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 
 ### Vérification
 - Mesurer import, mémoire, durée, stabilité, qualité et coût sur des fichiers représentatifs. Consigner séparément les benchs synthétiques et les essais sur médias utilisateurs.
-- Tester une source verticale, paysage, MOV/HEVC iPhone si disponible, avec et sans audio séparé.
+- Tester une source verticale, paysage et MOV/HEVC iPhone si disponible, avec et sans audio séparé. Le premier benchmark Chromium synthétique a réussi ; le média utilisateur et Safari iPhone restent à valider.
 - Tester texte incrusté, recadrage 9:16, filtres simples et encodage MP4.
 - Ajouter un réglage de cadrage horizontal / point focal et garantir que l'aperçu et le rendu final utilisent le même cadrage.
 

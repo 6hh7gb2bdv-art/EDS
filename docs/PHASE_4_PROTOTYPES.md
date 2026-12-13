@@ -69,12 +69,15 @@ Machine de test : environnement Linux du banc, FFmpeg 7.1.5, Node 22.16.0. Sourc
 
 Tests complémentaires sur une source de 12 secondes : conservation audio, remplacement par une piste audio séparée et mixage audio — tous ont généré un MP4 lisible de 10 secondes.
 
-## Résultats encore manquants
+## Résultats validés et manquants
 
-- Le build et le rendu effectif du navigateur FFmpeg.wasm doivent être validés en CI puis dans un navigateur iPhone et un navigateur desktop.
-- Pas de benchmark sur une vraie vidéo iPhone MOV/HEVC fournie par l'utilisateur dans cette session.
-- Aucun test de construction Docker exécuté ici (Docker indisponible dans l'environnement de travail).
-- Aucun test de rendu sur Cloudflare Containers et aucun coût cloud engagé.
+- Build et exécution FFmpeg.wasm single-thread validés dans Chromium headless sur une source synthétique H.264/AAC de 61 s : rendus de 10, 15, 30 et 60 s, aperçu lisible avec durée exacte, remplacement audio et mixage. Les temps sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`.
+- Le premier job Chromium a produit les six sorties, puis a échoué lors du nettoyage Playwright à cause d'un appel à `browser.process()` sur le mauvais objet. Le runner utilise maintenant `BrowserServer` ; le succès de cette correction reste à confirmer par la clôture du job CI.
+- FFmpeg.wasm n'a pas encore été exécuté sur la vidéo réelle de 109,8 Mo fournie par l'utilisateur. Aucune mesure de mémoire maximale du moteur wasm n'est disponible.
+- Le test Chromium headless ne valide pas Safari iPhone ni un navigateur desktop physique ; l'essai sur appareil et le contrôle de stabilité/mémoire restent à effectuer.
+- Compatibilité MOV/HEVC iPhone non testée.
+- Le prototype natif a réussi les rendus 10/15/30/60 s sur le média réel ; les temps, tailles, RSS et vérifications de sortie sont consignés dans le rapport média réel.
+- Le build Docker et les tests natifs ont réussi dans GitHub Actions. Aucun rendu n'a été exécuté sur Cloudflare Containers et aucun coût cloud n'a été engagé.
 - Le choix final d'architecture est donc volontairement différé.
 
 ## Point licence

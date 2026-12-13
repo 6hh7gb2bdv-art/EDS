@@ -234,4 +234,12 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 - Aucun rendu sur Cloudflare Containers ; aucune ressource payante activée.
 - Compatibilité MOV/HEVC, mémoire maximale, stabilité longue durée, coût cloud et contraintes de licence restent à confirmer.
 
-**Statut Phase 4 : prototypes minimaux présents ; comparaison fonctionnelle automatisée partielle ; choix du moteur non validé.**
+### Résultats mesurés et limites
+
+- FFmpeg natif sur le média réel de 109,8 Mo : rendus de 10, 15, 30 et 60 s, H.264/AAC 1080 × 1920, texte incrusté, cadrage horizontal ajusté à 35 %, RSS FFmpeg d'environ 280–282 Mio ; rapport détaillé dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`.
+- FFmpeg.wasm 0.12.15/core 0.12.10 : exécution Chromium headless sur source synthétique H.264/AAC de 61 s ; rendus 10/15/30/60 s, aperçu avec durées exactes, remplacement audio et mixage réussis. Les performances sont autour de 0,36× temps réel. Source et limites distinguées du test média réel.
+- Le premier job wasm a produit les six sorties, puis a échoué pendant le nettoyage Playwright (`browser.process is not a function`). Le runner a été corrigé avec `BrowserServer` et la validation CI du nettoyage reste en cours.
+- FFmpeg.wasm sur le fichier réel utilisateur, Safari iPhone, mesure mémoire wasm, MOV/HEVC, annulation et stabilité sur appareil restent à valider.
+- Aucun test de rendu Cloudflare Containers et aucun coût cloud engagé. Le paquet `@ffmpeg/core` déclare GPL-2.0-or-later ; revue de licence requise avant intégration/distribution.
+
+**Statut Phase 4 : prototypes et premiers rendus fonctionnels validés ; comparaison partielle ; choix du moteur non validé.**
