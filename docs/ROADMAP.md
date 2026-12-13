@@ -3,7 +3,7 @@
 **Version :** 2.0 — refonte simplifiée  
 **Objectif :** produire rapidement des lots de clips courts à partir de vidéos et, si besoin, de pistes audio séparées.  
 **Branche de travail :** `refonte/eds-studio-v1-2026-12-12`  
-**État :** Phases 0 à 3 validées ; Phase 4 — moteur de montage et choix FFmpeg — lancée.
+**État :** Phases 0 à 3 validées ; moteur natif FFmpeg sélectionné et validé par l'utilisateur ; Phase 4 — intégration et recette du moteur natif — en cours.
 
 ## Principes de développement
 
@@ -11,7 +11,7 @@
 - Une seule personne utilise le studio ; aucune architecture multi-utilisateurs.
 - Découpage déterministe : manuel, par intervalles ou mixte.
 - Aucune IA de détection ou de sélection des meilleurs moments.
-- FFmpeg est le moteur de montage ; son lieu d'exécution sera choisi à partir d'un prototype comparatif.
+- FFmpeg natif est le moteur de montage retenu. FFmpeg.wasm est écarté du parcours principal ; le prototype est conservé uniquement comme référence comparative.
 - Priorité à un parcours complet qui produit réellement des fichiers, pas à l'infrastructure.
 - Conserver le code fonctionnel ; supprimer uniquement après identification et tests.
 - Les médias restent privés et temporaires.
@@ -183,37 +183,53 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 ### Déploiement
 - Déployer en Preview et tester sur iPhone et desktop.
 
-## Phase 4 — Moteur de montage et choix FFmpeg
+## Phase 4 — Intégration du moteur natif FFmpeg
 
-**État :** en cours. Les deux prototypes minimaux sont créés. Le moteur natif a réussi les rendus 10/15/30/60 s sur le média réel de 109,8 Mo ; temps de rendu, tailles MP4, RSS FFmpeg, lecture et cadrage sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`. FFmpeg.wasm a aussi réussi quatre rendus de 10/15/30/60 s et deux tests audio dans Chromium headless sur une source synthétique ; le rendu reste lent (environ 0,36× temps réel). Le premier job a échoué après les rendus, pendant le nettoyage Playwright ; une correction via `BrowserServer` est en cours de validation CI. Le média réel n'a pas encore été traité par wasm, Safari iPhone et la mémoire maximale wasm restent à tester. Le cadrage à 35 % conserve le visage dans le test natif ; la cohérence aperçu/rendu navigateur reste à vérifier. Aucun service payant supplémentaire n'est activé.
+**Décision validée par l'utilisateur le 13 décembre 2026 :** FFmpeg natif est le moteur de référence d'EDS Studio. FFmpeg.wasm n'est pas retenu pour le parcours principal en raison de ses performances nettement inférieures dans les benchmarks disponibles. Son prototype reste isolé comme preuve comparative, sans être intégré à l'application.
+
+### Preuves disponibles
+- Le prototype natif a généré des clips de 10, 15, 30 et 60 secondes à partir d'un média utilisateur MP4 H.264/AAC de 109,8 Mo.
+- Les sorties ont été contrôlées : MP4 H.264/AAC, 1080 × 1920, 30 i/s, durée attendue, piste audio présente.
+- Le cadrage horizontal ajustable a permis de conserver le sujet sur le média de test.
+- Le prototype natif a aussi passé les tests Docker/CI sur une source synthétique, avec remplacement et mixage audio.
+- FFmpeg.wasm a été mesuré dans Chromium headless sur source synthétique uniquement ; il est environ 14 fois plus lent dans la comparaison CI commune. Ce résultat n'est pas un test Safari iPhone.
 
 ### Lancement
-- Construire un prototype minimal de rendu FFmpeg.
-- Comparer FFmpeg.wasm/local et un traitement serveur isolé, sans présumer du résultat.
+- Prendre le prototype natif comme base d'intégration.
+- Définir le contrat entre l'interface et le moteur : sources, segments, texte, cadrage, filtres, audio, progression, annulation et suppression des temporaires.
+- Garder le moteur natif isolé du Worker principal jusqu'à validation de son exécution en environnement représentatif.
 
 ### Vérification
-- Mesurer import, mémoire, durée, stabilité, qualité et coût sur des fichiers représentatifs. Consigner séparément les benchs synthétiques et les essais sur médias utilisateurs.
-- Tester une source verticale, paysage et MOV/HEVC iPhone si disponible, avec et sans audio séparé. Le premier benchmark Chromium synthétique a réussi ; le média utilisateur et Safari iPhone restent à valider.
-- Tester texte incrusté, recadrage 9:16, filtres simples et encodage MP4.
-- Ajouter un réglage de cadrage horizontal / point focal et garantir que l'aperçu et le rendu final utilisent le même cadrage.
+- Revalider le prototype natif sur le média utilisateur et vérifier le rapport de rendu, le cadrage, la synchronisation et la lecture.
+- Vérifier les flux audio : conservation, remplacement et mixage avec niveaux contrôlés.
+- Tester erreurs, annulation, répétition d'un job, nettoyage et limites de taille.
+- Tester le format MOV/HEVC iPhone si disponible.
+- Exécuter un smoke test et un benchmark dans l'environnement serveur cible (Cloudflare Container) avant de le retenir comme hébergement.
+- Mesurer démarrage à froid, CPU, mémoire, disque temporaire, transfert et coût. Aucun test facturable sans accord explicite.
+- Vérifier les licences et notices FFmpeg/paquets système utilisés dans l'image native.
 
-### Corrige si besoin
-- Choisir le mode d'exécution le plus simple qui respecte les critères iPhone/desktop.
-- Épingler la version FFmpeg.
-- Corriger le cadrage centré constaté sur le média réel avant de retenir le moteur.
-- Implémenter replacement/mixage audio et niveaux contrôlés.
-- Ajouter erreurs de rendu compréhensibles, annulation et nettoyage.
-- N'ajouter Container, D1 ou Workflow que si le prototype le rend nécessaire.
+### Corrections
+- Corriger les écarts entre l'aperçu et le rendu final, notamment le cadrage.
+- Épingler les versions FFmpeg et de l'image système.
+- Ajouter des erreurs compréhensibles, progression, annulation et nettoyage garanti.
+- Préserver les originaux ; limiter la durée de vie des médias et rendus temporaires.
+- Ne pas ajouter D1, Workflows ou une ressource payante non validée.
 
 ### Validation
-- Générer des clips réels de 10, 15, 30 et 60 secondes.
-- Vérifier résolution, ratio, lecture, synchronisation, son et texte.
-- Archiver un benchmark et une estimation de coût par lot.
-- L'original reste intact.
+- Rendu réussi de clips 10, 15, 30 et 60 s sur médias représentatifs.
+- Sorties conformes : ratio 9:16, résolution, codec, durée, son, synchronisation et texte.
+- Audio source, remplacement et mixage vérifiés.
+- Cadrage ajustable cohérent entre aperçu et fichier final.
+- Annulation, erreurs, retries et nettoyage testés.
+- Capacité et coût du moteur d'exécution cible mesurés et acceptés.
+- Revue de sécurité et de licence documentée.
 
 ### Déploiement
-- Déployer le prototype puis le moteur validé en Preview. Les prototypes autonomes ne doivent pas être intégrés au Worker principal avant validation du choix d'architecture.
-- Aucun service payant supplémentaire sans mesure et accord budgétaire.
+- Intégrer le moteur natif derrière une interface de service isolée.
+- Déployer et vérifier en Preview uniquement après réussite des contrôles et validation des coûts.
+- Aucun Container payant ni déploiement Production n'est autorisé par la seule sélection du moteur.
+
+**État :** moteur natif sélectionné ; Phase 4 reste ouverte jusqu'à intégration, validation de l'environnement d'exécution cible et recette Preview.
 
 ## Phase 5 — Variantes et génération en lot
 
