@@ -17,12 +17,12 @@ Source : vidéo représentative fournie par l'utilisateur dans la conversation. 
 
 Moteur : FFmpeg 7.1.5. Paramètres alignés sur le prototype natif : H.264, preset `ultrafast`, CRF 28, YUV420p, AAC 128 kbit/s, 1080 × 1920, 30 i/s, texte de test `EDS STUDIO`, audio source conservé, cadrage horizontal `cropX=0,35`.
 
-| Durée | Temps de rendu | Taille MP4 | RSS max FFmpeg |
-| ----: | -------------: | ---------: | -------------: |
-|  10 s | 2,13 s | 3 765 754 octets | 280 448 Kio |
-|  15 s | 2,35 s | 5 128 170 octets | 280 856 Kio |
-|  30 s | 5,29 s | 10 371 744 octets | 281 376 Kio |
-|  60 s | 9,15 s | 21 855 763 octets | 281 956 Kio |
+| Durée | Temps de rendu |        Taille MP4 | RSS max FFmpeg |
+| ----: | -------------: | ----------------: | -------------: |
+|  10 s |         2,13 s |  3 765 754 octets |    280 448 Kio |
+|  15 s |         2,35 s |  5 128 170 octets |    280 856 Kio |
+|  30 s |         5,29 s | 10 371 744 octets |    281 376 Kio |
+|  60 s |         9,15 s | 21 855 763 octets |    281 956 Kio |
 
 Les quatre sorties ont été contrôlées avec ffprobe :
 

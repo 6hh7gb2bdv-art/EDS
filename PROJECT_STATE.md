@@ -99,8 +99,8 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 | 0 | Audit et simplification du périmètre et du socle | Validée |
 | 1 | Import vidéo/audio et gestion de session | Validée : CI, Preview et essais Photos/Fichiers/audio/retrait confirmés |
 | 2 | Découpage manuel, par intervalles et mixte | Validée : CI, Preview iPhone et essais des trois modes confirmés |
-| 3 | Templates de phrases et habillage | À lancer |
-| 4 | Moteur de montage FFmpeg et audio/vidéo | À venir |
+| 3 | Templates de phrases et habillage | Validée : création, édition et application groupée confirmées |
+| 4 | Moteur de montage FFmpeg et audio/vidéo | En cours : tests natifs sur média réel et wasm synthétique ; choix ouvert |
 | 5 | Variantes et génération en lot | À venir |
 | 6 | Prévisualisation et corrections individuelles | À venir |
 | 7 | Export ZIP, stabilisation et tests finaux | À venir |
