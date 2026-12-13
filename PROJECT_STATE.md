@@ -1,7 +1,7 @@
 # EDS Studio — PROJECT_STATE
 
 **Version :** 2.0 — refonte du périmètre V1  
-**Statut :** Phases 0 à 3 validées ; Phase 4 — moteur FFmpeg — lancée  
+**Statut :** Phases 0 à 3 validées ; moteur natif FFmpeg sélectionné le 2026-12-13 ; Phase 4 — intégration et recette — en cours  
 **Propriétaire :** Enfant du Sud  
 **Type :** application web privée, personnelle, utilisée ponctuellement pour produire des lots de clips  
 **Branche de refonte :** `refonte/eds-studio-v1-2026-12-12`  
@@ -85,7 +85,7 @@ Choix ouverts jusqu'aux essais de Phase 1 et de Phase 4 :
 - React/TypeScript/Vite existants pour l'interface.
 - Worker pour les routes privées nécessaires.
 - FFmpeg pour le montage.
-- Comparaison du traitement local/FFmpeg.wasm avec un rendu serveur isolé.
+- Moteur de rendu retenu : FFmpeg natif dans un environnement serveur isolé. FFmpeg.wasm reste un prototype comparatif non intégré.
 - R2 temporaire uniquement si la solution retenue en a besoin.
 - Stockage local des templates et préférences au départ.
 - D1/Workflows/Containers seulement si un prototype démontre leur nécessité.
@@ -100,7 +100,7 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 | 1 | Import vidéo/audio et gestion de session | Validée : CI, Preview et essais Photos/Fichiers/audio/retrait confirmés |
 | 2 | Découpage manuel, par intervalles et mixte | Validée : CI, Preview iPhone et essais des trois modes confirmés |
 | 3 | Templates de phrases et habillage | Validée : création, édition et application groupée confirmées |
-| 4 | Moteur de montage FFmpeg et audio/vidéo | En cours : tests natifs sur média réel et wasm synthétique ; choix ouvert |
+| 4 | Moteur de montage FFmpeg et audio/vidéo | En cours : FFmpeg natif sélectionné par l'utilisateur ; intégration, environnement cible et recette Preview à valider |
 | 5 | Variantes et génération en lot | À venir |
 | 6 | Prévisualisation et corrections individuelles | À venir |
 | 7 | Export ZIP, stabilisation et tests finaux | À venir |
@@ -212,7 +212,7 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 
 ## 15. Phase 4 — prototypes FFmpeg et mesures intermédiaires
 
-**Périmètre :** comparer FFmpeg.wasm côté navigateur et FFmpeg natif côté serveur isolé. Le choix final demeure ouvert jusqu'aux essais sur médias représentatifs et sur les appareils cibles.
+**Périmètre :** intégrer FFmpeg natif côté serveur isolé, sélectionné par l'utilisateur le 2026-12-13. FFmpeg.wasm est conservé comme prototype comparatif et ne sera pas intégré au parcours principal.
 
 ### Prototypes créés
 - `prototypes/browser` : application Vite autonome, moteur FFmpeg.wasm épinglé, import vidéo et audio, découpe 10–60 s, recadrage 9:16, texte incrusté, aperçu, téléchargement et chronométrage.
@@ -242,4 +242,4 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 - FFmpeg.wasm sur le fichier réel utilisateur, Safari iPhone, mesure mémoire wasm, MOV/HEVC, annulation et stabilité sur appareil restent à valider.
 - Aucun test de rendu Cloudflare Containers et aucun coût cloud engagé. Le paquet `@ffmpeg/core` déclare GPL-2.0-or-later ; revue de licence requise avant intégration/distribution.
 
-**Statut Phase 4 : prototypes et premiers rendus fonctionnels validés ; comparaison partielle ; choix du moteur non validé.**
+**Décision utilisateur (2026-12-13) : FFmpeg natif sélectionné comme moteur de référence.** Le prototype a réussi les rendus 10/15/30/60 s sur un média réel de 109,8 Mo. FFmpeg.wasm est écarté du parcours principal. La Phase 4 reste en cours : intégration applicative, exécution sur l'environnement serveur cible, validation coût/licence, tests d'annulation/nettoyage et déploiement Preview restent à effectuer. Aucun Container payant ni Production n'est activé.
