@@ -82,10 +82,10 @@ Le ratio de rendu mesuré est d'environ 0,36× la durée du clip : un rendu de 6
 - Annulation et erreurs en cours de traitement : à tester ; validation du nettoyage Playwright en cours dans le dernier run CI.
 - Le RSS maximal du processus FFmpeg a été mesuré localement avec `/usr/bin/time` (environ 280–282 Mio sur ces quatre rendus). Cette mesure ne représente ni la mémoire totale d'un conteneur Cloudflare ni un coût cloud.
 
-## Décision intermédiaire
+## Décision moteur — 13 décembre 2026
 
-Le prototype FFmpeg natif a réussi les rendus réels de 10, 15, 30 et 60 secondes. Il constitue à ce stade la référence fonctionnelle et de performance mesurée.
+Le prototype FFmpeg natif a réussi les rendus réels de 10, 15, 30 et 60 secondes. Le cadrage horizontal a été ajusté à 35 % pour conserver le sujet.
 
-**Aucun moteur n'est encore sélectionné pour la V1.** La comparaison FFmpeg.wasm et les essais Safari iPhone restent obligatoires. Le défaut de cadrage centré doit être corrigé avant validation finale.
+**Décision utilisateur : FFmpeg natif est sélectionné comme moteur de référence V1.** FFmpeg.wasm est écarté du parcours principal ; les essais Safari iPhone liés au moteur wasm ne sont donc plus un critère de sélection. Les validations restantes portent sur l'intégration du moteur natif, son environnement serveur cible, le cadrage aperçu/rendu, les flux audio, l'annulation, le nettoyage, les coûts et les licences.
 
 Aucun média utilisateur n'est stocké dans le dépôt. Aucun déploiement Production ni service Cloudflare payant supplémentaire n'a été activé.
