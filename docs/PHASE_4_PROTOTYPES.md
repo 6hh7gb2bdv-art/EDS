@@ -1,6 +1,6 @@
 # Prototypes FFmpeg — Phase 4
 
-Deux prototypes indépendants sont conservés sous `prototypes/`. Ils ne modifient pas le moteur applicatif existant.
+Deux prototypes indépendants sont conservés sous `prototypes/`. Décision utilisateur du 13 décembre 2026 : FFmpeg natif est retenu comme moteur de référence ; FFmpeg.wasm est conservé uniquement pour comparaison et ne rejoint pas le parcours principal.
 
 ## A. Navigateur — FFmpeg.wasm
 
@@ -69,7 +69,7 @@ Machine de test : environnement Linux du banc, FFmpeg 7.1.5, Node 22.16.0. Sourc
 
 Tests complémentaires sur une source de 12 secondes : conservation audio, remplacement par une piste audio séparée et mixage audio — tous ont généré un MP4 lisible de 10 secondes.
 
-## Résultats validés et manquants
+## Décision moteur et résultats validés / manquants
 
 - Build et exécution FFmpeg.wasm single-thread validés dans Chromium headless sur une source synthétique H.264/AAC de 61 s : rendus de 10, 15, 30 et 60 s, aperçu lisible avec durée exacte, remplacement audio et mixage. Les temps sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`.
 - Le premier job Chromium a produit les six sorties, puis a échoué lors du nettoyage Playwright à cause d'un appel à `browser.process()` sur le mauvais objet. Le runner utilise maintenant `BrowserServer` ; le succès de cette correction reste à confirmer par la clôture du job CI.
@@ -78,7 +78,7 @@ Tests complémentaires sur une source de 12 secondes : conservation audio, rempl
 - Compatibilité MOV/HEVC iPhone non testée.
 - Le prototype natif a réussi les rendus 10/15/30/60 s sur le média réel ; les temps, tailles, RSS et vérifications de sortie sont consignés dans le rapport média réel.
 - Le build Docker et les tests natifs ont réussi dans GitHub Actions. Aucun rendu n'a été exécuté sur Cloudflare Containers et aucun coût cloud n'a été engagé.
-- Le choix final d'architecture est donc volontairement différé.
+- **Décision utilisateur : FFmpeg natif sélectionné.** Le choix du moteur est clos ; le choix et la validation de son environnement d'exécution restent ouverts.
 
 ## Point licence
 
