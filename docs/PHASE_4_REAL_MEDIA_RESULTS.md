@@ -45,9 +45,30 @@ Correction engagée dans les prototypes :
 
 À vérifier encore : le build CI des modifications, le comportement du curseur FFmpeg.wasm et la cohérence prévisualisation/rendu dans les navigateurs cibles. Le réglage devra ensuite être repris dans le parcours principal après sélection du moteur.
 
-## FFmpeg.wasm
+## FFmpeg.wasm — Chromium headless
 
-Le build Vite et le bundle du prototype navigateur ont été produits avec succès dans GitHub Actions. Le job de benchmark Chromium est toutefois resté bloqué sur l'étape d'exécution FFmpeg.wasm au dernier contrôle ; aucun résultat de rendu exploitable n'est disponible. Le test FFmpeg.wasm sur cette vidéo réelle n'a donc pas été exécuté.
+Moteur : FFmpeg.wasm 0.12.15, core 0.12.10, single-thread. Environnement : Chromium 159.0.8154.6, Linux x64, GitHub Actions.
+
+Cette exécution utilise une source **synthétique** H.264/AAC de 61 s, 1280 × 720, 30 i/s et 57 458 366 octets. Elle valide l'exécution du moteur dans Chromium, mais ne constitue pas un test sur la vidéo utilisateur.
+
+| Durée | Encodage | Taille MP4 |
+| ----: | -------: | ---------: |
+| 10 s  | 34 964 ms | 4 692 718 octets |
+| 15 s  | 51 672 ms | 7 002 512 octets |
+| 30 s  | 103 373 ms | 14 020 709 octets |
+| 60 s  | 205 301 ms | 28 058 815 octets |
+
+Les quatre durées lues dans l'aperçu correspondent exactement aux durées demandées. Les sorties sont déclarées en H.264/AAC, 1080 × 1920, 30 i/s dans les journaux FFmpeg.
+
+Tests audio sur des extraits de 10 s :
+- Remplacement de l'audio : 34 195 ms, fichier de 4 697 342 octets.
+- Mixage source + piste externe : 33 832 ms, fichier de 4 732 629 octets.
+
+Le ratio de rendu mesuré est d'environ 0,29× la durée du clip : un rendu de 60 s prend environ 205 s. Les temps d'import rapportés sont d'environ 138 ms sur la source synthétique. La mémoire maximale n'est pas mesurée dans ce benchmark.
+
+**Fin du job GitHub :** le JSON contenant les six mesures a été généré et téléversé comme artefact. Le job a ensuite été annulé avant sa clôture normale. Les logs de nettoyage montrent des processus descendants npm, shell, Node et esbuild encore actifs. Le script terminait le processus npm parent sans terminer explicitement son groupe de processus ; cette faiblesse est corrigée dans le benchmark avec arrêt du groupe et délai maximal de fermeture Chromium.
+
+**Média réel utilisateur :** FFmpeg.wasm n'a pas encore été exécuté sur le fichier de 109,8 Mo fourni dans la conversation. Le test Chromium précédent ne permet pas de valider Safari iPhone ni la consommation mémoire sur appareil.
 
 ## Limites restantes
 
