@@ -25,6 +25,7 @@ Moteur : FFmpeg 7.1.5. Paramètres alignés sur le prototype natif : H.264, pres
 |  60 s |       8 511 ms | 22 094 002 octets |
 
 Les quatre sorties ont été contrôlées avec ffprobe :
+
 - durée exacte attendue ;
 - H.264, 1080 × 1920, 30 i/s ;
 - piste audio AAC présente ;
@@ -39,6 +40,7 @@ Le texte de test est incrusté et lisible. Le recadrage 9:16 sans déformation f
 **Défaut constaté :** le recadrage est centré automatiquement. Sur cette source paysage, le sujet se trouve décalé vers la gauche ; le cadrage central coupe une partie du visage. Le moteur ne doit donc pas imposer ce cadrage par défaut sans possibilité de correction.
 
 Correction engagée dans les prototypes :
+
 - ajout d'un curseur horizontal 0–100 % dans le prototype navigateur, avec centre à 50 % par défaut ;
 - ajout du paramètre `cropX` (0–1) dans l'API native, avec validation de plage ;
 - test FFmpeg local à 25 % : le visage est entièrement visible dans l'image de contrôle, contrairement au cadrage centré.
@@ -61,6 +63,7 @@ Cette exécution utilise une source **synthétique** H.264/AAC de 61 s, 1280 × 
 Les quatre durées lues dans l'aperçu correspondent exactement aux durées demandées. Les sorties sont déclarées en H.264/AAC, 1080 × 1920, 30 i/s dans les journaux FFmpeg.
 
 Tests audio sur des extraits de 10 s :
+
 - Remplacement de l'audio : 34 195 ms, fichier de 4 697 342 octets.
 - Mixage source + piste externe : 33 832 ms, fichier de 4 732 629 octets.
 
