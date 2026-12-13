@@ -6,13 +6,6 @@ on:
       - "prototypes/**"
       - "docs/PHASE_4_PROTOTYPES.md"
       - ".github/workflows/phase4-prototypes.yml"
-  push:
-    branches:
-      - "refonte/eds-studio-v1-2026-12-12"
-    paths:
-      - "prototypes/**"
-      - "docs/PHASE_4_PROTOTYPES.md"
-      - ".github/workflows/phase4-prototypes.yml"
 
 permissions:
   contents: read
