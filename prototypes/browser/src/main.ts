@@ -33,11 +33,7 @@ let outputUrl: string | null = null;
 function updateCropLabel() {
   const value = Number(cropXInput.value);
   cropXValue.textContent =
-    value === 50
-      ? "Centre · 50 %"
-      : value < 50
-        ? `Gauche · ${value} %`
-        : `Droite · ${value} %`;
+    value === 50 ? "Centre · 50 %" : value < 50 ? `Gauche · ${value} %` : `Droite · ${value} %`;
 }
 
 cropXInput.addEventListener("input", updateCropLabel);
