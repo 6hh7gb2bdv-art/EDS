@@ -4,6 +4,10 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-12",
   "workers_dev": true,
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "holy-mouse-ca8d.cloudflareaccess.com",
+    "ACCESS_AUD": "3a86cbd77ca1b6dd13c4561ed0062e91356032d166c07fa6e29375fbafcc3743",
+  },
   "containers": [
     {
       "class_name": "FFmpegContainer",
