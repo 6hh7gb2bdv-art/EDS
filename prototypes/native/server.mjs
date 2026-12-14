@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { spawn, execFileSync } from "node:child_process";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, readdir, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Transform } from "node:stream";
@@ -11,6 +11,8 @@ import { randomUUID } from "node:crypto";
 const PORT = Number(process.env.PORT ?? 8787);
 const MAX_UPLOAD_BYTES = 250 * 1024 * 1024;
 const MAX_RENDER_MS = 5 * 60 * 1000;
+const JOB_TTL_MS = 2 * 60 * 60 * 1000;
+const CLEANUP_INTERVAL_MS = 15 * 60 * 1000;
 const root = join(tmpdir(), "eds-ffmpeg-jobs");
 await mkdir(root, { recursive: true });
 
@@ -95,16 +97,48 @@ function probe(filePath) {
   return JSON.parse(raw);
 }
 
-function escapeDrawtext(input) {
-  return input
-    .replace(/\\/g, "\\\\")
-    .replace(/:/g, "\\:")
-    .replace(/'/g, "\\'")
-    .replace(/,/g, "\\,")
-    .replace(/\[/g, "\\[")
-    .replace(/\]/g, "\\]")
-    .replace(/%/g, "\\%");
+const TEXT_PRESETS = {
+  editorial: {
+    fontFile: "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    fontSize: 48,
+    x: "w*0.08",
+    uppercase: false,
+    box: true,
+  },
+  impact: {
+    fontFile: "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    fontSize: 60,
+    x: "(w-text_w)/2",
+    uppercase: true,
+    box: true,
+  },
+  minimal: {
+    fontFile: "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    fontSize: 40,
+    x: "(w-text_w)/2",
+    uppercase: false,
+    box: false,
+  },
+};
+
+async function cleanupExpiredJobs() {
+  const entries = await readdir(root, { withFileTypes: true }).catch(() => []);
+  await Promise.all(
+    entries
+      .filter((entry) => entry.isDirectory())
+      .map(async (entry) => {
+        const directory = join(root, entry.name);
+        const info = await stat(directory).catch(() => null);
+        if (info && Date.now() - info.mtimeMs > JOB_TTL_MS) {
+          await rm(directory, { recursive: true, force: true });
+        }
+      }),
+  );
 }
+
+await cleanupExpiredJobs();
+const cleanupTimer = setInterval(() => void cleanupExpiredJobs(), CLEANUP_INTERVAL_MS);
+cleanupTimer.unref();
 
 const server = createServer(async (req, res) => {
   res.setHeader("access-control-allow-origin", process.env.ALLOWED_ORIGIN ?? "*");
@@ -154,6 +188,8 @@ const server = createServer(async (req, res) => {
       const durationMs = Number(url.searchParams.get("durationMs") ?? 10_000);
       const mode = url.searchParams.get("audioMode") ?? "preserve";
       const overlay = (url.searchParams.get("text") ?? "EDS STUDIO").slice(0, 100);
+      const presetId = url.searchParams.get("preset") ?? "editorial";
+      const preset = TEXT_PRESETS[presetId];
       const cropX = Number(url.searchParams.get("cropX") ?? 0.5);
       if (!Number.isFinite(startMs) || startMs < 0 || !Number.isInteger(startMs))
         return sendJson(res, 400, { error: "invalid_start_ms" });
@@ -166,6 +202,7 @@ const server = createServer(async (req, res) => {
         return sendJson(res, 400, { error: "invalid_duration_ms" });
       if (!Number.isFinite(cropX) || cropX < 0 || cropX > 1)
         return sendJson(res, 400, { error: "invalid_crop_x" });
+      if (!preset) return sendJson(res, 400, { error: "invalid_text_preset" });
       if (!["preserve", "replace", "mix"].includes(mode))
         return sendJson(res, 400, { error: "invalid_audio_mode" });
       if (mode !== "preserve" && !audioFile)
@@ -179,8 +216,11 @@ const server = createServer(async (req, res) => {
         (stream) => stream.codec_type === "audio",
       );
       const outputPath = join(directory, `render-${randomUUID()}.mp4`);
-      const drawText = escapeDrawtext(overlay || "EDS STUDIO");
-      const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX}:y=0,setsar=1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='${drawText}':x=(w-text_w)/2:y=h*0.78:fontsize=48:fontcolor=white:borderw=3:bordercolor=black`;
+      const overlayPath = join(directory, `overlay-${randomUUID()}.txt`);
+      const overlayText = preset.uppercase ? (overlay || "EDS STUDIO").toLocaleUpperCase("fr-FR") : overlay || "EDS STUDIO";
+      await writeFile(overlayPath, overlayText, "utf8");
+      const textBox = preset.box ? ":box=1:boxcolor=black@0.55:boxborderw=18" : ":box=0";
+      const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX}:y=0,setsar=1,drawtext=fontfile=${preset.fontFile}:textfile='${overlayPath}':x=${preset.x}:y=h*0.78:fontsize=${preset.fontSize}:fontcolor=white:borderw=3:bordercolor=black${textBox}`;
       const args = ["-hide_banner", "-y", "-ss", (startMs / 1000).toFixed(3), "-i", videoFile];
       if (mode !== "preserve") args.push("-i", join(directory, audioFile));
       args.push("-t", (durationMs / 1000).toFixed(3));
