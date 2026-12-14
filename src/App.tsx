@@ -1173,9 +1173,10 @@ export default function App() {
         <div>
           <strong>Sources de session temporaires</strong>
           <p>
-            Les fichiers restent dans cette session pendant la préparation. Lors d'un rendu distant,
-            les sources nécessaires sont envoyées temporairement au service FFmpeg puis supprimées à
-            la fin du job. Après fermeture ou rechargement, il faudra les sélectionner à nouveau.
+            Les fichiers restent dans cette session pendant la préparation. Lors d'un rendu, les
+            sources nécessaires sont envoyées temporairement au service FFmpeg (local en développement,
+            distant si raccordé), puis supprimées à la fin du job. Après fermeture ou rechargement,
+            il faudra les sélectionner à nouveau.
           </p>
         </div>
       </section>
