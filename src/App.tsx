@@ -419,7 +419,9 @@ export default function App() {
       setRenderedClips((current) => ({ ...current, [clip.id]: objectUrl }));
       setNotice(`Extrait ${index + 1} rendu avec FFmpeg natif.`);
     } catch (error) {
-      setRenderError(error instanceof Error ? error.message : "Le rendu a échoué.");
+      if (generation === renderGeneration.current) {
+        setRenderError(error instanceof Error ? error.message : "Le rendu a échoué.");
+      }
     } finally {
       setRenderingClipId(null);
     }
