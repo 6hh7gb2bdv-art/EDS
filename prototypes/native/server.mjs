@@ -9,6 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { randomUUID } from "node:crypto";
 
 const PORT = Number(process.env.PORT ?? 8787);
+const HOST = process.env.HOST ?? "127.0.0.1";
 const MAX_UPLOAD_BYTES = 250 * 1024 * 1024;
 const MAX_RENDER_MS = 5 * 60 * 1000;
 const JOB_TTL_MS = 2 * 60 * 60 * 1000;
@@ -297,6 +298,6 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "0.0.0.0", () => {
+server.listen(PORT, HOST, () => {
   console.log(`EDS native FFmpeg prototype listening on :${PORT}`);
 });
