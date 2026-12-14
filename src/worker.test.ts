@@ -56,18 +56,15 @@ describe("Worker API", () => {
       }),
     );
     vi.stubGlobal("fetch", upstreamFetch);
-    const request = new Request(
-      "https://example.test/api/render/jobs/12345678/video",
-      {
-        method: "POST",
-        headers: {
-          "content-type": "video/mp4",
-          "Cf-Access-Jwt-Assertion": "access-token",
-          cookie: "must-not-forward",
-        },
-        body: "video-bytes",
+    const request = new Request("https://example.test/api/render/jobs/12345678/video", {
+      method: "POST",
+      headers: {
+        "content-type": "video/mp4",
+        "Cf-Access-Jwt-Assertion": "access-token",
+        cookie: "must-not-forward",
       },
-    );
+      body: "video-bytes",
+    });
     const response = await handleRenderApi(
       request,
       { FFMPEG_SERVICE_URL: "https://ffmpeg.example/" },
