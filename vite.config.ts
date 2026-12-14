@@ -10,7 +10,7 @@ export default defineConfig({
       "/api/render": {
         target: "http://127.0.0.1:8787",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\\/api\\/render/, ""),
+        rewrite: (path) => path.replace(/^\/api\/render/, ""),
       },
     },
   },
