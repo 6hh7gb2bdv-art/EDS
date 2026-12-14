@@ -93,6 +93,7 @@ export default function App() {
   const [bulkTemplateId, setBulkTemplateId] = useState("");
   const [clipAssignments, setClipAssignments] = useState<Record<string, ClipTextAssignment>>({});
   const [renderingClipId, setRenderingClipId] = useState<string | null>(null);
+  const [renderServiceReady, setRenderServiceReady] = useState<boolean | null>(null);
   const [renderError, setRenderError] = useState("");
   const [renderedClips, setRenderedClips] = useState<Record<string, string>>({});
   const [cropXPercent, setCropXPercent] = useState(50);
@@ -106,6 +107,22 @@ export default function App() {
     },
     [],
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    void fetch("/api/render/health", { signal: controller.signal })
+      .then((response) => {
+        if (active) setRenderServiceReady(response.ok);
+      })
+      .catch(() => {
+        if (active) setRenderServiceReady(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
 
   useEffect(() => {
     writePhraseLibrary(phraseTemplates);
@@ -1035,6 +1052,13 @@ export default function App() {
           Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio
           limitées à 250 Mo chacune.
         </p>
+        <p className="render-service-status" role="status" aria-live="polite">
+          {renderServiceReady === null
+            ? "Vérification du moteur natif…"
+            : renderServiceReady
+              ? "Moteur natif disponible."
+              : "Moteur natif indisponible. Le service local ou le raccordement Preview est requis."}
+        </p>
         <div className="planner-input-grid">
           <label className="planner-field">
             <span>Comportement audio</span>
@@ -1098,6 +1122,7 @@ export default function App() {
                   .slice(0, 60) || "eds";
               const disabled =
                 renderingClipId !== null ||
+                renderServiceReady !== true ||
                 selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES ||
                 (audioMode !== "preserve" &&
                   (!audio || audio.file.size > MAX_RENDER_SOURCE_BYTES));
