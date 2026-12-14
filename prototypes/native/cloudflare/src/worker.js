@@ -46,12 +46,7 @@ async function verifyAccessToken(request, env) {
     const signatureBytes = decodeBase64Url(encodedSignature);
     const signatureBuffer = new ArrayBuffer(signatureBytes.byteLength);
     new Uint8Array(signatureBuffer).set(signatureBytes);
-    return crypto.subtle.verify(
-      "RSASSA-PKCS1-v1_5",
-      publicKey,
-      signatureBuffer,
-      signedContent,
-    );
+    return crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, signatureBuffer, signedContent);
   } catch {
     return false;
   }
