@@ -1,3 +1,5 @@
+import { createId } from "./id";
+
 export type TextPresetId = "editorial" | "impact" | "minimal";
 
 export type TextPreset = {
@@ -61,7 +63,7 @@ export const PHRASE_LIBRARY_KEY = "eds-studio-phrase-library-v1";
 
 export function createPhraseTemplate(
   input: Omit<PhraseTemplate, "id" | "archived" | "updatedAt">,
-  id: string = crypto.randomUUID(),
+  id: string = createId(),
 ): PhraseTemplate {
   return { ...input, id, archived: false, updatedAt: Date.now() };
 }
