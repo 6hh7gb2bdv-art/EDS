@@ -101,7 +101,7 @@ export default {
     }
     if (
       !(url.pathname === "/health" && request.method === "GET") &&
-      !/^\\/jobs\\/[a-zA-Z0-9_-]{8,80}(?:\\/(video|audio|render))?$/.test(url.pathname)
+      !/^\/jobs\/[a-zA-Z0-9_-]{8,80}(?:\/(video|audio|render))?$/.test(url.pathname)
     ) {
       return new Response("Not found", { status: 404 });
     }
