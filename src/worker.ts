@@ -29,6 +29,7 @@ interface R2Bucket {
 interface Env {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
+  FFMPEG_SERVICE_URL?: string;
   R2_ACCOUNT_ID?: string;
   R2_ACCESS_KEY_ID?: string;
   R2_SECRET_ACCESS_KEY?: string;
@@ -299,6 +300,91 @@ async function findSession(db: D1Database, assetId: string): Promise<UploadSessi
 
 function isExpired(session: UploadSession): boolean {
   return Date.parse(session.expires_at) <= Date.now();
+}
+
+const RENDER_RESPONSE_HEADERS = [
+  "content-type",
+  "content-length",
+  "content-disposition",
+  "x-render-time-ms",
+  "x-total-server-time-ms",
+  "x-input-bytes",
+  "x-output-bytes",
+  "x-source-video-codec",
+  "x-output-video-codec",
+  "x-output-duration-ms",
+  "x-process-rss-after-render-bytes",
+];
+
+export async function handleRenderApi(
+  request: Request,
+  env: Env,
+  url: URL,
+): Promise<Response> {
+  const path = url.pathname;
+  const healthRequest = path === "/api/render/health" && request.method === "GET";
+  const jobMatch = path.match(
+    /^\\/api\\/render\\/jobs\\/([a-zA-Z0-9_-]{8,80})(?:\\/(video|audio|render))?$/,
+  );
+  const validJobRequest =
+    jobMatch &&
+    ((jobMatch[2] === "video" || jobMatch[2] === "audio" || jobMatch[2] === "render") &&
+      request.method === "POST" ||
+      !jobMatch[2] && request.method === "DELETE");
+  if (!healthRequest && !validJobRequest) {
+    return json({ error: jobMatch ? "method_not_allowed" : "not_found" }, jobMatch ? 405 : 404);
+  }
+
+  if (!env.FFMPEG_SERVICE_URL) {
+    return json({ error: "render_service_unavailable", retryable: true }, 503);
+  }
+
+  let serviceBase: URL;
+  try {
+    serviceBase = new URL(env.FFMPEG_SERVICE_URL);
+    if (
+      serviceBase.protocol !== "https:" ||
+      serviceBase.username ||
+      serviceBase.password ||
+      serviceBase.search ||
+      serviceBase.hash
+    ) {
+      return json({ error: "render_service_misconfigured" }, 503);
+    }
+  } catch {
+    return json({ error: "render_service_misconfigured" }, 503);
+  }
+
+  const servicePath = path.slice("/api/render".length) + url.search;
+  const target = new URL(servicePath, serviceBase);
+  const headers = new Headers();
+  const contentType = request.headers.get("content-type");
+  const accessAssertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (contentType) headers.set("content-type", contentType);
+  if (accessAssertion) headers.set("Cf-Access-Jwt-Assertion", accessAssertion);
+
+  try {
+    const upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+      signal: request.signal,
+      redirect: "manual",
+    });
+    const responseHeaders = new Headers();
+    for (const name of RENDER_RESPONSE_HEADERS) {
+      const value = upstream.headers.get(name);
+      if (value) responseHeaders.set(name, value);
+    }
+    responseHeaders.set("cache-control", "no-store");
+    responseHeaders.set("x-content-type-options", "nosniff");
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: responseHeaders,
+    });
+  } catch {
+    return json({ error: "render_service_unreachable", retryable: true }, 502);
+  }
 }
 
 async function handleMediaApi(request: Request, env: Env, url: URL): Promise<Response> {
@@ -617,6 +703,10 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       if (!(await verifyAccessToken(request, env))) {
         return json({ error: "unauthorized" }, 401);
+      }
+
+      if (url.pathname.startsWith("/api/render/")) {
+        return handleRenderApi(request, env, url);
       }
 
       if (url.pathname.startsWith("/api/media/")) {
