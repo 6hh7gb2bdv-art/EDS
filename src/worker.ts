@@ -316,11 +316,7 @@ const RENDER_RESPONSE_HEADERS = [
   "x-process-rss-after-render-bytes",
 ];
 
-export async function handleRenderApi(
-  request: Request,
-  env: Env,
-  url: URL,
-): Promise<Response> {
+export async function handleRenderApi(request: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname;
   const healthRequest = path === "/api/render/health" && request.method === "GET";
   const jobMatch = path.match(
@@ -328,11 +324,9 @@ export async function handleRenderApi(
   );
   const validJobRequest = Boolean(
     jobMatch &&
-      (((jobMatch[2] === "video" ||
-        jobMatch[2] === "audio" ||
-        jobMatch[2] === "render") &&
-        request.method === "POST") ||
-        (!jobMatch[2] && request.method === "DELETE")),
+      (((jobMatch[2] === "video" || jobMatch[2] === "audio" || jobMatch[2] === "render") &&
+      request.method === "POST") ||
+      (!jobMatch[2] && request.method === "DELETE")),
   );
   if (!healthRequest && !validJobRequest) {
     return json({ error: jobMatch ? "method_not_allowed" : "not_found" }, jobMatch ? 405 : 404);
