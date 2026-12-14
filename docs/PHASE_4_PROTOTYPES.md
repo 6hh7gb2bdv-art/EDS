@@ -74,12 +74,14 @@ Tests complémentaires sur une source de 12 secondes : conservation audio, rempl
 - Build et exécution FFmpeg.wasm single-thread validés dans Chromium headless sur une source synthétique H.264/AAC de 61 s : rendus de 10, 15, 30 et 60 s, aperçu lisible avec durée exacte, remplacement audio et mixage. Les temps sont consignés dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`.
 - Le premier job Chromium a produit les six sorties, puis a échoué lors du nettoyage Playwright à cause d'un appel à `browser.process()` sur le mauvais objet. Le runner utilise maintenant `BrowserServer` ; le succès de cette correction reste à confirmer par la clôture du job CI.
 - FFmpeg.wasm n'a pas encore été exécuté sur la vidéo réelle de 109,8 Mo fournie par l'utilisateur. Aucune mesure de mémoire maximale du moteur wasm n'est disponible.
-- Le test Chromium headless ne valide pas Safari iPhone ni un navigateur desktop physique ; l'essai sur appareil et le contrôle de stabilité/mémoire restent à effectuer.
+- Le test Chromium headless ne valide pas Safari iPhone ni un navigateur desktop physique. FFmpeg.wasm n'étant pas retenu, ce test n'est plus un critère de sélection ; la recette Safari du parcours applicatif natif reste nécessaire.
 - Compatibilité MOV/HEVC iPhone non testée.
 - Le prototype natif a réussi les rendus 10/15/30/60 s sur le média réel ; les temps, tailles, RSS et vérifications de sortie sont consignés dans le rapport média réel.
 - Le build Docker et les tests natifs ont réussi dans GitHub Actions. Aucun rendu n'a été exécuté sur Cloudflare Containers et aucun coût cloud n'a été engagé.
 - **Décision utilisateur : FFmpeg natif sélectionné.** Le choix du moteur est clos ; le choix et la validation de son environnement d'exécution restent ouverts.
+- Première intégration applicative écrite : client de rendu, génération individuelle, réglage audio/cadrage, téléchargement MP4, proxy Worker Access et service natif isolé. Détails et procédure locale : `docs/PHASE_4_NATIVE_INTEGRATION.md`.
+- Le proxy distant reste désactivé tant que `FFMPEG_SERVICE_URL` n'est pas configurée. Le test Cloudflare Container n'a pas été exécuté ; aucun coût cloud supplémentaire n'a été engagé.
 
 ## Point licence
 
-Le paquet `@ffmpeg/core` 0.12.10 déclare GPL-2.0-or-later. Avant toute intégration/distribution de ce binaire dans l'application, faire valider les conséquences de licence et les obligations de fourniture du code source. Le prototype est isolé en attendant cette décision.
+Le paquet `@ffmpeg/core` 0.12.10 du prototype navigateur déclare GPL-2.0-or-later ; ce moteur n'est pas sélectionné et n'est pas intégré. Le binaire FFmpeg natif et ses options de compilation/distribution nécessitent une revue de licence distincte avant distribution de l'application.
