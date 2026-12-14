@@ -368,7 +368,7 @@ export default function App() {
           }
         : current,
     );
-  } 
+  }
 
   async function renderPlannedClip(clip: ClipRange, index: number) {
     if (!selectedVideo) return;
@@ -614,21 +614,30 @@ export default function App() {
               <button
                 type="button"
                 className={clipMode === "manual" ? "mode-button active" : "mode-button"}
-                onClick={() => { clearRenderedClips(); setClipMode("manual"); }}
+                onClick={() => {
+                  clearRenderedClips();
+                  setClipMode("manual");
+                }}
               >
                 Manuel
               </button>
               <button
                 type="button"
                 className={clipMode === "interval" ? "mode-button active" : "mode-button"}
-                onClick={() => { clearRenderedClips(); setClipMode("interval"); }}
+                onClick={() => {
+                  clearRenderedClips();
+                  setClipMode("interval");
+                }}
               >
                 Intervalles
               </button>
               <button
                 type="button"
                 className={clipMode === "mixed" ? "mode-button active" : "mode-button"}
-                onClick={() => { clearRenderedClips(); setClipMode("mixed"); }}
+                onClick={() => {
+                  clearRenderedClips();
+                  setClipMode("mixed");
+                }}
               >
                 Mixte
               </button>
@@ -1049,8 +1058,8 @@ export default function App() {
           </span>
         </div>
         <p className="section-description">
-          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio
-          limitées à 250 Mo chacune.
+          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à
+          250 Mo chacune.
         </p>
         <p className="render-service-status" role="status" aria-live="polite">
           {renderServiceReady === null
@@ -1124,13 +1133,10 @@ export default function App() {
                 renderingClipId !== null ||
                 renderServiceReady !== true ||
                 selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES ||
-                (audioMode !== "preserve" &&
-                  (!audio || audio.file.size > MAX_RENDER_SOURCE_BYTES));
+                (audioMode !== "preserve" && (!audio || audio.file.size > MAX_RENDER_SOURCE_BYTES));
               return (
                 <article className="planned-clip render-clip" key={clip.id}>
-                  <span className="planned-clip-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
+                  <span className="planned-clip-number">{String(index + 1).padStart(2, "0")}</span>
                   <div className="planned-clip-details">
                     <strong>
                       {formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}
