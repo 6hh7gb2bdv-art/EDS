@@ -324,7 +324,7 @@ export async function handleRenderApi(request: Request, env: Env, url: URL): Pro
   );
   const validJobRequest = Boolean(
     jobMatch &&
-      (((jobMatch[2] === "video" || jobMatch[2] === "audio" || jobMatch[2] === "render") &&
+    (((jobMatch[2] === "video" || jobMatch[2] === "audio" || jobMatch[2] === "render") &&
       request.method === "POST") ||
       (!jobMatch[2] && request.method === "DELETE")),
   );
