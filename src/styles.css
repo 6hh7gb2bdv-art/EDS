@@ -828,3 +828,50 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+
+.render-panel {
+  margin-top: 18px;
+}
+
+.render-clip {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
+.render-button {
+  min-width: 92px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.render-download {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 34px;
+  align-items: center;
+  margin-top: 5px;
+  padding: 0 11px;
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.render-button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.render-panel input[type="range"] {
+  min-height: 42px;
+  accent-color: #80a8ff;
+}
+
+@media (max-width: 480px) {
+  .render-clip {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .render-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
