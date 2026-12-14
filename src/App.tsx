@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { validateMediaFile } from "./media-files";
+import { MAX_RENDER_SOURCE_BYTES, renderNativeClip, type RenderAudioMode } from "./render-client";
 import {
   createPhraseTemplate,
   duplicatePhraseTemplate,
@@ -91,6 +92,12 @@ export default function App() {
   const [categoryFilter, setCategoryFilter] = useState("Toutes");
   const [bulkTemplateId, setBulkTemplateId] = useState("");
   const [clipAssignments, setClipAssignments] = useState<Record<string, ClipTextAssignment>>({});
+  const [renderingClipId, setRenderingClipId] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState("");
+  const [renderedClips, setRenderedClips] = useState<Record<string, string>>({});
+  const [cropXPercent, setCropXPercent] = useState(50);
+  const [audioMode, setAudioMode] = useState<RenderAudioMode>("preserve");
+  const renderedUrls = useRef(new Set<string>());
 
   useEffect(
     () => () => {
@@ -103,6 +110,21 @@ export default function App() {
   useEffect(() => {
     writePhraseLibrary(phraseTemplates);
   }, [phraseTemplates]);
+
+  useEffect(
+    () => () => {
+      for (const url of renderedUrls.current) URL.revokeObjectURL(url);
+      renderedUrls.current.clear();
+    },
+    [],
+  );
+
+  function clearRenderedClips() {
+    for (const url of renderedUrls.current) URL.revokeObjectURL(url);
+    renderedUrls.current.clear();
+    setRenderedClips({});
+    setRenderError("");
+  }
 
   const selectedVideo = videos.find((video) => video.id === selectedVideoId) ?? null;
   const plannedClips = combineClipRanges(
@@ -193,6 +215,7 @@ export default function App() {
       setPlannerError(result.message);
       return;
     }
+    clearRenderedClips();
     setManualClips((current) => [...current, ...result.clips]);
     setPlannerError("");
   }
@@ -215,11 +238,13 @@ export default function App() {
       setPlannerError(result.message);
       return;
     }
+    clearRenderedClips();
     setIntervalClips(result.clips);
     setPlannerError("");
   }
 
   function resetPlannerForVideo(videoId: string) {
+    clearRenderedClips();
     setSelectedVideoId(videoId);
     setManualClips([]);
     setIntervalClips([]);
@@ -326,6 +351,51 @@ export default function App() {
           }
         : current,
     );
+  } 
+
+  async function renderPlannedClip(clip: ClipRange, index: number) {
+    if (!selectedVideo) return;
+    if (selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES) {
+      setRenderError("La vidéo dépasse la limite de 250 Mo du moteur natif actuel.");
+      return;
+    }
+    if (audioMode !== "preserve" && !audio) {
+      setRenderError("Ajoute une piste audio avant de la remplacer ou de la mixer.");
+      return;
+    }
+
+    const assignment = clipAssignments[clip.id] ?? {
+      templateId: null,
+      text: "",
+      presetId: "editorial" as TextPresetId,
+    };
+    setRenderingClipId(clip.id);
+    setRenderError("");
+    try {
+      const result = await renderNativeClip({
+        source: selectedVideo.file,
+        audio,
+        startMs: clip.startMs,
+        durationMs: clip.endMs - clip.startMs,
+        text: assignment.text,
+        preset: assignment.presetId,
+        cropX: cropXPercent / 100,
+        audioMode,
+      });
+      const objectUrl = URL.createObjectURL(result);
+      const previousUrl = renderedClips[clip.id];
+      if (previousUrl) {
+        URL.revokeObjectURL(previousUrl);
+        renderedUrls.current.delete(previousUrl);
+      }
+      renderedUrls.current.add(objectUrl);
+      setRenderedClips((current) => ({ ...current, [clip.id]: objectUrl }));
+      setNotice(`Extrait ${index + 1} rendu avec FFmpeg natif.`);
+    } catch (error) {
+      setRenderError(error instanceof Error ? error.message : "Le rendu a échoué.");
+    } finally {
+      setRenderingClipId(null);
+    }
   }
 
   return (
@@ -527,21 +597,21 @@ export default function App() {
               <button
                 type="button"
                 className={clipMode === "manual" ? "mode-button active" : "mode-button"}
-                onClick={() => setClipMode("manual")}
+                onClick={() => { clearRenderedClips(); setClipMode("manual"); }}
               >
                 Manuel
               </button>
               <button
                 type="button"
                 className={clipMode === "interval" ? "mode-button active" : "mode-button"}
-                onClick={() => setClipMode("interval")}
+                onClick={() => { clearRenderedClips(); setClipMode("interval"); }}
               >
                 Intervalles
               </button>
               <button
                 type="button"
                 className={clipMode === "mixed" ? "mode-button active" : "mode-button"}
-                onClick={() => setClipMode("mixed")}
+                onClick={() => { clearRenderedClips(); setClipMode("mixed"); }}
               >
                 Mixte
               </button>
@@ -949,6 +1019,99 @@ export default function App() {
             })
           )}
         </div>
+      </section>
+
+      <section className="source-panel render-panel" aria-label="Rendu des extraits">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">PHASE 4 · FFmpeg NATIF</p>
+            <h2>Générer les extraits</h2>
+          </div>
+          <span className="source-count">{Object.keys(renderedClips).length}/{plannedClips.length}</span>
+        </div>
+        <p className="section-description">
+          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à 250 Mo chacune.
+        </p>
+        <div className="planner-input-grid">
+          <label className="planner-field">
+            <span>Comportement audio</span>
+            <select
+              value={audioMode}
+              onChange={(event) => setAudioMode(event.currentTarget.value as RenderAudioMode)}
+            >
+              <option value="preserve">Conserver l'audio source</option>
+              <option value="replace">Remplacer par la piste importée</option>
+              <option value="mix">Mixer source et piste importée</option>
+            </select>
+          </label>
+          <label className="planner-field">
+            <span>Cadrage horizontal · {cropXPercent}%</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={cropXPercent}
+              onChange={(event) => setCropXPercent(Number(event.currentTarget.value))}
+            />
+          </label>
+        </div>
+        {renderError && (
+          <div className="notice notice-error" role="alert">
+            <p>{renderError}</p>
+          </div>
+        )}
+        {plannedClips.length === 0 ? (
+          <div className="empty-state">Prépare au moins un extrait pour lancer un rendu.</div>
+        ) : !selectedVideo ? (
+          <div className="empty-state">Sélectionne une vidéo source.</div>
+        ) : (
+          <div className="planned-list">
+            {plannedClips.map((clip, index) => {
+              const renderedUrl = renderedClips[clip.id];
+              const baseName =
+                selectedVideo.file.name
+                  .replace(/\.[^.]+$/, "")
+                  .replace(/[^a-zA-Z0-9_-]+/g, "-")
+                  .slice(0, 60) || "eds";
+              const disabled =
+                renderingClipId !== null ||
+                selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES ||
+                (audioMode !== "preserve" && !audio);
+              return (
+                <article className="planned-clip render-clip" key={clip.id}>
+                  <span className="planned-clip-number">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="planned-clip-details">
+                    <strong>
+                      {formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}
+                    </strong>
+                    <span>
+                      {clip.endMs - clip.startMs > 0
+                        ? `${((clip.endMs - clip.startMs) / 1000).toFixed(0)} secondes`
+                        : "Durée invalide"}
+                      {clipAssignments[clip.id]?.text
+                        ? ` · ${clipAssignments[clip.id].text.slice(0, 48)}`
+                        : " · Sans texte"}
+                    </span>
+                    {renderedUrl && (
+                      <a className="planner-action render-download" href={renderedUrl} download={`${baseName}-${index + 1}.mp4`}>
+                        Télécharger le MP4
+                      </a>
+                    )}
+                  </div>
+                  <button
+                    className="planner-action render-button"
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void renderPlannedClip(clip, index)}
+                  >
+                    {renderingClipId === clip.id ? "Rendu…" : renderedUrl ? "Relancer" : "Générer"}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section className="session-note">
