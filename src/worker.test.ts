@@ -48,7 +48,9 @@ describe("Worker API", () => {
     expect(await response.json()).toMatchObject({ error: "render_service_misconfigured" });
   });
 
-  it("forwards the streamed upload and only the required headers to the native service", async () => {
+  it(
+    "forwards the streamed upload and only the required headers to the native service",
+    async () => {
     const upstreamFetch = vi.fn<typeof fetch>().mockResolvedValue(
       new Response("stored", {
         status: 201,
@@ -82,8 +84,9 @@ describe("Worker API", () => {
       "Cf-Access-Jwt-Assertion": "access-token",
     });
     expect(new Headers(init?.headers).has("cookie")).toBe(false);
-    expect(init?.body).toBeInstanceOf(ReadableStream);
-  });
+      expect(init?.body).toBeInstanceOf(ReadableStream);
+    },
+  );
 
   it("does not expose unknown non-API paths", async () => {
     const response = await worker.fetch(new Request("https://example.test/unknown"), {});
