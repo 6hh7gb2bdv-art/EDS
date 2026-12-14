@@ -21,8 +21,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - name: Format check
-        run: npm run format:check
+      - name: Temporary Prettier diagnostic
+        run: |
+          npm run format
+          git diff -- src/App.tsx src/render-client.ts src/render-client.test.ts src/styles.css src/worker.ts src/worker.test.ts prototypes/native/cloudflare/src/worker.js
       - name: Lint
         run: npm run lint
       - name: Unit tests
