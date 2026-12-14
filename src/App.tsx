@@ -1027,17 +1027,23 @@ export default function App() {
             <p className="eyebrow">PHASE 4 · FFmpeg NATIF</p>
             <h2>Générer les extraits</h2>
           </div>
-          <span className="source-count">{Object.keys(renderedClips).length}/{plannedClips.length}</span>
+<span className="source-count">
+            {Object.keys(renderedClips).length}/{plannedClips.length}
+          </span>
         </div>
         <p className="section-description">
-          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à 250 Mo chacune.
+Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à 250
+          Mo chacune.
         </p>
         <div className="planner-input-grid">
           <label className="planner-field">
             <span>Comportement audio</span>
             <select
               value={audioMode}
-              onChange={(event) => { clearRenderedClips(); setAudioMode(event.currentTarget.value as RenderAudioMode); }}
+onChange={(event) => {
+                clearRenderedClips();
+                setAudioMode(event.currentTarget.value as RenderAudioMode);
+              }}
             >
               <option value="preserve">Conserver l'audio source</option>
               <option value="replace">Remplacer par la piste importée</option>
@@ -1052,13 +1058,18 @@ export default function App() {
               max="100"
               step="1"
               value={cropXPercent}
-              onChange={(event) => { clearRenderedClips(); setCropXPercent(Number(event.currentTarget.value)); }}
+onChange={(event) => {
+                clearRenderedClips();
+                setCropXPercent(Number(event.currentTarget.value));
+              }}
             />
           </label>
         </div>
         {selectedVideo && selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES && (
           <div className="notice notice-error" role="alert">
-            <p>Cette source dépasse 250 Mo. Le prototype natif limite chaque média à 250 Mo par rendu.</p>
+<p>
+              Cette source dépasse 250 Mo. Le prototype natif limite chaque média à 250 Mo par rendu.
+            </p>
           </div>
         )}
         {audioMode !== "preserve" && audio && audio.file.size > MAX_RENDER_SOURCE_BYTES && (
@@ -1104,10 +1115,13 @@ export default function App() {
                         : " · Sans texte"}
                     </span>
                     {renderedUrl && (
-                      <a className="planner-action render-download" href={renderedUrl} download={`${baseName}-${index + 1}.mp4`}>
+                      <a
+                        className="planner-action render-download"
+                        href={renderedUrl}
+                        download={`${baseName}-${index + 1}.mp4`}
+                      >
                         Télécharger le MP4
                       </a>
-                    )}
                   </div>
                   <button
                     className="planner-action render-button"
