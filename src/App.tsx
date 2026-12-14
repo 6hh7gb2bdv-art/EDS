@@ -1037,7 +1037,7 @@ export default function App() {
             <span>Comportement audio</span>
             <select
               value={audioMode}
-              onChange={(event) => setAudioMode(event.currentTarget.value as RenderAudioMode)}
+              onChange={(event) => { clearRenderedClips(); setAudioMode(event.currentTarget.value as RenderAudioMode); }}
             >
               <option value="preserve">Conserver l'audio source</option>
               <option value="replace">Remplacer par la piste importée</option>
@@ -1052,10 +1052,20 @@ export default function App() {
               max="100"
               step="1"
               value={cropXPercent}
-              onChange={(event) => setCropXPercent(Number(event.currentTarget.value))}
+              onChange={(event) => { clearRenderedClips(); setCropXPercent(Number(event.currentTarget.value)); }}
             />
           </label>
         </div>
+        {selectedVideo && selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES && (
+          <div className="notice notice-error" role="alert">
+            <p>Cette source dépasse 250 Mo. Le prototype natif limite chaque média à 250 Mo par rendu.</p>
+          </div>
+        )}
+        {audioMode !== "preserve" && audio && audio.file.size > MAX_RENDER_SOURCE_BYTES && (
+          <div className="notice notice-error" role="alert">
+            <p>La piste audio dépasse la limite de 250 Mo du moteur natif actuel.</p>
+          </div>
+        )}
         {renderError && (
           <div className="notice notice-error" role="alert">
             <p>{renderError}</p>
@@ -1077,7 +1087,7 @@ export default function App() {
               const disabled =
                 renderingClipId !== null ||
                 selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES ||
-                (audioMode !== "preserve" && !audio);
+                (audioMode !== "preserve" && (!audio || audio.file.size > MAX_RENDER_SOURCE_BYTES));
               return (
                 <article className="planned-clip render-clip" key={clip.id}>
                   <span className="planned-clip-number">{String(index + 1).padStart(2, "0")}</span>
