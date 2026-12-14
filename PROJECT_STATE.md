@@ -100,7 +100,7 @@ Aucune base de données métier, orchestration de campagne, gestion de comptes �
 | 1 | Import vidéo/audio et gestion de session | Validée : CI, Preview et essais Photos/Fichiers/audio/retrait confirmés |
 | 2 | Découpage manuel, par intervalles et mixte | Validée : CI, Preview iPhone et essais des trois modes confirmés |
 | 3 | Templates de phrases et habillage | Validée : création, édition et application groupée confirmées |
-| 4 | Moteur de montage FFmpeg et audio/vidéo | En cours : FFmpeg natif sélectionné par l'utilisateur ; intégration, environnement cible et recette Preview à valider |
+| 4 | Moteur de montage FFmpeg et audio/vidéo | En cours : client et UI de rendu individuels, proxy Worker Access et service natif local écrits ; CI et recette réelle à valider |
 | 5 | Variantes et génération en lot | À venir |
 | 6 | Prévisualisation et corrections individuelles | À venir |
 | 7 | Export ZIP, stabilisation et tests finaux | À venir |
@@ -210,36 +210,43 @@ L'utilisateur a confirmé les quatre essais sur l'interface Preview :
 
 **Statut Phase 3 : validée le 2026-12-12.**
 
-## 15. Phase 4 — prototypes FFmpeg et mesures intermédiaires
+## 15. Phase 4 — moteur natif FFmpeg et intégration
 
-**Périmètre :** intégrer FFmpeg natif côté serveur isolé, sélectionné par l'utilisateur le 2026-12-13. FFmpeg.wasm est conservé comme prototype comparatif et ne sera pas intégré au parcours principal.
+**Décision utilisateur du 2026-12-13 :** FFmpeg natif est le moteur de référence V1. FFmpeg.wasm reste un prototype comparatif non intégré au parcours principal.
 
-### Prototypes créés
-- `prototypes/browser` : application Vite autonome, moteur FFmpeg.wasm épinglé, import vidéo et audio, découpe 10–60 s, recadrage 9:16, texte incrusté, aperçu, téléchargement et chronométrage.
-- `prototypes/native` : API Node 22 + FFmpeg natif, upload en flux, découpe 10–60 s, sortie H.264/AAC, recadrage 9:16, texte, conservation/remplacement/mixage audio, mesures et suppression du dossier temporaire.
-- `prototypes/native/cloudflare` : Worker/Container isolé, non relié au Worker de l'application principale et non déployé.
-- `docs/PHASE_4_PROTOTYPES.md` : procédure locale, versions, résultats et limites.
-- `.github/workflows/phase4-prototypes.yml` : build navigateur et smoke/benchmark Docker natif sur médias synthétiques.
+### Prototypes et preuves de benchmark
+- `prototypes/browser` : FFmpeg.wasm single-thread, conservé comme référence comparative.
+- `prototypes/native` : API Node 22 + FFmpeg natif, upload en flux, découpe 10–60 s, H.264/AAC, recadrage 9:16, texte et modes audio.
+- `prototypes/native/cloudflare` : Worker/Container de rendu isolé, non déployé.
+- Le prototype natif a réussi les rendus 10/15/30/60 s sur le média réel utilisateur de 109,8 Mo. Les sorties ont été contrôlées en H.264/AAC, 1080 × 1920, 30 i/s, durée et audio attendus.
+- Le cadrage horizontal a été réglé à 35 % pour conserver le sujet sur ce média.
+- Les benchmarks CI précédents sur source synthétique montrent un rendu natif environ 14 fois plus rapide que FFmpeg.wasm dans les conditions comparées.
 
-### Mesures intermédiaires
-- FFmpeg natif local : 10 s = 1 251 ms ; 15 s = 1 708 ms ; 30 s = 3 457 ms ; 60 s = 7 041 ms.
-- Source synthétique paysage H.264/AAC de 61 s ; sortie H.264/AAC 1080 × 1920.
-- Remplacement et mixage audio testés sur source synthétique ; génération MP4 vérifiée par ffprobe.
-- CI prototype : build FFmpeg.wasm réussi ; build image Docker, démarrage du conteneur local GitHub Actions, quatre rendus et contrôles audio/résolution/durée réussis.
-- Ces mesures ne sont pas un benchmark Cloudflare ni un test sur média iPhone réel.
+### Intégration écrite le 2026-12-14
+- `src/render-client.ts` : validation des limites, upload en flux, appel rendu, récupération MP4 et suppression du job temporaire.
+- `src/App.tsx` : commandes de rendu individuel, sélection du mode audio, réglage horizontal du cadrage et téléchargement MP4.
+- `src/worker.ts` : routes `/api/render/*` protégées par le contrôle JWT Access existant ; proxy HTTPS facultatif vers `FFMPEG_SERVICE_URL`.
+- `prototypes/native/cloudflare/src/worker.js` : seconde vérification JWT Access avant de joindre le Container.
+- `prototypes/native/server.mjs` : presets Éditorial/Impact/Minimal, texte facultatif, limite de 250 Mo par source, purge des jobs temporaires après expiration et écoute locale par défaut sur loopback.
+- `vite.config.ts` : proxy local vers le serveur natif ; script `npm run dev:render` pour le mode FFmpeg installé sur la machine.
+- Procédure et architecture : `docs/PHASE_4_NATIVE_INTEGRATION.md`.
 
-### Limites avant décision
-- Aucun fichier vidéo personnel réel n'a été benchmarké dans cette session.
-- Aucun test FFmpeg.wasm en exécution sur Safari iPhone ou desktop n'est encore consigné.
-- Aucun rendu sur Cloudflare Containers ; aucune ressource payante activée.
-- Compatibilité MOV/HEVC, mémoire maximale, stabilité longue durée, coût cloud et contraintes de licence restent à confirmer.
+### Environnement d'exécution
+- En local, l'interface Vite peut relayer vers le service natif local ou un conteneur Docker publié uniquement sur `127.0.0.1:8787`.
+- En distant, `FFMPEG_SERVICE_URL` doit être défini dans l'environnement Preview du Worker EDS après déploiement du Worker/Container isolé.
+- Cette variable n'est pas configurée dans le dépôt ; le proxy répond 503 tant que le service n'est pas raccordé.
+- Aucun Container Cloudflare n'a été déployé et aucun coût cloud supplémentaire n'a été engagé.
+- Aucun déploiement Production.
 
-### Résultats mesurés et limites
+### Tests et limites restantes
+- La CI de l'intégration doit confirmer formatage, lint, tests unitaires, build et smoke/benchmark Docker natif.
+- Essai local complet avec média réel à exécuter : upload, rendu, téléchargement, lecture, durée, codec, FPS, cadrage, texte et audio.
+- Tester conservation, remplacement et mixage audio sur média réel.
+- Tester MOV/HEVC iPhone et Safari iPhone.
+- Tester échec d'upload, erreur FFmpeg et suppression des jobs.
+- Progression fine et annulation non implémentées.
+- La génération en lot n'est pas optimisée : un job distinct et un nouvel upload source sont utilisés pour chaque extrait. L'optimisation appartient à la Phase 5.
+- Revue de licence FFmpeg native à documenter avant distribution.
+- Déploiement Cloudflare Container soumis à validation explicite du plan, des coûts, de la capacité et des limites.
 
-- FFmpeg natif sur le média réel de 109,8 Mo : rendus de 10, 15, 30 et 60 s, H.264/AAC 1080 × 1920, texte incrusté, cadrage horizontal ajusté à 35 %, RSS FFmpeg d'environ 280–282 Mio ; rapport détaillé dans `docs/PHASE_4_REAL_MEDIA_RESULTS.md`.
-- FFmpeg.wasm 0.12.15/core 0.12.10 : exécution Chromium headless sur source synthétique H.264/AAC de 61 s ; rendus 10/15/30/60 s, aperçu avec durées exactes, remplacement audio et mixage réussis. Les performances sont autour de 0,36× temps réel. Source et limites distinguées du test média réel.
-- Le premier job wasm a produit les six sorties, puis a échoué pendant le nettoyage Playwright (`browser.process is not a function`). Le runner a été corrigé avec `BrowserServer` et la validation CI du nettoyage reste en cours.
-- FFmpeg.wasm sur le fichier réel utilisateur, Safari iPhone, mesure mémoire wasm, MOV/HEVC, annulation et stabilité sur appareil restent à valider.
-- Aucun test de rendu Cloudflare Containers et aucun coût cloud engagé. Le paquet `@ffmpeg/core` déclare GPL-2.0-or-later ; revue de licence requise avant intégration/distribution.
-
-**Décision utilisateur (2026-12-13) : FFmpeg natif sélectionné comme moteur de référence.** Le prototype a réussi les rendus 10/15/30/60 s sur un média réel de 109,8 Mo. FFmpeg.wasm est écarté du parcours principal. La Phase 4 reste en cours : intégration applicative, exécution sur l'environnement serveur cible, validation coût/licence, tests d'annulation/nettoyage et déploiement Preview restent à effectuer. Aucun Container payant ni Production n'est activé.
+**État :** moteur sélectionné et première intégration applicative écrite ; Phase 4 reste ouverte jusqu'à réussite de la CI, recette locale sur média réel, contrôles sécurité/licence et décision explicite sur l'environnement distant.
