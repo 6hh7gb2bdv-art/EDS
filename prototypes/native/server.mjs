@@ -223,7 +223,7 @@ const server = createServer(async (req, res) => {
         const overlayText = preset.uppercase ? overlay.toLocaleUpperCase("fr-FR") : overlay;
         await writeFile(overlayPath, overlayText, "utf8");
         const textBox = preset.box ? ":box=1:boxcolor=black@0.55:boxborderw=18" : ":box=0";
-        textFilter = `,drawtext=fontfile=${preset.fontFile}:textfile='${overlayPath}':x=${preset.x}:y=h*0.78:fontsize=${preset.fontSize}:fontcolor=white:borderw=3:bordercolor=black${textBox}`;
+        textFilter = `,drawtext=fontfile=${preset.fontFile}:textfile='${overlayPath}':x=${preset.x}:y=h*0.78:fontsize=${preset.fontSize}:fontcolor=white:borderw=3:bordercolor=black:expansion=none${textBox}`;
       }
       const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX}:y=0,setsar=1${textFilter}`;
       const args = ["-hide_banner", "-y", "-ss", (startMs / 1000).toFixed(3), "-i", videoFile];
