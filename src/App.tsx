@@ -1171,10 +1171,11 @@ export default function App() {
       <section className="session-note">
         <span className="note-indicator" aria-hidden="true" />
         <div>
-          <strong>Fichiers conservés localement</strong>
+          <strong>Sources de session temporaires</strong>
           <p>
-            Les fichiers ne sont pas envoyés vers Cloudflare. Ils restent disponibles tant que cette
-            page est ouverte. Après fermeture ou rechargement, il faudra les sélectionner à nouveau.
+            Les fichiers restent dans cette session pendant la préparation. Lors d'un rendu distant,
+            les sources nécessaires sont envoyées temporairement au service FFmpeg puis supprimées à
+            la fin du job. Après fermeture ou rechargement, il faudra les sélectionner à nouveau.
           </p>
         </div>
       </section>
