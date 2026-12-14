@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eds-ffmpeg-prototype",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "holy-mouse-ca8d.cloudflareaccess.com",
+    "ACCESS_AUD": "3a86cbd77ca1b6dd13c4561ed0062e91356032d166c07fa6e29375fbafcc3743",
+  },
+  "containers": [
+    {
+      "class_name": "FFmpegContainer",
+      "scheduling_policy": "default",
+      "image": "../Dockerfile",
+      "image_build_context": "..",
+      "instance_type": "basic",
+      "max_instances": 1,
+      "observability": { "enabled": true },
+    },
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "FFMPEG_CONTAINER", "class_name": "FFmpegContainer" }],
+  },
+  "exports": {
+    "FFmpegContainer": { "type": "durable-object", "storage": "sqlite" },
+  },
+}

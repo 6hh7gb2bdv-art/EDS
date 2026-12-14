@@ -5,6 +5,10 @@ on:
   push:
     branches: [main, "phase-0/**", "phase-1/**"]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -23,6 +27,7 @@ jobs:
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Format check
         run: npm run format:check
+
       - name: Lint
         run: npm run lint
       - name: Unit tests

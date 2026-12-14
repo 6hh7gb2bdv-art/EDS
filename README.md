@@ -4,7 +4,7 @@ Application privée mobile-first de préparation, génération et validation de 
 
 ## Phase actuelle
 
-Phase 1 — prototype d'import privé R2/D1 en cours. Le code d'upload multipart et la reprise Safari sont implémentés ; migration distante, secrets R2, CORS, déploiement Preview et essais sur appareil restent à valider.
+Phase 4 — prototype comparatif du moteur FFmpeg. Les Phases 0 à 3 sont validées. Le choix entre rendu local FFmpeg.wasm et rendu serveur isolé n'est pas encore arrêté ; aucun service payant supplémentaire ni déploiement Production n'est autorisé.
 
 ## Prérequis
 
@@ -35,6 +35,8 @@ La configuration Worker/Static Assets se trouve dans `wrangler.jsonc`. Les envir
 
 Voir :
 
+- `docs/PHASE_4_BENCHMARK.md` — critères et protocole de comparaison des moteurs.
+- `docs/PHASE_4_PROTOTYPES.md` — lancement des prototypes et résultats intermédiaires.
 - `docs/SECURITY.md`
 - `docs/ROLLBACK.md`
 - `docs/GITHUB_RESEARCH.md`

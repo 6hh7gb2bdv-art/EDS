@@ -1,383 +1,248 @@
-# EDS Clip Factory — Spécifications fonctionnelles
-
-**Version :** 1.0  
-**Référence :** `PROJECT_STATE.md`  
-**Priorité :** V1 cloud privée, mobile-first, génération simple par lots.
-
-## 1. Objectif utilisateur
-
-Permettre à l'administrateur du label de transformer rapidement un clip ou une combinaison vidéo + audio en plusieurs vidéos courtes verticales, à partir d'accroches mémorisées, puis de préparer leur diffusion sur cinq comptes éditoriaux affiliés.
-
-L'interface doit être utilisable depuis un iPhone dans Safari. Les actions principales doivent être utilisables au tactile, sans dépendre d'un ordinateur.
-
-## 2. Rôles et accès
-
-### V1
-- Un rôle : `owner`.
-- Connexion obligatoire.
-- Les routes API et les objets média sont privés.
-- Une session expirée doit rediriger vers la connexion sans perdre les brouillons locaux lorsque possible.
-
-### Sécurité
-- Utiliser Cloudflare Access ou une authentification applicative robuste, selon le choix validé au démarrage.
-- Ne pas considérer une URL difficile à deviner comme une authentification.
-- Ne pas exposer les clés R2 dans le navigateur.
-- Générer des URLs signées limitées à un seul objet, une action, un type de fichier et une durée courte.
-- Limiter la taille, les types MIME et le débit des uploads.
-- Garder le bucket R2 privé ; pas de domaine public ouvert aux originaux.
-
-## 3. Navigation principale
-
-1. **Accueil** — campagnes récentes, rendu en cours, espace de stockage et actions rapides.
-2. **Créer** — choix entre `Clip seul` et `Vidéo + audio`.
-3. **Bibliothèque** — artistes, morceaux, vidéos sources, audios, textes mémorisés.
-4. **Campagnes** — lots, génération, validation et exports.
-5. **Calendrier** — affectation et planification éditoriale sur les cinq comptes.
-6. **Paramètres** — comptes, templates, règles de réutilisation, stockage et sécurité.
-
-Sur écran étroit : navigation compacte, boutons pleine largeur si nécessaire, aucun tableau large non adapté au mobile. Prévoir un aperçu vidéo vertical en 9:16 et des contrôles tactiles suffisamment grands.
-
-## 4. Gestion des artistes et morceaux
-
-### Artiste
-Champs :
-- `id`
-- `name` (obligatoire)
-- `slug`
-- `region` (facultatif, ex. 84)
-- `bio_short` (facultatif)
-- `label_affiliation` (par défaut Enfant du Sud)
-- `created_at`, `updated_at`
-
-### Morceau
-Champs :
-- `id`, `artist_id`
-- `title`
-- `release_status` : `released`, `unreleased`, `scheduled`, `private`
-- `release_date` (facultatif)
-- `audio_asset_id` (facultatif)
-- `rights_status` : `confirmed`, `pending`, `restricted`
-- `allowed_from`, `allowed_until` (facultatifs)
-- `notes` (facultatif)
-
-Un morceau `unreleased` ou `private` ne peut pas être affecté à une publication dont la date est antérieure à `allowed_from`, ni à une publication publique si son statut/droits n'autorisent pas la diffusion. Le système doit bloquer les cas évidents et afficher un avertissement pour les informations manquantes.
-
-## 5. Gestion des médias
-
-### Types
-- `source_video` : clip complet ou autre vidéo source.
-- `source_audio` : morceau audio séparé.
-- `rendered_video` : export final.
-- `thumbnail` : miniature/aperçu éventuel.
-
-### Import navigateur
-- Sélecteur de fichiers iOS et desktop.
-- Afficher nom, taille, type, durée après analyse, progression et état.
-- Upload direct vers R2 via URL temporaire générée côté serveur.
-- Prévoir upload multipart/reprise pour les gros fichiers ; les fragments doivent pouvoir être réenvoyés en cas de réseau interrompu.
-- Ne pas faire transiter un gros binaire par le Worker API.
-- Valider format réel du fichier dans le pipeline serveur, pas seulement l'extension fournie par le navigateur.
-- États : `selected`, `uploading`, `uploaded`, `analyzing`, `ready`, `failed`, `deleting`.
-- En cas d'échec, présenter une action de reprise et une erreur compréhensible.
-- Sur iOS, ne pas promettre un upload poursuivi en arrière-plan lorsque Safari suspend l'onglet : persister l'état multipart nécessaire et permettre la reprise lorsque l'utilisateur revient dans l'application. Afficher une consigne de garder l'application au premier plan pendant les gros imports.
-
-### Formats V1
-Entrées initiales : MP4, MOV, M4V, MP3, WAV, M4A, AAC. La compatibilité réelle doit être testée avec FFmpeg et les médias iPhone. Refuser proprement un format non pris en charge.
-
-Les objets sont stockés sous des clés non devinables, par exemple :
-`private/{ownerId}/assets/{assetId}/original.ext`.
-
-D1 ne stocke que les métadonnées et les clés d'objet, jamais le contenu binaire.
-
-## 6. Bibliothèque d'accroches mémorisées
-
-### Fonctionnalités
-- Créer une accroche manuellement.
-- Modifier, archiver, réactiver ou supprimer une accroche.
-- Organiser par catégorie : découverte, régional, punchline, exclusivité, actualité, autre.
-- Marquer une accroche comme favorite.
-- Ajouter des variables permises : `{artist}`, `{track}`, `{region}`.
-- Prévisualiser le rendu sur une vidéo verticale.
-- Choisir une accroche précise ou un groupe d'accroches autorisées pour une campagne.
-- Option `Tirage aléatoire` : choisir parmi les accroches activées et autorisées, sans doublon dans un même lot sauf demande explicite.
-- Enregistrer une accroche créée pendant une campagne dans la bibliothèque.
-
-### Règles éditoriales
-- Ne pas générer de témoignage fictif présenté comme vécu par un fan.
-- Les phrases de type « j'ai découvert ce gars » ne sont utilisables que si le compte et le contexte ne prétendent pas à une expérience personnelle fictive ; préférer une formulation éditoriale honnête si le compte est label-affilié.
-- Les mentions de département, ville, date de sortie, exclusivité ou popularité doivent être rattachées à des données validées ou écrites/confirmées par l'utilisateur.
-
-## 7. Templates de vidéo
-
-### Principes
-- Montage simple uniquement.
-- Ratio cible : 9:16.
-- Export cible : 1080 × 1920, MP4, H.264 + AAC.
-- Durée cible configurable ; preset initial 12–25 secondes.
-- Texte intégré dans des zones sûres (ne pas placer l'accroche sous les contrôles TikTok ou au bord de l'écran).
-- Le texte doit rester lisible sur petits écrans.
-- Identification artiste/titre facultative et contrôlable.
-- Aucun filigrane ajouté automatiquement.
-
-### Paramètres sauvegardés du template
-- Texte/variable et position.
-- Police autorisée, taille, graisse, couleur, contour/ombre.
-- Largeur max et alignement.
-- Fond ou cartouche facultatif.
-- Marges de sécurité.
-- Option afficher artiste/titre.
-- Paramètres d'encodage.
-
-La V1 peut proposer 3 à 5 templates sobres, dont un modèle principal « accroche + extrait ». Les huit accroches d'exemple ne nécessitent pas huit moteurs de montage distincts.
-
-## 8. Mode A — Clip seul
-
-### Écran de création
-Champs :
-- Clip source (obligatoire).
-- Artiste et morceau (facultatif mais recommandé).
-- Campagne (obligatoire ; créer à la volée possible).
-- Nombre de vidéos à générer (défaut 5 ; minimum 1 ; maximum restant jusqu'à 50 dans la campagne).
-- Durée cible (preset 12–25 s, modifiable).
-- Source des passages : sélection manuelle ou propositions simples.
-- Accroche : texte manuel, texte mémorisé précis ou tirage aléatoire dans une sélection.
-- Template visuel.
-- Compte(s) cible(s) à proposer pour la distribution (pas de publication automatique).
-
-### Sélection des passages
-- L'utilisateur peut saisir `start_time` et `end_time` pour chaque passage.
-- L'interface pourra afficher une timeline simple avec aperçu vidéo et poignées de sélection si faisable sur mobile.
-- Le bouton `Proposer 5 passages` propose des fenêtres réparties sur la source, en excluant les durées insuffisantes ; l'utilisateur peut les ajuster.
-- Ne pas prétendre reconnaître les passages les plus viraux ou les meilleures punchlines.
-- Contrôler que chaque segment reste dans la durée source.
-
-### Génération
-- Créer un `render_batch` et N `render_jobs`.
-- Chaque job contient source, in/out, accroche résolue, template versionné et paramètres audio/vidéo.
-- Le disque d'un Container est éphémère : les fichiers temporaires ne sont jamais la source de vérité. Les checkpoints et résultats doivent être persistés dans D1/R2/Workflow.
-- Chaque résultat reçoit un aperçu et un statut.
-- Un retry ne doit pas créer de doublon de résultat.
-
-## 9. Mode B — Vidéo + audio séparés
-
-### Écran de création
-Champs :
-- Vidéo source (obligatoire).
-- Audio source (obligatoire).
-- Artiste/morceau/campagne.
-- Nombre de vidéos (défaut 5, maximum selon capacité de campagne).
-- Durée cible.
-- Plages audio : sélection manuelle ou propositions réparties.
-- Plages vidéo : sélection manuelle ou propositions réparties.
-- Comportement audio original de la vidéo : muet par défaut ; option conserver/mixer si droits et besoin.
-- Bibliothèque d'accroches à utiliser.
-- Template.
-
-### Règles de synchronisation
-- L'audio choisi est la piste principale par défaut.
-- Si l'audio original est conservé, son niveau doit être contrôlable et le mixage doit éviter l'écrêtage.
-- Si le clip source est plus court que l'audio, ne pas boucler automatiquement sans choix explicite.
-- Si la vidéo est plus courte que la durée cible, proposer un recadrage de durée ou refuser le job ; ne pas répéter en boucle par défaut.
-- Les offsets audio et vidéo sont conservés dans les paramètres de génération.
-
-## 10. Campagnes et limite de 50 vidéos
-
-Une campagne regroupe jusqu'à 50 vidéos candidates dans la V1.
-
-- `campaign_capacity = 50` par défaut, non modifiable dans la V1 sans paramètre administrateur.
-- Le compteur affiche `x / 50` dès la création du lot.
-- Plusieurs lots de génération peuvent alimenter la même campagne.
-- Le système doit refuser un lot qui dépasserait la capacité restante et expliquer combien de vidéos peuvent encore être créées.
-- Un rendu supprimé/refusé libère ou non la capacité selon une règle explicite : recommandation V1, seules les vidéos conservées comme candidates comptent dans le plafond ; conserver l'historique des rendus supprimés.
-
-## 11. Validation batch et retouche individuelle
-
-### États
-`draft` → `queued` → `processing` → `review` → `approved` / `partially_approved` → `exported`.
-
-Un élément peut être `rejected` sans rejeter le reste du lot.
-
-### Validation globale
-- Écran de revue avec grille des aperçus.
-- Bouton `Valider le lot`.
-- Possibilité de décocher/refuser certains éléments avant validation.
-- Afficher nombre validé, refusé, en erreur.
-- Exiger une confirmation avant d'approuver un lot qui contient un morceau inédit ou un média avec droits `pending`.
-
-### Modification d'une vidéo
-- Ouvrir l'élément.
-- Modifier l'accroche/texte, les retours à la ligne et éventuellement le passage.
-- Sauvegarder comme nouvelle version des paramètres.
-- Relancer le rendu de cet élément uniquement.
-- Conserver l'ancienne version et l'historique des paramètres.
-- Afficher clairement la version active.
-
-## 12. Réutilisation entre comptes et calendrier
-
-### Comptes
-5 comptes configurés par l'administrateur, avec nom affiché, identifiant TikTok, rôle éditorial, bio/mention d'affiliation et état actif/inactif. Ne pas stocker les mots de passe TikTok.
-
-### Affectations
-Une vidéo approuvée peut recevoir plusieurs `publication_assignments`, un par compte/date.
-
-### Règle des sept jours
-- Chaque vidéo est liée à une `creative_family_id`.
-- Lorsqu'une affectation est prévue sur un autre compte, le calendrier vérifie la dernière publication de cette famille.
-- Par défaut, imposer 7 × 24 heures entre deux publications de la même famille sur des comptes différents.
-- Afficher la date la plus tôt autorisée.
-- L'administrateur peut déroger avec confirmation et journaliser le motif.
-- Les modifications de quelques secondes dans le point de coupe sont enregistrées comme variante mineure ; elles ne doivent pas être présentées comme une méthode pour tromper les mécanismes anti-spam.
-
-Le calendrier est un outil de préparation. La publication réelle est effectuée manuellement dans l'application TikTok ou TikTok Studio. L'utilisateur marque ensuite la publication comme effectuée et peut saisir l'URL/date/heure réelles.
-
-### Cadence
-Cible éditoriale : 2 publications/jour/compte (10 par jour sur cinq comptes). Cette cible n'est pas une obligation technique et doit pouvoir être ajustée. Un contrôle de charge doit avertir lorsque le planning est irréaliste.
-
-## 13. Export et publication manuelle
-
-Pour chaque publication préparée :
-- Fichier MP4 téléchargeable.
-- Légende proposée, modifiable.
-- Hashtags proposés, modifiables et non obligatoires.
-- Compte cible.
-- Date cible.
-- Notes éditoriales et mention de transparence si nécessaire.
-- Bouton copier la légende.
-- Statut : `ready`, `scheduled_manually`, `published`, `skipped`, `failed`.
-
-V1 ne doit pas se connecter aux comptes TikTok, stocker leurs identifiants, automatiser le scroll, simuler des actions utilisateur ou publier sans consentement. Une intégration API officielle ne pourra être étudiée que dans une phase future distincte après vérification des règles et autorisations actuelles.
-
-## 14. Architecture asynchrone du rendu
-
-### Cycle de vie
-1. Worker vérifie l'authentification, les quotas, les métadonnées et les droits.
-2. Le navigateur envoie directement les fichiers à R2 via URLs temporaires.
-3. Worker confirme l'upload et crée les enregistrements D1.
-4. L'utilisateur lance un batch ; Worker crée un workflow.
-5. Workflow découpe le lot en jobs idempotents.
-6. Container récupère les sources depuis R2 et rend le sous-lot.
-7. Container envoie chaque résultat vers R2.
-8. Worker/Workflow met à jour D1 et la progression.
-9. Le navigateur interroge le statut ou reçoit un événement de progression.
-10. La revue est accessible lorsque le lot est en `review`.
-
-### Résilience
-- Identifiant unique de batch et de job.
-- Clé d'idempotence pour empêcher les doubles exports lors des retries.
-- Reprise des jobs échoués sans relancer les jobs réussis, y compris si un Container est arrêté ou redémarré par la plateforme.
-- Timeout, nombre de retries et erreurs catégorisées.
-- Journal d'événements.
-- Suppression du répertoire temporaire après rendu.
-- Limite de concurrence et contrôle des dépenses.
-
-## 15. Modèle de données minimal
-
-Tables recommandées :
-
-- `users`
-- `artists`
-- `tracks`
-- `media_assets`
-- `accounts`
-- `text_presets`
-- `text_categories`
-- `templates`
-- `campaigns`
-- `render_batches`
-- `render_jobs`
-- `rendered_videos`
-- `creative_families`
-- `publication_assignments`
-- `publication_events`
-- `metrics_snapshots`
-- `audit_events`
-
-Les relations, index et contraintes doivent être documentés dans des migrations D1 versionnées. Les timestamps sont en UTC ISO-8601 ; l'interface les affiche selon le fuseau local (Europe/Paris par défaut, configurable).
-
-## 16. Écrans minimums
-
-### Accueil
-- Campagnes actives.
-- Rendements en cours et erreurs.
-- Stockage utilisé / quota indicatif.
-- Boutons `Créer depuis un clip` et `Créer avec vidéo + audio`.
-
-### Bibliothèque
-- Filtres par artiste/type/statut.
-- Aperçu vidéo/audio.
-- Détails techniques (durée, taille, résolution, codec si disponibles).
-- Droits et statut de sortie.
-
-### Accroches
-- Liste/recherche/catégories.
-- Création et édition rapide.
-- Activation et sélection par lot.
-
-### Génération
-- Workflow en étapes courtes.
-- Barre de progression d'upload et de rendu.
-- Aperçu des segments et du texte.
-- Récapitulatif avant génération.
-
-### Revue batch
-- Grille verticale des 50 éléments maximum.
-- Validation globale et exclusion individuelle.
-- Modification d'un texte et nouveau rendu ciblé.
-
-### Calendrier
-- Vue semaine et liste mobile.
-- Filtres par compte, artiste, campagne et famille créative.
-- Conflits de fenêtre de 7 jours.
-- État prévu/réel.
-
-## 17. Critères d'acceptation V1
-
-### Accessibilité
-- Application utilisable sur Safari iOS récent et navigateur desktop courant.
-- Parcours de création réalisable sur iPhone sans écran horizontal obligatoire.
-- Un upload volumineux interrompu par la mise en veille/suspension Safari peut reprendre au retour dans l'application ; aucun fonctionnement en arrière-plan iOS n'est promis.
-- Upload d'un fichier vidéo depuis Photos/Fichiers avec progression.
-- Reprise d'upload après interruption lorsque la stratégie multipart est activée.
-
-### Mode A
-- Import d'un clip de 3 minutes.
-- Proposition ou sélection de cinq segments.
-- Application d'une accroche mémorisée.
-- Génération de cinq MP4 valides.
-- Modification d'une accroche et rerendu de cette seule vidéo.
-
-### Mode B
-- Import d'une vidéo et d'un audio distinct.
-- Choix d'un segment audio et d'un segment vidéo.
-- Génération de cinq vidéos avec la piste audio souhaitée.
-- Vérification de la synchronisation, de la durée et du niveau audio.
-
-### Campagne et batch
-- Création d'une campagne jusqu'à 50 vidéos.
-- Refus clair en cas de dépassement.
-- Validation globale et exclusion d'un seul élément.
-- Les jobs réussis ne sont pas relancés lors d'un retry du batch.
-
-### Planning
-- Cinq comptes paramétrés.
-- Deux affectations quotidiennes par compte possibles.
-- Une même famille créative ne peut être planifiée sur deux comptes à moins de 7 jours sans dérogation confirmée.
-- L'historique des publications est conservé.
-
-### Sécurité et coûts
-- Les médias ne sont pas publics par défaut.
-- Aucune clé secrète dans le code client.
-- Aucun rendu ne démarre sans contrôle de quota et de capacité.
-- Les dépenses Cloudflare sont plafonnées/alertées avant le pilote.
-
-## 18. Découpage des tests
-
-- Unitaires : résolution d'accroches, limites campagne, calcul des intervalles, variables de textes, construction des paramètres FFmpeg.
-- Intégration : D1, URLs signées R2, CORS, workflow, container, transfert R2.
-- Média : durée, résolution, ratio, codecs, audio, synchronisation, lisibilité du texte, absence de clipping.
-- E2E : création campagne, Mode A, Mode B, validation batch, édition d'une vidéo, affectation compte, export.
-- Mobile : Safari iOS, sélection de vidéo depuis Photos/Fichiers, upload interrompu/repris, navigation pendant rendu.
-
-## 19. Hors périmètre
-
-Pas de publication automatique TikTok, de navigateur piloté, de rotation d'identités, de fausse activité de fans, de scraping, de génération IA de clips, ni de détection prétendument intelligente des passages les plus viraux dans la V1.
+# EDS Studio — Spécifications fonctionnelles V1
+
+**Version :** 2.0 — refonte du périmètre  
+**Produit :** outil web personnel de préparation et de montage automatique de clips courts  
+**Référence :** `PROJECT_STATE.md` et `docs/ROADMAP.md`
+
+## 1. Objectif
+
+EDS Studio transforme une ou plusieurs vidéos sources, avec éventuellement une piste audio séparée, en un lot de clips courts prêts à être vérifiés puis exportés.
+
+Le fonctionnement doit être mécanique, prévisible et contrôlable. L'utilisateur choisit les passages ou définit les règles de découpage. Le logiciel applique les paramètres de montage et produit les fichiers.
+
+**Aucune IA ne détecte, ne classe ni ne sélectionne automatiquement les meilleurs moments.** Aucun agent conversationnel ou système d'analyse éditoriale n'est requis pour la V1.
+
+L'application est destinée à un seul utilisateur, pour des sessions de production ponctuelles. La publication sur les plateformes reste manuelle et extérieure à EDS Studio.
+
+## 2. Principes non négociables
+
+- Un utilisateur propriétaire ; pas de multi-tenant ni de gestion d'équipe.
+- Interface privée, utilisable sur iPhone Safari et ordinateur.
+- Montage automatisé par paramètres explicites, presets et FFmpeg.
+- Aucun original n'est écrasé.
+- Aucun média n'est public par défaut.
+- Pas de connexion aux comptes sociaux et pas de publication automatique.
+- Pas de détection IA de moments ou de génération de contenu par IA.
+- Pas de fausses expériences personnelles ou de témoignages présentés comme indépendants. Les templates sont des accroches éditoriales et promotionnelles dont le caractère affilié doit rester honnête.
+- Les rendus et sources temporaires sont supprimables ; politique de rétention simple et visible.
+- Ne pas ajouter de service cloud, base de données ou orchestration complexe sans nécessité démontrée par un prototype.
+
+## 3. Parcours utilisateur principal
+
+1. Ouvrir une nouvelle session de production.
+2. Importer une vidéo, ou plusieurs vidéos si le lot le nécessite.
+3. Importer éventuellement un fichier audio distinct.
+4. Choisir les passages en mode manuel, par intervalles, ou avec une combinaison des deux.
+5. Définir la durée de sortie entre 10 et 60 secondes.
+6. Choisir les phrases et templates visuels à appliquer.
+7. Choisir les options audio, le cadrage et les filtres.
+8. Définir les variantes à produire, avec la possibilité de réutiliser un même passage.
+9. Lancer la génération en lot.
+10. Prévisualiser, corriger ou supprimer individuellement les résultats.
+11. Télécharger les clips individuellement ou dans une archive ZIP.
+12. Terminer la session et supprimer les médias temporaires si souhaité.
+
+## 4. Import des médias
+
+### Vidéo
+- Formats à prendre en charge après tests : MP4, MOV et M4V.
+- Afficher le nom, le type, la taille et la durée lorsque celle-ci peut être lue.
+- Permettre de prévisualiser la vidéo.
+- Valider les fichiers réels au-delà de leur seule extension.
+- Gérer les erreurs d'import et éviter les doublons accidentels.
+
+### Audio séparé
+- Formats à tester : MP3, WAV, M4A et AAC.
+- L'audio séparé est facultatif.
+- Permettre de prévisualiser la piste et de sélectionner son point de départ.
+- Ne pas boucler automatiquement une piste ou une vidéo sans option explicite.
+
+### Stockage et durée de conservation
+- Privilégier le traitement local lorsque les performances sur l'appareil le permettent.
+- Si le rendu serveur est nécessaire, utiliser un stockage temporaire privé avec suppression/rétention documentée.
+- R2 peut être conservé pour l'upload temporaire si le prototype prouve que c'est le meilleur compromis.
+- D1 n'est pas obligatoire : les préférences et templates peuvent être conservés localement tant qu'aucune synchronisation multi-appareil n'est nécessaire.
+- La création ou la conservation de ressources cloud payantes doit être justifiée par une mesure réelle.
+
+## 5. Découpage vidéo — deux modes obligatoires
+
+### Mode A : sélection manuelle
+L'utilisateur définit pour chaque extrait :
+- la source ;
+- le point de début ;
+- le point de fin ;
+- éventuellement le point de départ de la piste audio séparée.
+
+L'interface doit permettre une sélection précise via une timeline et/ou des champs temporels. La précision réellement atteignable doit être testée avec les codecs et keyframes des médias pris en charge.
+
+### Mode B : découpage par intervalles
+L'utilisateur configure explicitement :
+- le point de départ du découpage ;
+- la durée de chaque extrait ;
+- l'intervalle ou le pas entre deux débuts d'extraits ;
+- le nombre d'extraits à créer ;
+- éventuellement la limite de fin.
+
+Le moteur calcule les plages sans analyse sémantique ou détection IA.
+
+### Mode C : combinaison
+L'utilisateur peut ajouter à un même lot :
+- des passages manuellement sélectionnés ;
+- des passages créés par la règle d'intervalles ;
+- des duplications volontaires de certains passages pour fabriquer des variantes.
+
+### Contraintes
+- Durée finale visée : 10 à 60 secondes par clip.
+- Vérifier que les points de coupe restent dans la durée disponible.
+- Refuser ou signaler les plages impossibles.
+- Ne pas boucler la vidéo automatiquement pour atteindre la durée demandée.
+- Afficher la liste des passages calculés avant le rendu.
+
+## 6. Templates de phrases et habillage
+
+L'utilisateur peut :
+- créer, modifier, dupliquer, classer, archiver et supprimer ses phrases ;
+- organiser les phrases en catégories ;
+- choisir une phrase précise ou appliquer une sélection à un lot ;
+- modifier le texte d'un clip après application ;
+- enregistrer des styles d'habillage réutilisables.
+
+Paramètres de texte :
+- contenu et retours à la ligne ;
+- position dans l'image ;
+- taille, police disponible, graisse et couleur ;
+- contour, ombre ou cartouche ;
+- largeur maximale et alignement ;
+- durée d'apparition et de disparition ;
+- marges de sécurité pour l'interface verticale.
+
+Les textes doivent être intégrés au fichier final. Leur modification après génération déclenche le rendu du clip concerné, sans reconstruire le reste du lot.
+
+Les templates sont des outils de rédaction promotionnelle. Ils ne doivent pas inventer une expérience vécue, une réaction personnelle ou une découverte indépendante. Les comptes affiliés au label ne doivent pas se présenter comme des avis spontanés de tiers.
+
+## 7. Montage et rendu
+
+### Paramètres de sortie
+- Format vertical 9:16.
+- Cible de sortie : MP4, 1080 × 1920 lorsque la source et les ressources le permettent.
+- Encodage cible : H.264 et AAC.
+- Respecter la durée et les plages choisies.
+- Préserver l'original.
+- Aucun filigrane automatique.
+
+### Audio
+Trois comportements :
+1. conserver l'audio original de la vidéo ;
+2. remplacer l'audio original par la piste importée ;
+3. mixer les deux avec réglages de volume.
+
+La synchronisation et le niveau sonore doivent être contrôlés. Pas de bouclage automatique sans choix explicite.
+
+### Filtres et cadrage
+- Quelques presets simples et reproductibles.
+- Recadrage vertical configurable : remplissage/cadrage, ajustement ou position manuelle lorsque disponible.
+- Les paramètres sont visibles et modifiables avant rendu.
+- Pas de montage complexe, d'effets génératifs ou d'amélioration IA.
+
+## 8. Variantes et génération par lot
+
+- Une session peut générer de 1 à 50 clips.
+- Un passage peut être réutilisé plusieurs fois.
+- Une variante peut associer un passage, une phrase, un style visuel, un filtre et des paramètres audio différents.
+- Les micro-ajustements de début/fin sont des paramètres créatifs explicites ; ils ne constituent pas une fonction de dissimulation de duplication ni de contournement des règles d'une plateforme.
+- L'utilisateur peut prévisualiser le récapitulatif du lot avant génération.
+- Une erreur sur un clip ne doit pas obliger à refaire les rendus déjà réussis.
+- Les fichiers ont des noms déterministes et compréhensibles.
+
+## 9. Édition et export
+
+### Prévisualisation
+- Grille ou liste des clips du lot.
+- Lecture individuelle.
+- Affichage des paramètres appliqués.
+- Modification du passage, du texte, du filtre ou de l'audio lorsque possible.
+- Suppression ou nouveau rendu d'un seul clip.
+
+### Export
+- MP4 individuel.
+- Export groupé ZIP.
+- Nom de fichier lisible, sans caractères invalides.
+- Archive contenant uniquement les clips sélectionnés et, si utile, un manifeste texte simple.
+- Téléchargement vérifié sur Safari iOS et ordinateur.
+
+La publication, la planification, la gestion des comptes sociaux et les statistiques restent hors de l'application.
+
+## 10. Architecture technique — choix à prouver
+
+L'architecture n'est pas figée avant le prototype de moteur.
+
+Composants envisagés :
+- React + TypeScript + Vite pour l'interface existante.
+- Worker Cloudflare pour servir l'application et sécuriser les opérations qui nécessitent un backend.
+- FFmpeg comme moteur de découpage et d'encodage.
+- Traitement local/FFmpeg.wasm à évaluer face à un rendu serveur isolé.
+- R2 uniquement si un transfert/stockage temporaire est nécessaire au mode de rendu retenu.
+- Persistance locale pour les préférences et templates en première intention.
+- Pas de D1, Workflows ou Containers métier par défaut : leur ajout doit être justifié par les tests de faisabilité, performances et coûts.
+
+Le prototype doit comparer les contraintes iPhone Safari, la taille des fichiers, la mémoire, les délais de rendu, la fiabilité et le coût. Aucun choix d'infrastructure ne doit reposer uniquement sur une préférence théorique.
+
+## 11. Hors périmètre V1
+
+- Détection ou sélection IA des meilleurs passages.
+- Analyse de musique, paroles, émotions ou viralité.
+- Génération vidéo, voix ou images par IA.
+- Comptes TikTok ou réseaux sociaux dans l'application.
+- Publication automatique, calendrier ou automatisation navigateur.
+- Gestion de campagnes marketing, artistes, morceaux ou statistiques de publication.
+- Gestion multi-utilisateurs.
+- Tableau de bord analytique.
+- Collaboration et rôles.
+- Infrastructure cloud dimensionnée pour un grand public.
+- Montage professionnel complexe.
+
+## 12. Critères d'acceptation V1
+
+### Import
+- Importer une vidéo et, en option, une piste audio distincte.
+- Prévisualiser les médias.
+- Reprendre ou signaler proprement un import interrompu.
+- Parcours vérifié sur iPhone et ordinateur.
+
+### Découpage
+- Découpage manuel correct.
+- Découpage par intervalles correct.
+- Combinaison des deux dans un même lot.
+- Durées de 10 à 60 secondes respectées.
+- Les passages répétés produisent les variantes attendues.
+
+### Montage
+- Texte correctement intégré et lisible dans le cadre vertical.
+- Filtres et cadrages appliqués.
+- Audio conservé, remplacé ou mixé selon le choix.
+- Durée, synchronisation et lecture vérifiées.
+
+### Lot et export
+- Générer 1, 5, 15 et 50 clips selon les capacités mesurées.
+- Corriger un clip sans relancer les autres.
+- Export MP4 individuel.
+- Export ZIP vérifié sur iPhone et ordinateur.
+
+### Sécurité et exploitation
+- Application privée.
+- Secrets uniquement côté serveur.
+- Fichiers temporaires privés et supprimables.
+- Aucun déploiement Production avant audit final et validation humaine.
+- Coûts et rétention documentés avant activation d'un rendu serveur payant.
+
+## 13. Règle de mise à jour documentaire
+
+Chaque phase suit obligatoirement le cycle :
+
+1. Lancement.
+2. Vérification du résultat et des critères.
+3. Corrections si nécessaire.
+4. Validation documentée.
+5. Déploiement Preview.
+
+La phase suivante ne commence qu'après validation de la précédente. La mise en ligne Production intervient seulement après la Phase 7, l'audit final et l'accord explicite du propriétaire.
