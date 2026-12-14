@@ -187,6 +187,7 @@ export default function App() {
   }
 
   function assignPhrase(clipId: string, phraseId: string) {
+    clearRenderedClips();
     const phrase = activePhrases.find((item) => item.id === phraseId);
     setClipAssignments((current) => ({
       ...current,
@@ -197,6 +198,7 @@ export default function App() {
   }
 
   function updateClipText(clipId: string, patch: Partial<ClipTextAssignment>) {
+    clearRenderedClips();
     setClipAssignments((current) => ({
       ...current,
       [clipId]: {
@@ -209,6 +211,7 @@ export default function App() {
   function applyPhraseToAll() {
     const phrase = activePhrases.find((item) => item.id === bulkTemplateId);
     if (!phrase) return;
+    clearRenderedClips();
     setClipAssignments((current) => {
       const next = { ...current };
       for (const clip of plannedClips) {
@@ -312,6 +315,7 @@ export default function App() {
       return;
     }
 
+    clearRenderedClips();
     if (audio) {
       URL.revokeObjectURL(audio.url);
       inputUrls.current.delete(audio.url);
@@ -339,6 +343,7 @@ export default function App() {
 
   function removeAudio() {
     if (!audio) return;
+    clearRenderedClips();
     URL.revokeObjectURL(audio.url);
     inputUrls.current.delete(audio.url);
     setAudio(null);
@@ -601,6 +606,7 @@ export default function App() {
               <span>Vidéo source</span>
               <select
                 value={selectedVideo?.id ?? ""}
+                disabled={renderingClipId !== null}
                 onChange={(event) => resetPlannerForVideo(event.currentTarget.value)}
               >
                 {videos.map((video) => (
@@ -614,6 +620,7 @@ export default function App() {
               <button
                 type="button"
                 className={clipMode === "manual" ? "mode-button active" : "mode-button"}
+                disabled={renderingClipId !== null}
                 onClick={() => {
                   clearRenderedClips();
                   setClipMode("manual");
@@ -624,6 +631,7 @@ export default function App() {
               <button
                 type="button"
                 className={clipMode === "interval" ? "mode-button active" : "mode-button"}
+                disabled={renderingClipId !== null}
                 onClick={() => {
                   clearRenderedClips();
                   setClipMode("interval");
@@ -634,6 +642,7 @@ export default function App() {
               <button
                 type="button"
                 className={clipMode === "mixed" ? "mode-button active" : "mode-button"}
+                disabled={renderingClipId !== null}
                 onClick={() => {
                   clearRenderedClips();
                   setClipMode("mixed");
@@ -755,6 +764,7 @@ export default function App() {
                       type="button"
                       className="remove-button"
                       onClick={() => {
+                        clearRenderedClips();
                         setManualClips((current) => current.filter((item) => item.id !== clip.id));
                         setIntervalClips((current) =>
                           current.filter((item) => item.id !== clip.id),
