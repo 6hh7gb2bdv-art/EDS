@@ -65,7 +65,7 @@ docker run --rm -p 127.0.0.1:8787:8787 eds-native-ffmpeg
 3. Dans un second terminal, installer les dépendances si nécessaire puis lancer l'interface :
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 npm run dev
 ```
 
