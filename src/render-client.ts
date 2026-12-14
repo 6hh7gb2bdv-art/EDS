@@ -58,7 +58,9 @@ export async function renderNativeClip(
   if (source.size < 1 || source.size > MAX_RENDER_SOURCE_BYTES) {
     throw new Error("La vidéo source doit peser au maximum 250 Mo pour le rendu.");
   }
-  if (!Number.isInteger(startMs) || startMs < 0) throw new Error("Le début de l'extrait est invalide.");
+  if (!Number.isInteger(startMs) || startMs < 0) {
+    throw new Error("Le début de l'extrait est invalide.");
+  }
   if (!Number.isInteger(durationMs) || durationMs < 10_000 || durationMs > 60_000) {
     throw new Error("La durée de l'extrait doit être comprise entre 10 et 60 secondes.");
   }
