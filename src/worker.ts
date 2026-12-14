@@ -326,11 +326,14 @@ export async function handleRenderApi(
   const jobMatch = path.match(
     /^\/api\/render\/jobs\/([a-zA-Z0-9_-]{8,80})(?:\/(video|audio|render))?$/,
   );
-  const validJobRequest =
+  const validJobRequest = Boolean(
     jobMatch &&
-    ((jobMatch[2] === "video" || jobMatch[2] === "audio" || jobMatch[2] === "render") &&
-      request.method === "POST" ||
-      !jobMatch[2] && request.method === "DELETE");
+      (((jobMatch[2] === "video" ||
+        jobMatch[2] === "audio" ||
+        jobMatch[2] === "render") &&
+        request.method === "POST") ||
+        (!jobMatch[2] && request.method === "DELETE")),
+  );
   if (!healthRequest && !validJobRequest) {
     return json({ error: jobMatch ? "method_not_allowed" : "not_found" }, jobMatch ? 405 : 404);
   }
