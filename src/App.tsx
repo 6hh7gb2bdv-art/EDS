@@ -1032,8 +1032,8 @@ export default function App() {
           </span>
         </div>
         <p className="section-description">
-          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à 250
-          Mo chacune.
+          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio
+          limitées à 250 Mo chacune.
         </p>
         <div className="planner-input-grid">
           <label className="planner-field">
@@ -1068,7 +1068,8 @@ export default function App() {
         {selectedVideo && selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES && (
           <div className="notice notice-error" role="alert">
             <p>
-              Cette source dépasse 250 Mo. Le prototype natif limite chaque média à 250 Mo par rendu.
+              Cette source dépasse 250 Mo. Le prototype natif limite chaque média à 250 Mo par
+              rendu.
             </p>
           </div>
         )}
