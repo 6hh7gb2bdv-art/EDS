@@ -189,7 +189,7 @@ const server = createServer(async (req, res) => {
       const mode = url.searchParams.get("audioMode") ?? "preserve";
       const overlay = (url.searchParams.get("text") ?? "EDS STUDIO").slice(0, 100);
       const presetId = url.searchParams.get("preset") ?? "editorial";
-      const preset = TEXT_PRESETS[presetId];
+      const preset = Object.hasOwn(TEXT_PRESETS, presetId) ? TEXT_PRESETS[presetId] : null;
       const cropX = Number(url.searchParams.get("cropX") ?? 0.5);
       if (!Number.isFinite(startMs) || startMs < 0 || !Number.isInteger(startMs))
         return sendJson(res, 400, { error: "invalid_start_ms" });
@@ -216,11 +216,15 @@ const server = createServer(async (req, res) => {
         (stream) => stream.codec_type === "audio",
       );
       const outputPath = join(directory, `render-${randomUUID()}.mp4`);
-      const overlayPath = join(directory, `overlay-${randomUUID()}.txt`);
-      const overlayText = preset.uppercase ? (overlay || "EDS STUDIO").toLocaleUpperCase("fr-FR") : overlay || "EDS STUDIO";
-      await writeFile(overlayPath, overlayText, "utf8");
-      const textBox = preset.box ? ":box=1:boxcolor=black@0.55:boxborderw=18" : ":box=0";
-      const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX}:y=0,setsar=1,drawtext=fontfile=${preset.fontFile}:textfile='${overlayPath}':x=${preset.x}:y=h*0.78:fontsize=${preset.fontSize}:fontcolor=white:borderw=3:bordercolor=black${textBox}`;
+      let textFilter = "";
+      if (overlay.length > 0) {
+        const overlayPath = join(directory, `overlay-${randomUUID()}.txt`);
+        const overlayText = preset.uppercase ? overlay.toLocaleUpperCase("fr-FR") : overlay;
+        await writeFile(overlayPath, overlayText, "utf8");
+        const textBox = preset.box ? ":box=1:boxcolor=black@0.55:boxborderw=18" : ":box=0";
+        textFilter = `,drawtext=fontfile=${preset.fontFile}:textfile='${overlayPath}':x=${preset.x}:y=h*0.78:fontsize=${preset.fontSize}:fontcolor=white:borderw=3:bordercolor=black${textBox}`;
+      }
+      const baseFilter = `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:x=(in_w-out_w)*${cropX}:y=0,setsar=1${textFilter}`;
       const args = ["-hide_banner", "-y", "-ss", (startMs / 1000).toFixed(3), "-i", videoFile];
       if (mode !== "preserve") args.push("-i", join(directory, audioFile));
       args.push("-t", (durationMs / 1000).toFixed(3));
