@@ -1,3 +1,5 @@
+import { createId } from "./id";
+
 export const MAX_RENDER_SOURCE_BYTES = 250 * 1024 * 1024;
 
 export type RenderAudioMode = "preserve" | "replace" | "mix";
@@ -80,7 +82,7 @@ export async function renderNativeClip(
     throw new Error("La piste audio dépasse la limite de 250 Mo.");
   }
 
-  const jobId = crypto.randomUUID().replaceAll("-", "");
+  const jobId = createId().replaceAll("-", "");
   const jobPath = `/api/render/jobs/${jobId}`;
 
   try {
