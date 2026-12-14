@@ -50,10 +50,7 @@ describe("renderNativeClip", () => {
       )
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
 
-    await renderNativeClip(
-      { ...options, audio: audioFile(), audioMode: "replace" },
-      fetcher,
-    );
+    await renderNativeClip({ ...options, audio: audioFile(), audioMode: "replace" }, fetcher);
 
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect(String(fetcher.mock.calls[1]?.[0])).toMatch(/\/audio$/);
@@ -62,9 +59,9 @@ describe("renderNativeClip", () => {
 
   it("rejects replacement or mixing without an external audio file", async () => {
     const fetcher = vi.fn<typeof fetch>();
-    await expect(
-      renderNativeClip({ ...options, audioMode: "mix" }, fetcher),
-    ).rejects.toThrow("Ajoute une piste audio");
+    await expect(renderNativeClip({ ...options, audioMode: "mix" }, fetcher)).rejects.toThrow(
+      "Ajoute une piste audio",
+    );
     expect(fetcher).not.toHaveBeenCalled();
   });
 
