@@ -24,7 +24,7 @@ jobs:
       - name: Temporary Prettier diagnostic
         run: |
           npm run format
-          git diff -- src/App.tsx src/render-client.ts src/render-client.test.ts src/styles.css src/worker.ts src/worker.test.ts prototypes/native/cloudflare/src/worker.js
+          git diff -- src/App.tsx src/render-client.ts src/render-client.test.ts src/styles.css src/worker.ts src/worker.test.ts prototypes/native/cloudflare/src/worker.js docs/PHASE_4_NATIVE_INTEGRATION.md docs/ROADMAP.md PROJECT_STATE.md
       - name: Lint
         run: npm run lint
       - name: Unit tests
