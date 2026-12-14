@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { validateMediaFile } from "./media-files";
+import { createId } from "./id";
 import { MAX_RENDER_SOURCE_BYTES, renderNativeClip, type RenderAudioMode } from "./render-client";
 import {
   createPhraseTemplate,
@@ -35,7 +36,7 @@ const AUDIO_ACCEPT = ".mp3,.wav,.m4a,.aac,audio/mpeg,audio/wav,audio/x-wav,audio
 
 function createMedia(file: File): LocalMedia {
   return {
-    id: crypto.randomUUID(),
+    id: createId(),
     file,
     url: URL.createObjectURL(file),
     duration: null,
