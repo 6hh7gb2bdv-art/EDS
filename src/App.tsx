@@ -374,7 +374,7 @@ export default function App() {
     try {
       const result = await renderNativeClip({
         source: selectedVideo.file,
-        audio,
+        audio: audio?.file ?? null,
         startMs: clip.startMs,
         durationMs: clip.endMs - clip.startMs,
         text: assignment.text,
