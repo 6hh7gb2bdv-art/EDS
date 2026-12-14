@@ -324,7 +324,7 @@ export async function handleRenderApi(
   const path = url.pathname;
   const healthRequest = path === "/api/render/health" && request.method === "GET";
   const jobMatch = path.match(
-    /^\\/api\\/render\\/jobs\\/([a-zA-Z0-9_-]{8,80})(?:\\/(video|audio|render))?$/,
+    /^\/api\/render\/jobs\/([a-zA-Z0-9_-]{8,80})(?:\/(video|audio|render))?$/,
   );
   const validJobRequest =
     jobMatch &&
