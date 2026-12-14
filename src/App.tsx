@@ -1198,8 +1198,8 @@ export default function App() {
       </section>
 
       <footer className="studio-footer">
-        <span>EDS STUDIO · PHASE 1</span>
-        <span>Import · Découpage</span>
+        <span>EDS STUDIO · PHASE 4</span>
+        <span>Import · Découpage · Rendu</span>
       </footer>
     </main>
   );
