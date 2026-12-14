@@ -185,51 +185,41 @@ La phase suivante ne commence que lorsque la précédente est validée. Un contr
 
 ## Phase 4 — Intégration du moteur natif FFmpeg
 
-**Décision validée par l'utilisateur le 13 décembre 2026 :** FFmpeg natif est le moteur de référence d'EDS Studio. FFmpeg.wasm n'est pas retenu pour le parcours principal en raison de ses performances nettement inférieures dans les benchmarks disponibles. Son prototype reste isolé comme preuve comparative, sans être intégré à l'application.
+**Décision validée par l'utilisateur le 13 décembre 2026 :** FFmpeg natif est le moteur de référence d'EDS Studio. FFmpeg.wasm est écarté du parcours principal et conservé comme prototype comparatif.
 
-### Preuves disponibles
+### Preuves déjà disponibles
 - Le prototype natif a généré des clips de 10, 15, 30 et 60 secondes à partir d'un média utilisateur MP4 H.264/AAC de 109,8 Mo.
-- Les sorties ont été contrôlées : MP4 H.264/AAC, 1080 × 1920, 30 i/s, durée attendue, piste audio présente.
+- Les sorties ont été contrôlées : MP4 H.264/AAC, 1080 × 1920, 30 i/s, durée attendue et piste audio.
 - Le cadrage horizontal ajustable a permis de conserver le sujet sur le média de test.
-- Le prototype natif a aussi passé les tests Docker/CI sur une source synthétique, avec remplacement et mixage audio.
-- FFmpeg.wasm a été mesuré dans Chromium headless sur source synthétique uniquement ; il est environ 14 fois plus lent dans la comparaison CI commune. Ce résultat n'est pas un test Safari iPhone.
+- Les tests Docker/CI natifs précédents ont validé les quatre durées et les flux de remplacement/mixage audio sur source synthétique.
 
-### Lancement
-- Prendre le prototype natif comme base d'intégration.
-- Définir le contrat entre l'interface et le moteur : sources, segments, texte, cadrage, filtres, audio, progression, annulation et suppression des temporaires.
-- Garder le moteur natif isolé du Worker principal jusqu'à validation de son exécution en environnement représentatif.
+### Intégration écrite
+- Client de rendu React : validation des paramètres, upload vidéo/audio en flux, rendu MP4 et suppression du job temporaire.
+- Interface : génération individuelle par extrait, mode audio, cadrage horizontal, presets textuels et téléchargement.
+- Worker EDS : routes `/api/render/*` protégées par le contrôle JWT Access existant ; proxy HTTPS facultatif vers `FFMPEG_SERVICE_URL`.
+- Service de rendu isolé : validation indépendante du JWT Access avant accès au Container.
+- Service natif : presets Éditorial/Impact/Minimal, absence de texte respectée, nettoyage TTL des jobs temporaires et limite de 250 Mo par source.
+- Vite : proxy local vers le serveur natif pour les essais sans Cloudflare.
+- Contrat et procédure locale documentés dans `docs/PHASE_4_NATIVE_INTEGRATION.md`.
 
-### Vérification
-- Revalider le prototype natif sur le média utilisateur et vérifier le rapport de rendu, le cadrage, la synchronisation et la lecture.
-- Vérifier les flux audio : conservation, remplacement et mixage avec niveaux contrôlés.
-- Tester erreurs, annulation, répétition d'un job, nettoyage et limites de taille.
-- Tester le format MOV/HEVC iPhone si disponible.
-- Exécuter un smoke test et un benchmark dans l'environnement serveur cible (Cloudflare Container) avant de le retenir comme hébergement.
-- Mesurer démarrage à froid, CPU, mémoire, disque temporaire, transfert et coût. Aucun test facturable sans accord explicite.
-- Vérifier les licences et notices FFmpeg/paquets système utilisés dans l'image native.
+### Vérification à effectuer
+- CI : formatage, lint, tests unitaires, build et smoke/benchmark Docker natif sur la branche finale.
+- Essai local complet avec Docker : import, rendu, téléchargement et lecture MP4.
+- Vérifier durée, codecs, résolution, FPS, texte, cadrage et audio.
+- Tester conservation, remplacement et mixage audio sur média réel.
+- Tester MOV/HEVC iPhone et Safari iPhone.
+- Tester erreurs d'upload, échec FFmpeg, suppression et purge des jobs.
+- Revue de licence FFmpeg native.
+- Progression fine et annulation non implémentées à ce stade ; génération en lot réservée à la Phase 5.
 
-### Corrections
-- Corriger les écarts entre l'aperçu et le rendu final, notamment le cadrage.
-- Épingler les versions FFmpeg et de l'image système.
-- Ajouter des erreurs compréhensibles, progression, annulation et nettoyage garanti.
-- Préserver les originaux ; limiter la durée de vie des médias et rendus temporaires.
-- Ne pas ajouter D1, Workflows ou une ressource payante non validée.
+### Environnement distant et coûts
+- `FFMPEG_SERVICE_URL` n'est pas configurée dans le dépôt ; le proxy répond 503 tant que le service n'est pas explicitement raccordé.
+- Le Worker/Container de rendu est isolé et protégé par une seconde vérification JWT Access.
+- Aucun Container Cloudflare n'a été déployé ; aucun coût cloud supplémentaire n'a été engagé.
+- Un test distant nécessite Workers Paid. Avant toute activation : valider le plan, le coût, la capacité, les limites mémoire/disque et les démarrages à froid.
+- Aucun déploiement Production.
 
-### Validation
-- Rendu réussi de clips 10, 15, 30 et 60 s sur médias représentatifs.
-- Sorties conformes : ratio 9:16, résolution, codec, durée, son, synchronisation et texte.
-- Audio source, remplacement et mixage vérifiés.
-- Cadrage ajustable cohérent entre aperçu et fichier final.
-- Annulation, erreurs, retries et nettoyage testés.
-- Capacité et coût du moteur d'exécution cible mesurés et acceptés.
-- Revue de sécurité et de licence documentée.
-
-### Déploiement
-- Intégrer le moteur natif derrière une interface de service isolée.
-- Déployer et vérifier en Preview uniquement après réussite des contrôles et validation des coûts.
-- Aucun Container payant ni déploiement Production n'est autorisé par la seule sélection du moteur.
-
-**État :** moteur natif sélectionné ; Phase 4 reste ouverte jusqu'à intégration, validation de l'environnement d'exécution cible et recette Preview.
+**État :** moteur natif sélectionné et première intégration applicative écrite ; Phase 4 reste ouverte jusqu'à réussite de la CI, recette locale sur média réel, contrôles de sécurité/licence et décision explicite sur l'environnement distant.
 
 ## Phase 5 — Variantes et génération en lot
 
