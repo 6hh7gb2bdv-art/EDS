@@ -100,6 +100,7 @@ export default function App() {
   const [cropXPercent, setCropXPercent] = useState(50);
   const [audioMode, setAudioMode] = useState<RenderAudioMode>("preserve");
   const renderedUrls = useRef(new Set<string>());
+  const renderGeneration = useRef(0);
 
   useEffect(
     () => () => {
@@ -138,6 +139,7 @@ export default function App() {
   );
 
   function clearRenderedClips() {
+    renderGeneration.current += 1;
     for (const url of renderedUrls.current) URL.revokeObjectURL(url);
     renderedUrls.current.clear();
     setRenderedClips({});
@@ -392,6 +394,7 @@ export default function App() {
       text: "",
       presetId: "editorial" as TextPresetId,
     };
+    const generation = renderGeneration.current;
     setRenderingClipId(clip.id);
     setRenderError("");
     try {
@@ -405,6 +408,7 @@ export default function App() {
         cropX: cropXPercent / 100,
         audioMode,
       });
+      if (generation !== renderGeneration.current) return;
       const objectUrl = URL.createObjectURL(result);
       const previousUrl = renderedClips[clip.id];
       if (previousUrl) {
