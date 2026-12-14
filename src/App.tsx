@@ -1027,12 +1027,12 @@ export default function App() {
             <p className="eyebrow">PHASE 4 · FFmpeg NATIF</p>
             <h2>Générer les extraits</h2>
           </div>
-<span className="source-count">
+          <span className="source-count">
             {Object.keys(renderedClips).length}/{plannedClips.length}
           </span>
         </div>
         <p className="section-description">
-Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à 250
+          Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio limitées à 250
           Mo chacune.
         </p>
         <div className="planner-input-grid">
@@ -1040,7 +1040,7 @@ Rendu serveur isolé en MP4 vertical 1080 × 1920. Source vidéo et piste audio 
             <span>Comportement audio</span>
             <select
               value={audioMode}
-onChange={(event) => {
+              onChange={(event) => {
                 clearRenderedClips();
                 setAudioMode(event.currentTarget.value as RenderAudioMode);
               }}
@@ -1058,7 +1058,7 @@ onChange={(event) => {
               max="100"
               step="1"
               value={cropXPercent}
-onChange={(event) => {
+              onChange={(event) => {
                 clearRenderedClips();
                 setCropXPercent(Number(event.currentTarget.value));
               }}
@@ -1067,7 +1067,7 @@ onChange={(event) => {
         </div>
         {selectedVideo && selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES && (
           <div className="notice notice-error" role="alert">
-<p>
+            <p>
               Cette source dépasse 250 Mo. Le prototype natif limite chaque média à 250 Mo par rendu.
             </p>
           </div>
@@ -1098,10 +1098,13 @@ onChange={(event) => {
               const disabled =
                 renderingClipId !== null ||
                 selectedVideo.file.size > MAX_RENDER_SOURCE_BYTES ||
-                (audioMode !== "preserve" && (!audio || audio.file.size > MAX_RENDER_SOURCE_BYTES));
+                (audioMode !== "preserve" &&
+                  (!audio || audio.file.size > MAX_RENDER_SOURCE_BYTES));
               return (
                 <article className="planned-clip render-clip" key={clip.id}>
-                  <span className="planned-clip-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="planned-clip-number">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                   <div className="planned-clip-details">
                     <strong>
                       {formatTimecode(clip.startMs)} — {formatTimecode(clip.endMs)}
@@ -1122,6 +1125,7 @@ onChange={(event) => {
                       >
                         Télécharger le MP4
                       </a>
+                    )}
                   </div>
                   <button
                     className="planner-action render-button"
