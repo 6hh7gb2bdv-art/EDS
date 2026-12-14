@@ -70,7 +70,7 @@ export function createPhraseTemplate(
 
 export function duplicatePhraseTemplate(
   template: PhraseTemplate,
-  id: string = crypto.randomUUID(),
+  id: string = createId(),
 ): PhraseTemplate {
   return {
     ...template,
